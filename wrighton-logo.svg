@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">WrightOn logo</title>
+  <desc id="desc">A geometric navy W mark with a bright blue forward arrow, beside the WrightOn wordmark.</desc>
+  <rect width="1200" height="360" fill="#F7F9FC"/>
+  <g transform="translate(92 64)">
+    <path d="M26 22h54l38 126 42-126h49l42 126 38-126h54l-69 222h-48l-42-123-42 123h-48z" fill="#142B4A"/>
+    <path d="M183 170h91v-34l78 56-78 56v-34h-91z" fill="#27A6E8"/>
+  </g>
+  <text x="485" y="218" font-family="Inter, Avenir Next, Montserrat, Arial, sans-serif" font-size="110" font-weight="700" letter-spacing="-5" fill="#142B4A">Wright<tspan fill="#27A6E8">On</tspan></text>
+  <text x="493" y="273" font-family="Inter, Avenir Next, Montserrat, Arial, sans-serif" font-size="22" font-weight="500" letter-spacing="5" fill="#61738A">SOFTWARE, MOVING FORWARD</text>
+</svg>
