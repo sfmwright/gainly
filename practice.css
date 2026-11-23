@@ -134,11 +134,21 @@
 #exerciseApp .exercise-preview-fret .planned-fret.added-fret{opacity:1;background:var(--lime);color:#111;border-color:var(--lime);transform:translate(-50%,-50%) scale(1.28);box-shadow:0 0 0 5px #c9ef6a44,0 0 18px var(--lime);z-index:4}
 #practiceApp .routine-fret .next-fret,#exerciseApp .exercise-preview-fret .next-fret{border:2px solid #ff5b5b!important;outline:2px solid #ff5b5b;outline-offset:1px;opacity:1;z-index:3}
 #exerciseApp .exercise-builder-form .builder-actions{grid-column:1;justify-content:flex-end;padding-top:12px;border-top:1px solid var(--line)}
-#exerciseApp .exercise-builder-form .exercise-note-row{grid-template-columns:minmax(100px,1fr) minmax(65px,.55fr) minmax(105px,.95fr) minmax(150px,1.3fr) auto;gap:9px;padding:10px}
+#exerciseApp .exercise-builder-form .exercise-note-row{grid-template-columns:25px minmax(100px,1fr) minmax(65px,.55fr) minmax(105px,.95fr) minmax(150px,1.3fr) auto;gap:9px;padding:10px}
 #exerciseApp .exercise-builder-form .exercise-note-row.preview-current-note{background:#252b1d;border-color:var(--lime);box-shadow:0 0 0 2px #c9ef6a44}
 #exerciseApp .exercise-builder-form .exercise-note-actions button{width:30px;height:34px;font-size:14px}
 #exerciseApp .exercise-builder-form .exercise-note-row label{font-size:9px}
 #exerciseApp .exercise-builder-form .exercise-note-row input,#exerciseApp .exercise-builder-form .exercise-note-row select{min-height:36px}
+#exerciseApp .exercise-builder-form .exercise-note-row.selected{border-color:var(--lime);background:#22271b;box-shadow:0 0 0 2px #c9ef6a33}
+#exerciseApp .exercise-step-number{display:grid;place-items:center;align-self:center;width:24px;height:24px;border:1px solid var(--line);border-radius:50%;color:var(--muted);font:10px var(--mono)}
+#exerciseApp .exercise-step-kind{align-self:center;color:var(--lime);font:10px var(--mono);letter-spacing:1px}
+#exerciseApp .exercise-let-ring{display:flex!important;align-items:center;gap:6px!important;white-space:nowrap}
+#exerciseApp .exercise-let-ring input{accent-color:var(--lime)}
+#exerciseApp .tab-note.tab-rest rect{fill:#272b24;stroke-dasharray:3 2}
+#exerciseApp .tab-note.tab-rest text{fill:var(--lime);font-size:16px}
+#practiceApp .tab-note.tab-rest rect{fill:#272b24;stroke-dasharray:3 2}
+#practiceApp .tab-note.tab-rest text{fill:var(--lime);font-size:16px}
+#exerciseApp .tab-ring,#practiceApp .tab-ring{fill:var(--lime);font:bold 11px var(--mono)}
 #exerciseApp .exercise-note-message,#practiceApp .exercise-note-message{margin:10px 0;padding:11px 14px;border-left:3px solid var(--lime);border-radius:0 6px 6px 0;background:#22261d;color:var(--text);font:14px/1.45 var(--sans)}
 #exerciseApp .exercise-note-message[hidden],#practiceApp .exercise-note-message[hidden]{display:none!important}
 #practiceApp .routine-note-message{margin-top:12px}
