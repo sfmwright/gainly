@@ -140,7 +140,8 @@
 #exerciseApp .exercise-builder-form .exercise-note-row label{font-size:9px}
 #exerciseApp .exercise-builder-form .exercise-note-row input,#exerciseApp .exercise-builder-form .exercise-note-row select{min-height:36px}
 #exerciseApp .exercise-builder-form .exercise-note-row.selected{border-color:var(--lime);background:#22271b;box-shadow:0 0 0 2px #c9ef6a33}
-#exerciseApp .exercise-step-number{display:grid;place-items:center;align-self:center;width:24px;height:24px;border:1px solid var(--line);border-radius:50%;color:var(--muted);font:10px var(--mono)}
+#exerciseApp .exercise-step-number{display:grid;place-items:center;align-self:center;width:24px;height:24px;padding:0;background:#11130f;border:1px solid var(--line);border-radius:50%;color:var(--muted);font:10px var(--mono);cursor:pointer}
+#exerciseApp .exercise-step-number:hover,#exerciseApp .exercise-step-number:focus-visible{border-color:var(--lime);color:var(--lime);outline:2px solid #c9ef6a55;outline-offset:2px}
 #exerciseApp .exercise-step-kind{align-self:center;color:var(--lime);font:10px var(--mono);letter-spacing:1px}
 #exerciseApp .exercise-let-ring{display:flex!important;align-items:center;gap:6px!important;white-space:nowrap}
 #exerciseApp .exercise-let-ring input{accent-color:var(--lime)}
