@@ -147,6 +147,7 @@
 #exerciseApp .exercise-let-ring input{accent-color:var(--lime)}
 #exerciseApp .tab-note.tab-rest rect{fill:#272b24;stroke-dasharray:3 2}
 #exerciseApp .tab-note.tab-rest text{fill:var(--lime);font-size:16px}
+#exerciseApp .tab-note.selected rect{stroke:var(--lime);stroke-width:2;filter:drop-shadow(0 0 4px #c9ef6a88)}
 #practiceApp .tab-note.tab-rest rect{fill:#272b24;stroke-dasharray:3 2}
 #practiceApp .tab-note.tab-rest text{fill:var(--lime);font-size:16px}
 #exerciseApp .tab-ring,#practiceApp .tab-ring{fill:var(--lime);font:bold 11px var(--mono)}
