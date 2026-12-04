@@ -8,6 +8,7 @@
 #practiceApp .routine-card h3{font:17px var(--serif);margin:0 0 4px}
 #practiceApp .routine-card p{font-size:11px;color:var(--muted);margin:0}
 #practiceApp .routine-actions,#practiceApp .practice-actions{display:flex;gap:7px;flex-wrap:wrap}
+#practiceApp .share-status,#exerciseApp .share-status{min-height:18px;margin:8px 0;color:var(--muted);font-size:11px}
 #practiceApp #routinePreviousNote:disabled,#practiceApp #routineNextNote:disabled,#practiceApp #routinePreviousIteration:disabled,#practiceApp #routineNextIteration:disabled{background:#171914;color:#666b5e;border-color:#292d25;opacity:.6;cursor:not-allowed}
 #practiceApp .routine-editor{display:grid;gap:12px}
 #practiceApp .routine-editor input,#practiceApp .routine-editor select,#practiceApp .set-row input,#practiceApp .set-row select{background:#11130f;color:var(--text);border:1px solid var(--line);padding:8px;border-radius:5px;min-width:0}
