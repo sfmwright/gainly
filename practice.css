@@ -1,27 +1,27 @@
 #practiceApp .practice-intro{margin-bottom:24px}
 #practiceApp .practice-columns{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
-#practiceApp .routine-tools-link{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 18px;padding:12px 14px;background:#141611;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:12px}
+#practiceApp .routine-tools-link{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 18px;padding:12px 14px;background:#161A1D;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:12px}
 #exerciseApp .exercise-page-panel{max-width:900px}
 #exerciseApp .exercise-library{margin-top:0}
 #practiceApp .routine-list{display:grid;gap:9px}
-#practiceApp .routine-card{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#141611;border:1px solid var(--line);border-radius:8px;padding:12px}
+#practiceApp .routine-card{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#161A1D;border:1px solid var(--line);border-radius:8px;padding:12px}
 #practiceApp .routine-card h3{font:17px var(--serif);margin:0 0 4px}
 #practiceApp .routine-card p{font-size:11px;color:var(--muted);margin:0}
 #practiceApp .routine-actions,#practiceApp .practice-actions{display:flex;gap:7px;flex-wrap:wrap}
 #practiceApp .share-status,#exerciseApp .share-status{min-height:18px;margin:8px 0;color:var(--muted);font-size:11px}
 #practiceApp #routinePreviousNote:disabled,#practiceApp #routineNextNote:disabled,#practiceApp #routinePreviousIteration:disabled,#practiceApp #routineNextIteration:disabled{background:#171914;color:#666b5e;border-color:#292d25;opacity:.6;cursor:not-allowed}
 #practiceApp .routine-editor{display:grid;gap:12px}
-#practiceApp .routine-editor input,#practiceApp .routine-editor select,#practiceApp .set-row input,#practiceApp .set-row select{background:#11130f;color:var(--text);border:1px solid var(--line);padding:8px;border-radius:5px;min-width:0}
+#practiceApp .routine-editor input,#practiceApp .routine-editor select,#practiceApp .set-row input,#practiceApp .set-row select{background:#111315;color:var(--text);border:1px solid var(--line);padding:8px;border-radius:5px;min-width:0}
 #practiceApp .routine-editor>label{font:10px var(--mono);color:var(--muted)}
 #practiceApp .routine-editor>label input{display:block;width:100%;margin-top:5px}
 #practiceApp .set-list{display:grid;gap:9px}
-#practiceApp .set-row{display:grid;grid-template-columns:minmax(150px,2fr) repeat(4,minmax(74px,1fr)) minmax(110px,1.4fr) auto;gap:8px;align-items:end;padding:12px;background:#141611;border:1px solid var(--line);border-radius:8px}
+#practiceApp .set-row{display:grid;grid-template-columns:minmax(150px,2fr) repeat(4,minmax(74px,1fr)) minmax(110px,1.4fr) auto;gap:8px;align-items:end;padding:12px;background:#161A1D;border:1px solid var(--line);border-radius:8px}
 #practiceApp .set-row label{font:9px var(--mono);color:var(--muted)}
 #practiceApp .set-row select,#practiceApp .set-row input{display:block;width:100%;margin-top:5px;font:11px var(--mono)}
 #practiceApp .set-row .set-countin-toggle{display:flex;align-items:center;gap:7px;min-height:32px;line-height:1.3}
 #practiceApp .set-row .set-countin-toggle input{width:15px;min-width:15px;height:15px;margin:0;accent-color:var(--lime)}
 #practiceApp .set-controls{display:flex;gap:4px;align-items:center}
-#practiceApp .set-controls button{background:#22261d;border:1px solid var(--line);color:var(--text);border-radius:5px;padding:7px;cursor:pointer}
+#practiceApp .set-controls button{background:#252B2F;border:1px solid var(--line);color:var(--text);border-radius:5px;padding:7px;cursor:pointer}
 #practiceApp .editor-footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
 #practiceApp .routine-player{margin-top:16px}
 #practiceApp .count-in-banner{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;margin:0;padding:24px;background:rgba(7,9,6,.78);border:0;border-radius:0;box-shadow:none}
@@ -33,10 +33,10 @@
 #practiceApp .count-in-number{text-align:center;min-width:100px;padding-left:20px;border-left:1px solid #566143}
 #practiceApp .count-in-number strong{display:block;color:var(--lime);font:54px/.95 var(--serif);margin-top:4px}
 #practiceApp .player-status{color:var(--muted);font:11px var(--mono);min-height:18px;margin:8px 0 12px}
-#practiceApp .playback-progress{margin:12px 0 14px;padding:12px;background:#141611;border:1px solid var(--line);border-radius:8px}
-#practiceApp .progress-summary{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px;font:11px var(--mono);color:#c9ccbd}
+#practiceApp .playback-progress{margin:12px 0 14px;padding:12px;background:#161A1D;border:1px solid var(--line);border-radius:8px}
+#practiceApp .progress-summary{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px;font:11px var(--mono);color:#D3D8D8}
 #practiceApp .progress-summary strong{color:var(--lime);font:14px var(--mono)}
-#practiceApp .progress-track{height:9px;overflow:hidden;border-radius:999px;background:#30342b;margin-top:10px}
+#practiceApp .progress-track{height:9px;overflow:hidden;border-radius:999px;background:#30373B;margin-top:10px}
 #practiceApp #routineProgressFill{height:100%;width:0;background:var(--lime);border-radius:inherit;transition:width .2s ease}
 #practiceApp .progress-caption{display:block;margin-top:6px;color:var(--muted);font:9px var(--mono);text-align:right}
 #practiceApp .play-notes-label{display:flex;align-items:center;gap:8px;color:var(--muted);font:10px var(--mono)}
@@ -48,8 +48,8 @@
 #practiceApp .routine-fret td:first-child{width:44px;text-align:left;border-right:4px solid #aaa994;color:var(--lime)}
 #practiceApp .routine-fret th:not(:first-child),#practiceApp .routine-fret td:not(:first-child){border-right:1px solid #41473b}
 #practiceApp .routine-fret .active-fret,#practiceApp .routine-fret .planned-fret{position:absolute;left:50%;top:100%;transform:translate(-50%,-50%);pointer-events:none}
-#practiceApp .routine-fret .active-fret{display:inline-grid;place-items:center;width:22px;height:22px;background:var(--lime);color:#111;border-radius:50%;font-weight:bold;box-shadow:0 0 0 4px #c9ef6a55,0 0 18px var(--lime);z-index:2}
-#practiceApp .routine-fret .planned-fret{display:inline-grid;place-items:center;width:20px;height:20px;background:#454a3e;color:#a3a693;border:1px solid #666c5d;border-radius:50%;font:9px var(--mono);opacity:.65;z-index:1}
+#practiceApp .routine-fret .active-fret{display:inline-grid;place-items:center;width:22px;height:22px;background:var(--lime);color:#111;border-radius:50%;font-weight:bold;box-shadow:0 0 0 4px #62C7B755,0 0 18px var(--lime);z-index:2}
+#practiceApp .routine-fret .planned-fret{display:inline-grid;place-items:center;width:20px;height:20px;background:#454a3e;color:#AAB2B5;border:1px solid #666c5d;border-radius:50%;font:9px var(--mono);opacity:.65;z-index:1}
 #practiceApp .countdown-readout{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:8px;margin:4px 0 10px}
 #practiceApp .countdown-readout small{color:var(--muted);font:9px var(--mono);letter-spacing:1px}
 #practiceApp .countdown-readout strong{color:var(--lime);font:14px var(--mono)}
@@ -65,15 +65,15 @@
 #practiceApp .custom-exercise-card small{margin-top:4px;color:var(--muted);font-size:10px}
 #practiceApp .exercise-builder-form{display:grid;gap:10px;margin-top:14px}
 #practiceApp .exercise-builder-form>label,#practiceApp .exercise-builder-meta label,#practiceApp .exercise-note-row label{display:grid;gap:5px;color:var(--muted);font:9px var(--mono)}
-#practiceApp .exercise-builder-form input,#practiceApp .exercise-builder-form select,#practiceApp .exercise-builder-form textarea{width:100%;min-width:0;background:#11130f;color:var(--text);border:1px solid var(--line);padding:8px;border-radius:5px;font:11px var(--mono)}
+#practiceApp .exercise-builder-form input,#practiceApp .exercise-builder-form select,#practiceApp .exercise-builder-form textarea{width:100%;min-width:0;background:#111315;color:var(--text);border:1px solid var(--line);padding:8px;border-radius:5px;font:11px var(--mono)}
 #practiceApp .exercise-builder-form textarea{resize:vertical;font-family:var(--sans)}
 #practiceApp .exercise-builder-meta{display:grid;grid-template-columns:1fr 2fr;gap:10px;align-items:end}
 #practiceApp .exercise-builder-meta strong{padding:9px 0;color:var(--text);font:12px var(--mono)}
 #practiceApp .exercise-builder-form h3,#practiceApp .exercise-builder-form h4{margin:4px 0;color:var(--text)}
 #practiceApp .exercise-note-list{display:grid;gap:6px}
-#practiceApp .exercise-note-row{display:grid;grid-template-columns:1.25fr .7fr 1fr auto;gap:6px;align-items:end;padding:8px;background:#141611;border:1px solid var(--line);border-radius:6px}
+#practiceApp .exercise-note-row{display:grid;grid-template-columns:1.25fr .7fr 1fr auto;gap:6px;align-items:end;padding:8px;background:#161A1D;border:1px solid var(--line);border-radius:6px}
 #practiceApp .exercise-note-actions{display:flex;gap:3px}
-#practiceApp .exercise-note-actions button{width:25px;height:32px;padding:0;background:#22261d;border:1px solid var(--line);color:var(--text);border-radius:4px;cursor:pointer}
+#practiceApp .exercise-note-actions button{width:25px;height:32px;padding:0;background:#252B2F;border:1px solid var(--line);color:var(--text);border-radius:4px;cursor:pointer}
 #practiceApp .exercise-builder-error{margin:0;color:#ff9d8a;font-size:11px}
 #exerciseApp [hidden]{display:none!important}
 #exerciseApp .exercise-page-layout{display:block}
@@ -85,7 +85,7 @@
 #exerciseApp .custom-exercise-card small{margin-top:4px;color:var(--muted);font-size:10px}
 #exerciseApp .exercise-page-panel>.section{margin:20px 0 12px}
 #exerciseApp .exercise-builder-form>label,#exerciseApp .exercise-builder-meta label,#exerciseApp .exercise-note-row label{display:grid;gap:6px;color:var(--muted);font:10px var(--mono)}
-#exerciseApp .exercise-builder-form input,#exerciseApp .exercise-builder-form select,#exerciseApp .exercise-builder-form textarea{width:100%;min-width:0;min-height:40px;background:#11130f;color:var(--text);border:1px solid #41473b;padding:10px;border-radius:6px;font:12px var(--mono)}
+#exerciseApp .exercise-builder-form input,#exerciseApp .exercise-builder-form select,#exerciseApp .exercise-builder-form textarea{width:100%;min-width:0;min-height:40px;background:#111315;color:var(--text);border:1px solid #41473b;padding:10px;border-radius:6px;font:12px var(--mono)}
 #exerciseApp .exercise-builder-form textarea{resize:vertical;font:12px/1.5 var(--sans)}
 #exerciseApp .exercise-builder-form input:focus,#exerciseApp .exercise-builder-form select:focus,#exerciseApp .exercise-builder-form textarea:focus{outline:2px solid #82985a;outline-offset:1px;border-color:var(--lime)}
 #exerciseApp .exercise-builder-form h3,#exerciseApp .exercise-builder-form h4{color:var(--text)}
@@ -94,9 +94,9 @@
 #exerciseApp .exercise-builder-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 #exerciseApp .exercise-builder-top span{color:var(--lime);font:10px var(--mono);letter-spacing:1px}
 #exerciseApp #exerciseBuilder{max-width:100%}
-#exerciseApp .exercise-builder-form{grid-template-columns:minmax(0,1fr);gap:10px;padding:20px;background:#191c17;border:1px solid var(--line);border-radius:10px}
+#exerciseApp .exercise-builder-form{grid-template-columns:minmax(0,1fr);gap:10px;padding:20px;background:#1B1F22;border:1px solid var(--line);border-radius:10px}
 #exerciseApp .exercise-builder-form .builder-rule{display:none}
-#exerciseApp .exercise-builder-form .builder-preview{grid-column:1;grid-row:6;padding:14px;background:#11130f;border:1px solid var(--line);border-radius:8px}
+#exerciseApp .exercise-builder-form .builder-preview{grid-column:1;grid-row:6;padding:14px;background:#111315;border:1px solid var(--line);border-radius:8px}
 #exerciseApp .exercise-builder-form .builder-details-heading{grid-column:1;grid-row:1;margin:0 0 4px;font:21px var(--serif)}
 #exerciseApp .exercise-builder-form .builder-name,#exerciseApp .exercise-builder-form .builder-description,#exerciseApp .exercise-builder-form .builder-guidance,#exerciseApp .exercise-builder-form .builder-meta{grid-column:1;align-self:start}
 #exerciseApp .exercise-builder-form .builder-name{grid-row:2}
@@ -109,7 +109,7 @@
 #exerciseApp .exercise-builder-form .builder-add-note{grid-column:1;grid-row:9;justify-self:start}
 #exerciseApp .exercise-add-note-controls{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
 #exerciseApp .exercise-add-note-controls label{display:grid;gap:5px;color:var(--muted);font:9px var(--mono)}
-#exerciseApp .exercise-add-note-controls select{min-width:170px;min-height:40px;background:#11130f;color:var(--text);border:1px solid #41473b;padding:9px;border-radius:6px;font:11px var(--mono)}
+#exerciseApp .exercise-add-note-controls select{min-width:170px;min-height:40px;background:#111315;color:var(--text);border:1px solid #41473b;padding:9px;border-radius:6px;font:11px var(--mono)}
 #exerciseApp .exercise-builder-form .exercise-preview{padding:0;background:transparent;border:0;border-radius:0}
 #exerciseApp .exercise-preview-heading{display:flex;justify-content:space-between;align-items:start;gap:12px}
 #exerciseApp .exercise-preview-heading h4{margin:0;font:17px var(--serif)}
@@ -130,42 +130,42 @@
 #exerciseApp .exercise-preview-fret td:first-child{width:36px;text-align:left;border-right:4px solid #aaa994;color:var(--lime)}
 #exerciseApp .exercise-preview-fret th:not(:first-child),#exerciseApp .exercise-preview-fret td:not(:first-child){border-right:1px solid #41473b}
 #exerciseApp .exercise-preview-fret .active-fret,#exerciseApp .exercise-preview-fret .planned-fret{position:absolute;left:50%;top:100%;transform:translate(-50%,-50%);pointer-events:none}
-#exerciseApp .exercise-preview-fret .active-fret{display:inline-grid;place-items:center;width:20px;height:20px;background:var(--lime);color:#111;border-radius:50%;font-weight:bold;box-shadow:0 0 0 3px #c9ef6a55,0 0 14px var(--lime);z-index:2}
-#exerciseApp .exercise-preview-fret .planned-fret{display:inline-grid;place-items:center;width:18px;height:18px;background:#454a3e;color:#a3a693;border:1px solid #666c5d;border-radius:50%;font:8px var(--mono);opacity:.65;z-index:1}
-#exerciseApp .exercise-preview-fret .planned-fret.added-fret{opacity:1;background:var(--lime);color:#111;border-color:var(--lime);transform:translate(-50%,-50%) scale(1.28);box-shadow:0 0 0 5px #c9ef6a44,0 0 18px var(--lime);z-index:4}
+#exerciseApp .exercise-preview-fret .active-fret{display:inline-grid;place-items:center;width:20px;height:20px;background:var(--lime);color:#111;border-radius:50%;font-weight:bold;box-shadow:0 0 0 3px #62C7B755,0 0 14px var(--lime);z-index:2}
+#exerciseApp .exercise-preview-fret .planned-fret{display:inline-grid;place-items:center;width:18px;height:18px;background:#454a3e;color:#AAB2B5;border:1px solid #666c5d;border-radius:50%;font:8px var(--mono);opacity:.65;z-index:1}
+#exerciseApp .exercise-preview-fret .planned-fret.added-fret{opacity:1;background:var(--lime);color:#111;border-color:var(--lime);transform:translate(-50%,-50%) scale(1.28);box-shadow:0 0 0 5px #62C7B744,0 0 18px var(--lime);z-index:4}
 #practiceApp .routine-fret .next-fret,#exerciseApp .exercise-preview-fret .next-fret{border:2px solid #ff5b5b!important;outline:2px solid #ff5b5b;outline-offset:1px;opacity:1;z-index:3}
 #exerciseApp .exercise-builder-form .builder-actions{grid-column:1;justify-content:flex-end;padding-top:12px;border-top:1px solid var(--line)}
 #exerciseApp .exercise-builder-form .exercise-note-row{grid-template-columns:25px minmax(75px,.8fr) minmax(55px,.45fr) minmax(95px,.8fr) minmax(115px,1fr) minmax(105px,.9fr) auto;gap:8px;padding:10px}
-#exerciseApp .exercise-builder-form .exercise-note-row.preview-current-note{background:#252b1d;border-color:var(--lime);box-shadow:0 0 0 2px #c9ef6a44}
+#exerciseApp .exercise-builder-form .exercise-note-row.preview-current-note{background:#252b1d;border-color:var(--lime);box-shadow:0 0 0 2px #62C7B744}
 #exerciseApp .exercise-builder-form .exercise-note-actions button{width:30px;height:34px;font-size:14px}
 #exerciseApp .exercise-builder-form .exercise-note-row label{font-size:9px}
 #exerciseApp .exercise-builder-form .exercise-note-row input,#exerciseApp .exercise-builder-form .exercise-note-row select{min-height:36px}
-#exerciseApp .exercise-builder-form .exercise-note-row.selected{border-color:var(--lime);background:#22271b;box-shadow:0 0 0 2px #c9ef6a33}
-#exerciseApp .exercise-step-number{display:grid;place-items:center;align-self:center;width:24px;height:24px;padding:0;background:#11130f;border:1px solid var(--line);border-radius:50%;color:var(--muted);font:10px var(--mono);cursor:pointer}
-#exerciseApp .exercise-step-number:hover,#exerciseApp .exercise-step-number:focus-visible{border-color:var(--lime);color:var(--lime);outline:2px solid #c9ef6a55;outline-offset:2px}
+#exerciseApp .exercise-builder-form .exercise-note-row.selected{border-color:var(--lime);background:#22271b;box-shadow:0 0 0 2px #62C7B733}
+#exerciseApp .exercise-step-number{display:grid;place-items:center;align-self:center;width:24px;height:24px;padding:0;background:#111315;border:1px solid var(--line);border-radius:50%;color:var(--muted);font:10px var(--mono);cursor:pointer}
+#exerciseApp .exercise-step-number:hover,#exerciseApp .exercise-step-number:focus-visible{border-color:var(--lime);color:var(--lime);outline:2px solid #62C7B755;outline-offset:2px}
 #exerciseApp .exercise-step-kind{align-self:center;color:var(--lime);font:10px var(--mono);letter-spacing:1px}
 #exerciseApp .exercise-let-ring{display:flex!important;align-items:center;gap:6px!important;white-space:nowrap}
 #exerciseApp .exercise-let-ring input{accent-color:var(--lime)}
 #exerciseApp .tab-note.tab-rest rect{fill:#272b24;stroke-dasharray:3 2}
 #exerciseApp .tab-note.tab-rest text{fill:var(--lime);font-size:16px}
-#exerciseApp .tab-note.selected rect{stroke:var(--lime);stroke-width:2;filter:drop-shadow(0 0 4px #c9ef6a88)}
+#exerciseApp .tab-note.selected rect{stroke:var(--lime);stroke-width:2;filter:drop-shadow(0 0 4px #62C7B788)}
 #practiceApp .tab-note.tab-rest rect{fill:#272b24;stroke-dasharray:3 2}
 #practiceApp .tab-note.tab-rest text{fill:var(--lime);font-size:16px}
 #exerciseApp .tab-ring,#practiceApp .tab-ring{fill:var(--lime);font:bold 11px var(--mono)}
-#exerciseApp .exercise-note-message,#practiceApp .exercise-note-message{margin:10px 0;padding:11px 14px;border-left:3px solid var(--lime);border-radius:0 6px 6px 0;background:#22261d;color:var(--text);font:14px/1.45 var(--sans)}
+#exerciseApp .exercise-note-message,#practiceApp .exercise-note-message{margin:10px 0;padding:11px 14px;border-left:3px solid var(--lime);border-radius:0 6px 6px 0;background:#252B2F;color:var(--text);font:14px/1.45 var(--sans)}
 #exerciseApp .exercise-note-message[hidden],#practiceApp .exercise-note-message[hidden]{display:none!important}
 #practiceApp .routine-note-message{margin-top:12px}
-#exerciseApp .exercise-builder-form .builder-meta label:first-child strong{display:inline-block;padding:8px 12px;border:1px solid var(--line);border-radius:5px;background:#11130f}
+#exerciseApp .exercise-builder-form .builder-meta label:first-child strong{display:inline-block;padding:8px 12px;border:1px solid var(--line);border-radius:5px;background:#111315}
 #exerciseApp .exercise-builder-error{grid-column:1/-1;margin:0;padding:10px 12px;background:#3a211b;border:1px solid #694134;border-radius:6px;color:#ffb3a3;font-size:12px}
 @media(max-width:760px){#exerciseApp .exercise-builder-form{grid-template-columns:1fr}#exerciseApp .exercise-builder-form .builder-meta{grid-template-columns:minmax(120px,.4fr) minmax(180px,1fr)}#exerciseApp .exercise-builder-form .builder-notes-list{max-height:420px}#exerciseApp .exercise-builder-form .exercise-note-row{grid-template-columns:1fr 1fr}#exerciseApp .exercise-builder-form .exercise-note-actions{grid-column:1/-1;justify-content:flex-end}}
 @media(max-width:560px){#practiceApp .exercise-note-row{grid-template-columns:1fr 1fr}#practiceApp .exercise-note-actions{grid-column:1/-1;justify-content:flex-end}}
 @media(max-width:900px){#practiceApp .set-row{grid-template-columns:repeat(2,minmax(0,1fr))}#practiceApp .set-controls{grid-column:1/-1;justify-content:flex-end}}
-#practiceApp .tab-panel,#exerciseApp .tab-panel{margin-top:14px;padding:12px;background:#11130f;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#practiceApp .tab-panel,#exerciseApp .tab-panel{margin-top:14px;padding:12px;background:#111315;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 #practiceApp .tab-panel h3,#exerciseApp .tab-panel h4{margin:0 0 8px;color:var(--muted);font:10px var(--mono);letter-spacing:1px;text-transform:uppercase}
-#practiceApp .exercise-tab,#exerciseApp .exercise-tab{max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#727768 #22261d;touch-action:pan-x}
+#practiceApp .exercise-tab,#exerciseApp .exercise-tab{max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#727768 #252B2F;touch-action:pan-x}
 #practiceApp .exercise-tab::-webkit-scrollbar,#exerciseApp .exercise-tab::-webkit-scrollbar{height:8px}
-#practiceApp .exercise-tab::-webkit-scrollbar-track,#exerciseApp .exercise-tab::-webkit-scrollbar-track{background:#22261d;border-radius:999px}
-#practiceApp .exercise-tab::-webkit-scrollbar-thumb,#exerciseApp .exercise-tab::-webkit-scrollbar-thumb{background:#727768;border:2px solid #22261d;border-radius:999px}
+#practiceApp .exercise-tab::-webkit-scrollbar-track,#exerciseApp .exercise-tab::-webkit-scrollbar-track{background:#252B2F;border-radius:999px}
+#practiceApp .exercise-tab::-webkit-scrollbar-thumb,#exerciseApp .exercise-tab::-webkit-scrollbar-thumb{background:#727768;border:2px solid #252B2F;border-radius:999px}
 #practiceApp .exercise-tab-svg,#exerciseApp .exercise-tab-svg{display:block;height:252px;max-width:none}
 #practiceApp #routineTab .exercise-tab-svg,#exerciseApp #exercisePreviewTab .exercise-tab-svg{width:auto;min-width:360px}
 #practiceApp .tab-string-line,#exerciseApp .tab-string-line{stroke:#727768;stroke-width:1}
@@ -173,7 +173,7 @@
 #practiceApp .tab-note rect,#exerciseApp .tab-note rect{fill:#34392e;stroke:#727768;stroke-width:1}
 #practiceApp .tab-note text,#exerciseApp .tab-note text{fill:#d8dbc9;font:12px var(--mono)}
 #practiceApp .tab-note.played rect,#exerciseApp .tab-note.played rect{fill:#586548;stroke:#82985a}
-#practiceApp .tab-note.current rect,#exerciseApp .tab-note.current rect{fill:var(--lime);stroke:#e4ff9a;stroke-width:2;filter:drop-shadow(0 0 5px #c9ef6a99)}
+#practiceApp .tab-note.current rect,#exerciseApp .tab-note.current rect{fill:var(--lime);stroke:#e4ff9a;stroke-width:2;filter:drop-shadow(0 0 5px #62C7B799)}
 #practiceApp .tab-note.current text,#exerciseApp .tab-note.current text{fill:#111;font-weight:bold}
 #practiceApp .tab-empty,#exerciseApp .tab-empty{padding:18px;color:var(--muted);font:11px var(--mono)}
 #practiceApp .tab-bar-line,#exerciseApp .tab-bar-line{stroke:#a5aa96;stroke-width:2}
@@ -185,16 +185,22 @@
 #practiceApp .tab-technique,#exerciseApp .tab-technique{fill:var(--lime);font:bold 13px var(--mono);paint-order:stroke;stroke:#10120f;stroke-width:3px;stroke-linejoin:round}
 #practiceApp .tab-note.current .tab-technique,#exerciseApp .tab-note.current .tab-technique{fill:var(--lime)}
 #practiceApp .tab-technique-arc,#exerciseApp .tab-technique-arc{fill:none;stroke:#a9c976;stroke-width:1.6;stroke-linecap:round}
-#practiceApp .tab-technique-arc.current,#exerciseApp .tab-technique-arc.current{stroke:var(--lime);stroke-width:2.3;filter:drop-shadow(0 0 3px #c9ef6a66)}
+#practiceApp .tab-technique-arc.current,#exerciseApp .tab-technique-arc.current{stroke:var(--lime);stroke-width:2.3;filter:drop-shadow(0 0 3px #62C7B766)}
 #practiceApp .tab-technique-arc-label,#exerciseApp .tab-technique-arc-label{fill:var(--lime);font:bold 12px var(--mono);paint-order:stroke;stroke:#10120f;stroke-width:3px;stroke-linejoin:round}
 #exerciseApp .exercise-tech-spacer{display:block;min-height:1px}
-#exerciseApp .exercise-bar-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 5px;padding:9px 10px;background:#11130f;border:1px solid var(--line);border-radius:7px;color:var(--muted);font:10px var(--mono);cursor:pointer}
+#exerciseApp .exercise-bar-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 5px;padding:9px 10px;background:#111315;border:1px solid var(--line);border-radius:7px;color:var(--muted);font:10px var(--mono);cursor:pointer}
 #exerciseApp .exercise-bar-heading.active{border-color:var(--lime);color:var(--lime);background:#22271b}
 #exerciseApp .exercise-bar-heading span{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 #exerciseApp .exercise-bar-heading .btn{padding:5px 8px;font:10px var(--mono)}
 #exerciseApp .exercise-bar-heading .btn:disabled{opacity:.4;cursor:not-allowed}
-#exerciseApp .exercise-bar-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0;padding:9px;background:#11130f;border:1px solid var(--line);border-radius:7px}
+#exerciseApp .exercise-bar-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0;padding:9px;background:#111315;border:1px solid var(--line);border-radius:7px}
 #exerciseApp .exercise-bar-actions>span{margin-right:auto;color:var(--lime);font:10px var(--mono)}
 #exerciseApp .exercise-bar-actions small{flex-basis:100%;color:var(--muted);font-size:10px}
 #exerciseApp .tab-bar-number.selected-bar{fill:var(--lime);font-weight:bold;text-decoration:underline}
 @media(max-width:600px){#exerciseApp .exercise-bar-heading{align-items:flex-start;flex-direction:column}#exerciseApp .exercise-bar-heading span{justify-content:flex-start}}
+@media(max-width:600px){.top span:last-child{max-width:60%;font-size:8px;line-height:1.35;white-space:normal;text-align:right}}
+@media(max-width:420px){.top #crumb{display:none}.top span:last-child{max-width:calc(100% - 42px)}}
+
+.nav-placeholder{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);cursor:default;opacity:.72}.nav-placeholder small{font:8px var(--mono);letter-spacing:.8px;white-space:nowrap}
+
+.ghost-pillar-key{display:flex;align-items:center;gap:7px;margin:1px 10px 2px;font:9px var(--mono);letter-spacing:1px}.ghost-pillar-key span{color:var(--orange);font-weight:700}.ghost-pillar-key i{color:var(--muted);font-style:normal}.pillar-initial{color:var(--orange);font-weight:700}

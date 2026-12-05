@@ -1,6 +1,6 @@
 # GHOST Product Brief
 
-**Status:** Working product direction; implementation identity remains Fretwise pending a product decision.
+**Status:** GHOST is the application name. The selected palette and type pairing are in use; the GHOST emblem remains a concept direction without a finalized production asset.
 
 ## Product in one sentence
 
@@ -8,7 +8,7 @@ A structured guitar learning and practice platform that helps intermediate guita
 
 ## Brand direction
 
-- **Working platform brand:** GHOST
+- **Platform brand:** GHOST
 - **Acronym:** Guitar. Harmony. Organisation. Skill. Technique.
 - **Personality:** Dark, industrial and edgy.
 - **Positioning:** Guitar technology and a connected learning system, rather than a collection of traditional online lessons.
@@ -39,18 +39,17 @@ These are product-organising pillars, not a claim that every area is already imp
 
 GHOST Pathways (learning paths), GHOST Guide (AI tutor), GHOST Progress, GHOST Trials (challenges), GHOST Board (interactive fretboard), GHOST Theory, GHOST Drills and GHOST Milestones were proposed in discussion. Treat these as suggestions, not approved names.
 
-The earlier “Ghost Circuit” naming direction is historical context. The conversation later developed GHOST as the parent brand and selected the acronym above. Do not rename the existing app or its sections on the basis of these notes alone.
+The earlier “Ghost Circuit” naming direction is historical context. The conversation later developed GHOST as the parent brand and selected the acronym above. The app name is now GHOST; section names still require separate decisions.
 
 ## Existing implementation context
 
-The registered project currently presents itself as **Fretwise | Guitar theory, in tabs**, with a Fretwise sidebar identity and a WrightOn logo. It is a working single-page web app. Its current feature areas are recorded in [GHOST_FEATURE_SPEC.md](GHOST_FEATURE_SPEC.md).
+The project now presents itself as **GHOST** and shows the GHOST emblem in its sidebar. The WrightOn logo file remains in the project but is no longer displayed. It remains a working single-page web app; current feature areas are recorded in [GHOST_FEATURE_SPEC.md](GHOST_FEATURE_SPEC.md).
 
-Preserve this implementation and its current identity while product decisions are being documented. Any migration from Fretwise to GHOST requires a separate, explicit implementation decision.
+Preserve current implementation behavior. The app name and selected visual palette/type pairing have been changed to GHOST; the WrightOn asset remains stored but is no longer shown in the interface.
 
 ## Open product questions
 
-- Is GHOST the final public product name, or a working brand direction?
-- What is the relationship between GHOST and the existing Fretwise identity?
+- Which production logo asset should replace the current wordmark treatment, if any?
 - Which audience needs beyond intermediate players should the first release support?
 - What should personalised learning and the AI tutor do, and what data may they use?
 - Which proposed feature names should become official?
@@ -59,4 +58,5 @@ Preserve this implementation and its current identity while product decisions ar
 ## Decision record
 
 - **Agreed in the referenced planning conversation:** GHOST as the product direction; expansion “Guitar. Harmony. Organisation. Skill. Technique.”; five pillars; dark, industrial, edgy personality; structured, progressive and personalised learning; GHOST Rituals for practice routines.
-- **Not yet confirmed:** Other GHOST feature names, visual assets, final public naming, feature priorities and implementation changes.
+- **Confirmed:** GHOST application name; selected dark palette and Space Grotesk / Inter / IBM Plex Mono type pairing.
+- **Not yet confirmed:** Final logo artwork, other GHOST feature names, feature priorities and future implementation changes.

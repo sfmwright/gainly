@@ -4,14 +4,16 @@
 
 ## Current application
 
-The project is a single-page web app currently branded Fretwise. Its navigation exposes the following areas:
+The project is a single-page web app currently branded GHOST. Its navigation exposes the following areas:
+
+The five pillar headings are preceded by a compact **G · H · O · S · T** key, and their initials are highlighted in order: **G**uitar, **H**armony, **O**rganisation, **S**kill, **T**echnique. A **GHOST Rituals** section sits separately at the bottom and contains Practice routines only. Learning pathways appears as a non-interactive coming-soon placeholder under Organisation.
 
 | Current area | Observed purpose / contents | GHOST pillar relationship |
 |---|---|---|
 | Scales | Scale explorer across the fretboard; scale playback; minor pentatonic positions | Guitar, Harmony, Skill |
-| Ear trainer | Ear-training activity | Harmony, Skill |
+| Ear trainer | Ear-training activity | Skill |
 | Practice routines | Build and play practice routines | Organisation, Skill |
-| Exercises | Create and work with guitar exercises and tablature | Skill, Technique |
+| Exercises | Create and work with guitar exercises and tablature | Technique |
 | Scale modes | Explore scale modes | Harmony |
 | Chord construction | Construct and voice chords on a fretboard | Harmony, Guitar |
 | CAGED fretboard | CAGED system reference and fretboard exploration | Guitar, Harmony |
@@ -30,9 +32,9 @@ The existing [future-ideas.md](../future-ideas.md) records these as implemented:
 
 Treat source code as authoritative if behavior and this summary differ.
 
-## GHOST information architecture (proposed)
+## GHOST information architecture (current and proposed)
 
-The planning direction groups learning under five pillars: Guitar, Harmony, Organisation, Skill and Technique. The confirmed section name is **GHOST Rituals** for practice routines. Existing feature names and navigation remain as they are until a separate product decision approves a change.
+The current sidebar follows the five pillars in acronym order. Exercises sit under Technique; **GHOST Rituals** at the bottom contains Practice routines only. Organisation currently has a Learning pathways placeholder for future development. Other feature names and navigation remain unchanged until separately decided.
 
 ## Requirements to define before implementation
 

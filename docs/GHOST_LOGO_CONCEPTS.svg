@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1040" viewBox="0 0 1400 1040" role="img" aria-labelledby="title desc">
+  <title id="title">GHOST logo concepts</title>
+  <desc id="desc">Three draft logo directions using the proposed carbon, chalk, amber and teal palette. These are exploratory concepts, not approved production artwork.</desc>
+  <rect width="1400" height="1040" fill="#111315"/>
+  <text x="72" y="78" fill="#F2F0E9" font-family="Arial, sans-serif" font-size="17" letter-spacing="4">GHOST / LOGO STUDIES</text>
+  <text x="72" y="112" fill="#AAB2B5" font-family="Arial, sans-serif" font-size="13" letter-spacing="1.5">DIRECTIONAL SKETCHES · NOT APPROVED ARTWORK</text>
+
+  <g transform="translate(56 150)">
+    <rect width="1288" height="250" rx="18" fill="#1B1F22" stroke="#30373B"/>
+    <text x="32" y="42" fill="#62C7B7" font-family="Arial, sans-serif" font-size="12" letter-spacing="2">01 / WORDMARK</text>
+    <text x="42" y="169" fill="#F2F0E9" font-family="Arial, sans-serif" font-weight="700" font-size="104" letter-spacing="8">GHOST</text>
+    <path d="M54 196 H555" stroke="#F2A65A" stroke-width="4"/>
+    <text x="790" y="130" fill="#AAB2B5" font-family="Arial, sans-serif" font-size="15" letter-spacing="1">A direct, confident wordmark.</text>
+    <text x="790" y="158" fill="#AAB2B5" font-family="Arial, sans-serif" font-size="15" letter-spacing="1">Explore a custom open G and precise cuts.</text>
+    <text x="790" y="197" fill="#62C7B7" font-family="Arial, sans-serif" font-size="12" letter-spacing="2">CLEAR · FLEXIBLE · TYPOGRAPHIC</text>
+  </g>
+
+  <g transform="translate(56 430)">
+    <rect width="1288" height="250" rx="18" fill="#1B1F22" stroke="#30373B"/>
+    <text x="32" y="42" fill="#62C7B7" font-family="Arial, sans-serif" font-size="12" letter-spacing="2">02 / STRING + FRET</text>
+    <g transform="translate(56 68)" fill="none" stroke-linecap="square" stroke-linejoin="miter">
+      <path d="M45 5 V122 M5 48 H84" stroke="#F2A65A" stroke-width="8"/>
+      <path d="M45 15 C23 15 11 28 11 48 C11 68 24 81 45 81 C61 81 73 72 78 58" stroke="#F2F0E9" stroke-width="7"/>
+      <path d="M45 5 V122" stroke="#62C7B7" stroke-width="2"/>
+    </g>
+    <text x="178" y="171" fill="#F2F0E9" font-family="Arial, sans-serif" font-weight="700" font-size="82" letter-spacing="6">GHOST</text>
+    <text x="790" y="130" fill="#AAB2B5" font-family="Arial, sans-serif" font-size="15" letter-spacing="1">A small instrument-inspired mark</text>
+    <text x="790" y="158" fill="#AAB2B5" font-family="Arial, sans-serif" font-size="15" letter-spacing="1">paired with the full name.</text>
+    <text x="790" y="197" fill="#62C7B7" font-family="Arial, sans-serif" font-size="12" letter-spacing="2">MUSICAL · DISTINCTIVE · COMPACT</text>
+  </g>
+
+  <g transform="translate(56 710)">
+    <rect width="1288" height="250" rx="18" fill="#1B1F22" stroke="#30373B"/>
+    <text x="32" y="42" fill="#62C7B7" font-family="Arial, sans-serif" font-size="12" letter-spacing="2">03 / EMBLEM</text>
+    <g transform="translate(58 70)" fill="none" stroke-linecap="square" stroke-linejoin="miter">
+      <path d="M76 0 V120 M22 38 H130 M34 82 H118" stroke="#62C7B7" stroke-width="7"/>
+      <path d="M20 28 L76 0 L132 28 V92 L76 120 L20 92 Z" stroke="#F2F0E9" stroke-width="4"/>
+      <circle cx="76" cy="38" r="6" fill="#F2A65A" stroke="none"/>
+    </g>
+    <text x="230" y="166" fill="#F2F0E9" font-family="Arial, sans-serif" font-weight="700" font-size="80" letter-spacing="6">GHOST</text>
+    <text x="790" y="130" fill="#AAB2B5" font-family="Arial, sans-serif" font-size="15" letter-spacing="1">A bolder badge built from a string,</text>
+    <text x="790" y="158" fill="#AAB2B5" font-family="Arial, sans-serif" font-size="15" letter-spacing="1">frets and a geometric frame.</text>
+    <text x="790" y="197" fill="#62C7B7" font-family="Arial, sans-serif" font-size="12" letter-spacing="2">TECHNICAL · BADGE-LIKE · STRONGER</text>
+  </g>
+
+  <text x="72" y="1005" fill="#AAB2B5" font-family="Arial, sans-serif" font-size="12" letter-spacing="1">Palette mockup: Carbon · Steel · Chalk · Signal amber · Patina teal</text>
+</svg>

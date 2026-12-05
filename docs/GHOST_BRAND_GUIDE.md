@@ -1,6 +1,6 @@
 # GHOST Brand Guide
 
-**Status:** Creative direction in progress. This guide records agreed direction and separates it from concepts that still need approval.
+**Status:** GHOST is the application name. The selected palette and type pairing are in use. Logo direction 03 is preferred, while final logo artwork remains open.
 
 ## Brand foundation
 
@@ -34,11 +34,49 @@ A line explored in conversation was **“Master your instrument.”** It is a ca
 
 ## Visual direction
 
-The agreed visual personality is dark, industrial and edgy. Specific logo design, typefaces, colors, iconography, motion and accessibility standards have not yet been approved. Do not replace existing assets or infer a final palette from this direction alone.
+The agreed visual personality is dark, industrial and edgy. The palette and type pairing below are selected for the application. The logo artwork remains exploratory.
 
-## Existing identity to preserve
+### Logo direction — proposal
 
-The app currently displays **Fretwise** and includes a **WrightOn** logo. Keep these in the implementation unless a separate decision explicitly approves a GHOST rebrand and defines the transition.
+Build a compact, ownable **GHOST wordmark** with a custom geometric sans treatment. Explore a restrained emblem derived from a guitar string crossing a fret: a vertical line interrupted by a short crossbar, with a subtle G shape in the negative space. Keep the mark readable at favicon size and usable in one color. Avoid literal ghost illustrations, skulls, and distressed effects; they risk making a learning product feel themed or difficult to read. Do not use the WrightOn logo as a GHOST mark.
+
+The first design exploration should compare:
+
+1. Wordmark alone, with a distinctive cut or open counter in the G.
+2. Wordmark with the single-string/fret emblem.
+3. A compact emblem-only version for small app surfaces.
+
+These are directions to explore, not finished artwork. No logo asset is approved.
+
+### Typeface pairing — selected
+
+- **Headings and wordmark exploration:** Space Grotesk, using Medium or Semibold weights for a technical, contemporary voice with distinctive letterforms.
+- **Interface and longer text:** Inter, using Regular and Medium weights for clear reading across dense controls and instructional copy.
+- **Labels, chord symbols and numeric readouts:** IBM Plex Mono, used sparingly for a workshop/instrument-panel character.
+
+Keep body copy in sentence case and reserve uppercase tracking for short labels. Do not use the display face for paragraphs or small controls. The app loads these font families with system fallbacks.
+
+### Palette — selected
+
+| Role | Color | Use |
+|---|---|---|
+| Carbon | `#111315` | Main background |
+| Steel | `#1B1F22` | Cards and raised panels |
+| Graphite | `#30373B` | Borders and structural lines |
+| Chalk | `#F2F0E9` | Primary text on dark surfaces |
+| Ash | `#AAB2B5` | Secondary text and quiet controls |
+| Signal amber | `#F2A65A` | Primary action and focused highlights |
+| Patina teal | `#62C7B7` | Secondary accent for notes, success and active states |
+
+Use amber and teal as accents rather than large background fields. Keep color-coded musical information paired with labels, shapes or other non-color cues. Verify contrast for actual text sizes and component states as the interface is refined.
+
+### Selected logo direction
+
+Emblem direction 03 from [the logo studies](GHOST_LOGO_CONCEPTS.svg) is now used in the app header as an inline SVG mark. Later refinements A, B and C were not selected. A standalone logo package and any further finishing remain open.
+
+### Application status
+
+The app displays **GHOST** with the selected palette and type pairing. The GHOST emblem appears in the sidebar. The WrightOn logo file remains in the project but is no longer displayed in the app. Feature behavior remains unchanged by the visual identity update.
 
 ## Naming history
 
