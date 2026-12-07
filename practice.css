@@ -204,3 +204,39 @@
 .nav-placeholder{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);cursor:default;opacity:.72}.nav-placeholder small{font:8px var(--mono);letter-spacing:.8px;white-space:nowrap}
 
 .ghost-pillar-key{display:flex;align-items:center;gap:7px;margin:1px 10px 2px;font:9px var(--mono);letter-spacing:1px}.ghost-pillar-key span{color:var(--orange);font-weight:700}.ghost-pillar-key i{color:var(--muted);font-style:normal}.pillar-initial{color:var(--orange);font-weight:700}
+
+#exerciseApp .exercise-folder{margin:8px 0 8px 14px;border-left:1px solid var(--line);padding-left:12px}
+#exerciseApp .exercise-folder>summary{padding:11px 12px;background:#161A1D;border:1px solid var(--line);border-radius:7px;color:var(--lime);font:12px var(--mono);cursor:pointer}
+#exerciseApp .exercise-folder>summary small{margin-left:8px;color:var(--muted);font:10px var(--sans)}
+#exerciseApp .exercise-folder-contents{padding-left:8px}
+#exerciseApp .exercise-folder-toolbar{padding:10px 12px;border:1px dashed var(--line);border-radius:7px;color:var(--muted);font-size:11px}
+#exerciseApp .exercise-folder-toolbar b{color:var(--lime)}
+#exerciseApp .exercise-builder-form .builder-folder{grid-column:1;grid-row:3}
+#exerciseApp .exercise-builder-form .builder-description{grid-row:4}
+#exerciseApp .exercise-builder-form .builder-guidance{grid-row:5}
+#exerciseApp .exercise-builder-form .builder-meta{grid-row:6}
+#exerciseApp .exercise-builder-form .builder-preview{grid-row:7}
+#exerciseApp .exercise-builder-form .builder-notes-heading{grid-row:8}
+#exerciseApp .exercise-builder-form .builder-notes-list{grid-row:9}
+#exerciseApp .exercise-builder-form .builder-add-note{grid-row:10}
+
+#exerciseApp .exercise-folder>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none}
+#exerciseApp .exercise-folder>summary::-webkit-details-marker{display:none}
+#exerciseApp .exercise-folder-name{min-width:0}
+#exerciseApp .exercise-folder-actions{display:flex;gap:6px;opacity:.78}
+#exerciseApp .exercise-folder-actions .btn{padding:5px 8px;font-size:10px}
+#exerciseApp .exercise-folder-actions .btn:disabled{opacity:.42;cursor:not-allowed}
+#exerciseApp .exercise-folder.drag-over,#exerciseApp .exercise-unfiled.drag-over{outline:2px solid var(--lime);outline-offset:2px;background:#22271b}
+#exerciseApp .exercise-unfiled{min-height:46px;margin:10px 0;padding:8px 12px;border:1px dashed var(--line);border-radius:8px}
+#exerciseApp .exercise-unfiled>span{display:block;padding:8px;color:var(--muted);font-size:11px}
+#exerciseApp .custom-exercise-card{justify-content:flex-start}
+#exerciseApp .exercise-drag-handle{color:var(--muted);font-size:20px;cursor:grab;user-select:none}
+#exerciseApp .custom-exercise-card.dragging{opacity:.45}
+#exerciseApp .exercise-card-copy{flex:1;min-width:100px}
+#exerciseApp .exercise-folder-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+@media(max-width:600px){#exerciseApp .exercise-folder>summary{align-items:flex-start;flex-direction:column}#exerciseApp .exercise-folder-actions{opacity:1}}
+
+#exerciseApp .exercise-folder>summary::before{content:'›';display:inline-block;flex:0 0 12px;color:var(--muted);font:20px/1 var(--sans);transition:transform .15s ease}
+#exerciseApp .exercise-folder[open]>summary::before{transform:rotate(90deg)}
+#exerciseApp .exercise-folder>summary:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+
