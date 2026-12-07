@@ -199,7 +199,7 @@
 #exerciseApp .tab-bar-number.selected-bar{fill:var(--lime);font-weight:bold;text-decoration:underline}
 @media(max-width:600px){#exerciseApp .exercise-bar-heading{align-items:flex-start;flex-direction:column}#exerciseApp .exercise-bar-heading span{justify-content:flex-start}}
 @media(max-width:600px){.top span:last-child{max-width:60%;font-size:8px;line-height:1.35;white-space:normal;text-align:right}}
-@media(max-width:420px){.top #crumb{display:none}.top span:last-child{max-width:calc(100% - 42px)}}
+@media(max-width:420px){.top span:last-child{max-width:calc(100% - 42px)}}
 
 .nav-placeholder{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);cursor:default;opacity:.72}.nav-placeholder small{font:8px var(--mono);letter-spacing:.8px;white-space:nowrap}
 
@@ -239,4 +239,7 @@
 #exerciseApp .exercise-folder>summary::before{content:'›';display:inline-block;flex:0 0 12px;color:var(--muted);font:20px/1 var(--sans);transition:transform .15s ease}
 #exerciseApp .exercise-folder[open]>summary::before{transform:rotate(90deg)}
 #exerciseApp .exercise-folder>summary:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+
+
+#exerciseApp .exercise-folder-name{flex:1;text-align:left!important}
 

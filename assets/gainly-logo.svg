@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-label="Gainly logo">
+  <defs>
+    <linearGradient id="iconBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#232730"/>
+      <stop offset="1" stop-color="#111318"/>
+    </linearGradient>
+    <linearGradient id="pick" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffbe24"/>
+      <stop offset="1" stop-color="#ff5236"/>
+    </linearGradient>
+  </defs>
+  <rect x="230" y="290" width="420" height="420" rx="96" fill="url(#iconBg)"/>
+  <rect x="230" y="290" width="420" height="420" rx="96" fill="none" stroke="#ffffff" stroke-opacity="0.13" stroke-width="3"/>
+  <path d="M318 382 Q440 334 562 382 Q594 528 440 678 Q286 528 318 382 Z" fill="url(#pick)"/>
+  <rect x="360" y="518" width="36" height="74" rx="18" fill="#ffffff"/>
+  <rect x="422" y="480" width="36" height="112" rx="18" fill="#ffffff"/>
+  <rect x="484" y="440" width="36" height="152" rx="18" fill="#ffffff"/>
+  <text x="730" y="488" font-family="Inter, Arial, sans-serif" font-size="198" font-weight="800" letter-spacing="-6"><tspan fill="#1b1e24">gain</tspan><tspan fill="#ff5236">ly</tspan></text>
+  <text x="738" y="659" font-family="Inter, Arial, sans-serif" font-size="47" font-weight="500" fill="#686058">Small gains, every practice.</text>
+</svg>

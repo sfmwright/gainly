@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="Gainly app icon">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#232730"/>
+      <stop offset="1" stop-color="#111318"/>
+    </linearGradient>
+    <linearGradient id="pick" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffbe24"/>
+      <stop offset="1" stop-color="#ff5236"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <path d="M266 268 Q512 170 758 268 Q824 573 512 878 Q200 573 266 268 Z" fill="url(#pick)"/>
+  <rect x="370" y="520" width="64" height="130" rx="32" fill="#ffffff"/>
+  <rect x="480" y="460" width="64" height="190" rx="32" fill="#ffffff"/>
+  <rect x="590" y="390" width="64" height="260" rx="32" fill="#ffffff"/>
+</svg>

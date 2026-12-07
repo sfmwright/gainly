@@ -1,0 +1,88 @@
+/* Gainly theme tokens
+   Source of truth for the Gainly web app colour palette.
+   Apply dark mode with data-theme="dark" on the html element.
+*/
+
+:root {
+  color-scheme: light;
+
+  --bg: #FFF7ED;
+  --bg-elevated: #FFFDF9;
+  --surface: #FFFFFF;
+  --surface-muted: #F6EDE2;
+  --surface-inverse: #1B1E24;
+
+  --text: #1B1E24;
+  --text-muted: #655D54;
+  --text-inverse: #FFF7ED;
+
+  --border: #E7DACB;
+  --border-strong: #D8C6AF;
+
+  --primary: #C9341B;
+  --primary-hover: #B02E17;
+  --primary-active: #982712;
+  --on-primary: #FFFFFF;
+
+  --accent: #FFBE24;
+  --on-accent: #1B1E24;
+  --accent-strong: #FF5236;
+  --gradient-gain: linear-gradient(135deg, #FFBE24 0%, #FF5236 100%);
+
+  --focus: #9A6700;
+  --success: #0F766E;
+  --success-bg: #E6F4F1;
+  --warning: #93370D;
+  --warning-bg: #FEF0C7;
+  --danger: #B42318;
+  --danger-bg: #FEF3F2;
+  --info: #175CD3;
+  --info-bg: #EFF8FF;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #111318;
+  --bg-elevated: #171A21;
+  --surface: #1B1E24;
+  --surface-muted: #232730;
+  --surface-inverse: #FFF7ED;
+
+  --text: #FFF7ED;
+  --text-muted: #C9C2B8;
+  --text-inverse: #1B1E24;
+
+  --border: #343A46;
+  --border-strong: #454D5E;
+
+  --primary: #FF7A59;
+  --primary-hover: #FF8A6B;
+  --primary-active: #FF6A4D;
+  --on-primary: #1B1E24;
+
+  --accent: #FFBE24;
+  --on-accent: #1B1E24;
+  --accent-strong: #FF5236;
+  --gradient-gain: linear-gradient(135deg, #FFBE24 0%, #FF5236 100%);
+
+  --focus: #FFBE24;
+  --success: #5EEAD4;
+  --success-bg: #123B36;
+  --warning: #FDBA74;
+  --warning-bg: #3A2410;
+  --danger: #FDA29B;
+  --danger-bg: #3B1714;
+  --info: #84CAFF;
+  --info-bg: #102A43;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
