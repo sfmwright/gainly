@@ -135,7 +135,7 @@
 #exerciseApp .exercise-preview-fret .planned-fret.added-fret{opacity:1;background:var(--lime);color:#111;border-color:var(--lime);transform:translate(-50%,-50%) scale(1.28);box-shadow:0 0 0 5px #62C7B744,0 0 18px var(--lime);z-index:4}
 #practiceApp .routine-fret .next-fret,#exerciseApp .exercise-preview-fret .next-fret{border:2px solid #ff5b5b!important;outline:2px solid #ff5b5b;outline-offset:1px;opacity:1;z-index:3}
 #exerciseApp .exercise-builder-form .builder-actions{grid-column:1;justify-content:flex-end;padding-top:12px;border-top:1px solid var(--line)}
-#exerciseApp .exercise-builder-form .exercise-note-row{grid-template-columns:25px minmax(75px,.8fr) minmax(55px,.45fr) minmax(95px,.8fr) minmax(115px,1fr) minmax(105px,.9fr) auto;gap:8px;padding:10px}
+#exerciseApp .exercise-builder-form .exercise-note-row{grid-template-columns:25px minmax(75px,.8fr) minmax(55px,.45fr) minmax(82px,.58fr) minmax(95px,.8fr) minmax(115px,1fr) minmax(105px,.9fr) auto;gap:8px;padding:10px}
 #exerciseApp .exercise-builder-form .exercise-note-row.preview-current-note{background:#252b1d;border-color:var(--lime);box-shadow:0 0 0 2px #62C7B744}
 #exerciseApp .exercise-builder-form .exercise-note-actions button{width:30px;height:34px;font-size:14px}
 #exerciseApp .exercise-builder-form .exercise-note-row label{font-size:9px}
