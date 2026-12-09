@@ -6,6 +6,6 @@
 - **Future: Triad and arpeggio explorer** — Map major, minor, diminished, and augmented triads across string sets. Explore inversions and chord tones, with note labels and audio playback.
 - **Future: Fretboard note finder** — Short drills for locating named notes across strings and positions, with difficulty that grows as recall improves.
 - **Future: Chord-change trainer** — Practise common progressions with a timer or metronome, track clean changes, and gradually increase tempo.
-- **Future: Rhythm and strumming trainer** — Practise subdivisions, accents, and strumming patterns against the metronome.
+- **In progress: Rhythm and strumming trainer** — Start with editable down/up/rest strum patterns that repeat after one bar, using one metronome subdivision per strum with a fixed G major chord playing on down and up pulses while rests keep only the metronome audible. Next: support patterns longer than one bar.
 - **Future: Chord-tone improvisation** — Practise targeting chord tones as a progression changes, with fretboard guidance for intermediate players.
 - **Future: Guided practice paths** — Beginner and intermediate learning sequences with small goals, review steps, and suggested practice routines.
