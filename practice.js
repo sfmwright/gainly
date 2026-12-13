@@ -242,7 +242,7 @@
       svg+='<g class="tab-note'+(isRest?' tab-rest':'')+(isChord?' tab-chord':'')+(current?' current':'')+(done?' played':'')+(selected?' selected':'')+'"'+
         (targetId==='exercisePreviewTab'&&exerciseDraft?' data-step-index="'+i+'" tabindex="0" role="button" aria-pressed="'+selected+'" aria-label="'+ariaLabel+'"':'')+'>';
       var symbols={'hammer-on':'H','pull-off':'P',tap:'T',downstroke:'↑',upstroke:'↓',slide:'Sl','slide-in':'/','slide-out':'\\',
-        'bend-1':'B½','bend-2':'B1','bend-3':'B1½','bend-4':'B2'};
+        'bend-1':'↑½','bend-2':'↑1','bend-3':'↑1½','bend-4':'↑2'};
       var names={'hammer-on':'Hammer-on','pull-off':'Pull-off',tap:'Tap',downstroke:'Downstroke',upstroke:'Upstroke',slide:'Slide','slide-in':'Slide in','slide-out':'Slide out',
         'bend-1':'Half-step bend','bend-2':'Whole-step bend','bend-3':'One-and-a-half-step bend','bend-4':'Two-step bend'};
       var tones=isRest?[null]:stepTones(step);
