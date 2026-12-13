@@ -1,6 +1,6 @@
 (function(){
   'use strict';
-  var host=document.getElementById('strumPattern'),tempo=document.getElementById('strumTempo'),tempoValue=document.getElementById('strumTempoValue'),subdivision=document.getElementById('strumSubdivision'),playButton=document.getElementById('strumPlay'),sequenceHost=document.getElementById('strumChordSequence'),addChord=document.getElementById('strumAddChord'),chordChoice=document.getElementById('strumChordChoice'),keySelect=document.getElementById('strumKey'),pattern=[],chords=[{root:'G',quality:'major'}],active=false,ownsMetronome=false,currentPulse=-1,currentChordIndex=0,pulsesInChord=0,hasPlayedPulse=false;
+  var host=document.getElementById('strumPattern'),tempo=document.getElementById('strumTempo'),tempoValue=document.getElementById('strumTempoValue'),subdivision=document.getElementById('strumSubdivision'),playButton=document.getElementById('strumPlay'),sequenceHost=document.getElementById('strumChordSequence'),addChord=document.getElementById('strumAddChord'),chordChoice=document.getElementById('strumChordChoice'),keySelect=document.getElementById('strumKey'),pattern=[],chords=[{root:'G',quality:'major'}],active=false,ownsMetronome=false,currentPulse=-1,currentChordIndex=0;
   var roots=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],openStrings=[40,45,50,55,59,64];
   if(!host||!tempo||!subdivision||!playButton||!sequenceHost)return;
   function chordName(chord){return chord.root+(chord.quality==='minor'?' minor':' major')}
@@ -63,7 +63,6 @@
     pattern=Array.from({length:count},function(_,i){
       return old[i]||{direction:i%2===0?'down':'up',percussive:false};
     });
-    if(active&&old.length!==count){pulsesInChord=0;hasPlayedPulse=false}
     renderPattern();
   }
   function renderPattern(){
@@ -200,6 +199,7 @@
         Boolean(step.percussive||chord.percussive));
     });
   }
+  function playStrummedChord(chord,direction){var context=window.ctx;if(!context)return;if(context.state==='suspended')context.resume();var voicing=chordVoicing(chord);if(direction==='up')voicing.reverse();var onset=context.currentTime+.002;voicing.forEach(function(note,index){var start=onset+index*.006,osc=context.createOscillator(),filter=context.createBiquadFilter(),gain=context.createGain();osc.type='triangle';osc.frequency.value=440*Math.pow(2,(note.midi-69)/12);filter.type='lowpass';filter.frequency.value=2600;filter.Q.value=.7;gain.gain.setValueAtTime(.0001,start);gain.gain.linearRampToValueAtTime(.045,start+.008);gain.gain.exponentialRampToValueAtTime(.001,start+.34);osc.connect(filter);filter.connect(gain);gain.connect(context.destination);osc.start(start);osc.stop(start+.36)})}
   var mutedStrumNoise=null;
   function playMutedStrum(direction){
     var context=window.ctx;
@@ -226,25 +226,22 @@
     gain.connect(context.destination);
     source.start(start);
   }
-  function onPulse(){
-    if(!active)return;
-    if(hasPlayedPulse&&pulsesInChord>=pattern.length){
+  function onPulse(pulse){
+    if(!active||!pattern[pulse]||(currentPulse<0&&pulse!==0))return;
+    if(pulse===0&&currentPulse===pattern.length-1){
       currentChordIndex=(currentChordIndex+1)%chords.length;
-      pulsesInChord=0;
       updateCurrentChord();
     }
-    var pulse=pulsesInChord%pattern.length,step=pattern[pulse],chord=chords[currentChordIndex];
+    var step=pattern[pulse],chord=chords[currentChordIndex];
     highlightPulse(pulse);
     if(step.direction!=='rest'){
       if(step.percussive||chord.percussive)playMutedStrum(step.direction);
       else playStrummedChord(chord,step.direction);
     }
-    pulsesInChord++;
-    hasPlayedPulse=true;
   }
   var metronomeTiming='';
-  function syncMetronome(state){if(!state)return;var timing=[state.meterTop,state.meterUnit,state.clickDuration].join('|');if(timing!==metronomeTiming){patternChoice.value='';metronomeTiming=timing}resizePattern(state.pulses||4);tempo.value=state.bpm||80;tempoValue.textContent=(state.bpm||80)+' BPM';var meter=document.getElementById('strumMeter');if(meter)meter.textContent=(state.meterTop||4)+'/'+(state.meterUnit||4)+' BAR';var options=document.getElementById('clickDuration').options;subdivision.innerHTML='';Array.from(options).forEach(function(option){var clone=new Option(option.text,option.value);clone.disabled=option.disabled;subdivision.add(clone)});subdivision.value=state.clickDuration||'quarter'}
-  function start(){active=true;currentChordIndex=0;pulsesInChord=0;hasPlayedPulse=false;currentPulse=-1;updateCurrentChord();ownsMetronome=!(window.isMetronomePlaying&&window.isMetronomePlaying());window.strummingOnPulse=onPulse;updatePlayButton();if(ownsMetronome){var metroPlay=document.getElementById('play');if(metroPlay)metroPlay.click()}else highlightPulse(0)}
+  function syncMetronome(state){if(!state)return;var timing=[state.meterTop,state.meterUnit,state.clickDuration].join('|');if(timing!==metronomeTiming){patternChoice.value='';metronomeTiming=timing}currentPulse=-1;resizePattern(state.pulses||4);tempo.value=state.bpm||80;tempoValue.textContent=(state.bpm||80)+' BPM';var meter=document.getElementById('strumMeter');if(meter)meter.textContent=(state.meterTop||4)+'/'+(state.meterUnit||4)+' BAR';var options=document.getElementById('clickDuration').options;subdivision.innerHTML='';Array.from(options).forEach(function(option){var clone=new Option(option.text,option.value);clone.disabled=option.disabled;subdivision.add(clone)});subdivision.value=state.clickDuration||'quarter'}
+  function start(){active=true;currentChordIndex=0;currentPulse=-1;updateCurrentChord();ownsMetronome=!(window.isMetronomePlaying&&window.isMetronomePlaying());window.strummingOnPulse=onPulse;updatePlayButton();if(ownsMetronome){var metroPlay=document.getElementById('play');if(metroPlay)metroPlay.click()}}
   function stop(){var shouldStop=ownsMetronome&&window.isMetronomePlaying&&window.isMetronomePlaying();active=false;window.strummingOnPulse=null;ownsMetronome=false;updatePlayButton();highlightPulse(-1);if(shouldStop){var metroPlay=document.getElementById('play');if(metroPlay)metroPlay.click()}}
   window.strummingOnPulse=window.strummingOnPulse||null;window.strummingOnConfig=syncMetronome;window.stopStrummingTrainer=stop;
   playButton.addEventListener('click',function(){if(active)stop();else start()});
