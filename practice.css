@@ -252,3 +252,6 @@
 #exerciseApp .exercise-builder-form details>summary{cursor:pointer;padding:8px 0;font:20px var(--serif)}
 #exerciseApp .builder-section-fields{display:grid;gap:10px;padding:4px 0 10px}
 #exerciseApp .builder-section-fields>small{color:var(--text-muted)}
+
+#exerciseApp [data-folder-drag]{cursor:grab}
+#exerciseApp [data-folder-drag].dragging{cursor:grabbing;opacity:.55}
