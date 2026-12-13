@@ -31,3 +31,11 @@ button.nav{display:flex;align-items:center}.nav-icon{flex:0 0 1.8em;width:1.8em;
 
 
 #exerciseApp .tab-finger-bg,#practiceApp .tab-finger-bg{fill:var(--primary);stroke:var(--surface);stroke-width:1.5}#exerciseApp .tab-finger,#practiceApp .tab-finger{fill:var(--on-primary);font:700 8px var(--mono)}#exerciseApp .tab-finger-row-label,#practiceApp .tab-finger-row-label{fill:var(--text-muted);font:700 9px var(--mono);letter-spacing:.5px}#exerciseApp .tab-finger-row,#practiceApp .tab-finger-row{fill:var(--primary);font:700 12px var(--mono)}#exerciseApp .active-fret,#practiceApp .active-fret{position:relative;overflow:visible}#exerciseApp .fret-finger,#practiceApp .fret-finger{position:absolute;right:-8px;top:-8px;display:grid;place-items:center;width:13px;height:13px;border:1px solid var(--surface);border-radius:50%;background:var(--primary);color:var(--on-primary);font:700 8px/1 var(--mono)}
+
+/* Keep the unavailable chord playback control neutral in both themes. */
+#playChord:disabled {
+  background: var(--surface-muted) !important;
+  color: var(--text-muted) !important;
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+  opacity: 1;
+}
