@@ -243,3 +243,20 @@
 
 #exerciseApp .exercise-folder-name{flex:1;text-align:left!important}
 
+
+#exerciseApp .exercise-property-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#exerciseApp .exercise-property-fields label,#singleExerciseDialog form{display:grid;gap:6px}
+#exerciseApp .exercise-property-fields label{color:var(--text-muted);font:11px var(--mono)}
+#exerciseApp .exercise-property-fields :is(input,select),#singleExerciseDialog input[type=number]{min-width:0;width:100%;padding:7px;border:1px solid var(--border-strong);border-radius:5px;background:var(--surface);color:var(--text)}
+.exercise-property-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#exerciseApp .exercise-builder-form .builder-notes-list{max-height:none;overflow:visible}
+#exerciseApp .exercise-tab [data-step-index]{cursor:pointer}
+#singleExerciseDialog{max-width:min(92vw,420px);width:100%;padding:20px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text)}
+#singleExerciseDialog::backdrop{background:#0009}
+#singleExerciseDialog form{gap:12px}
+#singleExerciseDialog h2{margin:0}
+#singleExerciseDialog input[type=number]{display:block;margin-top:4px}
+#exerciseApp .exercise-preview-fret .planned-fret.current-bar-fret,#practiceApp .routine-fret .planned-fret.current-bar-fret{opacity:1;background:var(--success-bg);color:var(--success);border:1px solid var(--success)}
+.tab-playback-bar{fill:var(--success);opacity:.11;pointer-events:none}
+
+#practiceApp .play-notes-label[hidden]{display:none}
