@@ -113,7 +113,7 @@
 #exerciseApp #exercisePreviewPlay:disabled,#exerciseApp #exercisePreviewStop:disabled{opacity:.45;cursor:not-allowed}
 #exerciseApp #exercisePreviewPrevious:disabled,#exerciseApp #exercisePreviewNext:disabled{background:#171914;color:#666b5e;border-color:#292d25;opacity:.6;cursor:not-allowed}
 #exerciseApp #exercisePreviewPause:disabled,#exerciseApp #exercisePreviewStop:disabled{background:#171914;color:#666b5e;border:1px solid #292d25;opacity:.6;cursor:not-allowed}
-#exerciseApp .exercise-preview-fret{overflow:hidden;margin-top:8px}
+#exerciseApp .exercise-preview-fret{overflow:hidden;margin-top:8px;background:var(--surface)}
 #exerciseApp .exercise-preview-fret table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;font:9px var(--mono)}
 #exerciseApp .exercise-preview-fret th{height:19px;font-weight:400;color:var(--muted)}
 #exerciseApp .exercise-preview-fret td{height:27px;text-align:center;border-bottom:2px solid #64685b;position:relative}
