@@ -84,7 +84,7 @@
 #exerciseApp .custom-exercise-card strong{font:13px var(--mono);color:var(--text)}
 #exerciseApp .custom-exercise-card small{margin-top:4px;color:var(--muted);font-size:10px}
 #exerciseApp .exercise-page-panel>.section{margin:20px 0 12px}
-#exerciseApp .exercise-builder-form>label,#exerciseApp .exercise-builder-meta label,#exerciseApp .exercise-note-row label{display:grid;gap:6px;color:var(--muted);font:10px var(--mono)}
+#exerciseApp .builder-section-fields>label,#exerciseApp .exercise-builder-meta label,#exerciseApp .exercise-note-row label{display:grid;gap:6px;color:var(--muted);font:10px var(--mono)}
 #exerciseApp .exercise-builder-form input,#exerciseApp .exercise-builder-form select,#exerciseApp .exercise-builder-form textarea{width:100%;min-width:0;min-height:40px;background:#111315;color:var(--text);border:1px solid #41473b;padding:10px;border-radius:6px;font:12px var(--mono)}
 #exerciseApp .exercise-builder-form textarea{resize:vertical;font:12px/1.5 var(--sans)}
 #exerciseApp .exercise-builder-form input:focus,#exerciseApp .exercise-builder-form select:focus,#exerciseApp .exercise-builder-form textarea:focus{outline:2px solid #82985a;outline-offset:1px;border-color:var(--lime)}
@@ -95,18 +95,9 @@
 #exerciseApp .exercise-builder-top span{color:var(--lime);font:10px var(--mono);letter-spacing:1px}
 #exerciseApp #exerciseBuilder{max-width:100%}
 #exerciseApp .exercise-builder-form{grid-template-columns:minmax(0,1fr);gap:10px;padding:20px;background:#1B1F22;border:1px solid var(--line);border-radius:10px}
-#exerciseApp .exercise-builder-form .builder-rule{display:none}
-#exerciseApp .exercise-builder-form .builder-preview{grid-column:1;grid-row:6;padding:14px;background:#111315;border:1px solid var(--line);border-radius:8px}
-#exerciseApp .exercise-builder-form .builder-details-heading{grid-column:1;grid-row:1;margin:0 0 4px;font:21px var(--serif)}
-#exerciseApp .exercise-builder-form .builder-name,#exerciseApp .exercise-builder-form .builder-description,#exerciseApp .exercise-builder-form .builder-guidance,#exerciseApp .exercise-builder-form .builder-meta{grid-column:1;align-self:start}
-#exerciseApp .exercise-builder-form .builder-name{grid-row:2}
-#exerciseApp .exercise-builder-form .builder-description{grid-row:3}
-#exerciseApp .exercise-builder-form .builder-guidance{grid-row:4}
-#exerciseApp .exercise-builder-form .builder-meta{grid-row:5;grid-template-columns:minmax(160px,.4fr) minmax(260px,1fr);gap:12px}
-#exerciseApp .exercise-builder-form .builder-notes-heading{grid-column:1;grid-row:7;margin:0 0 4px;font:18px var(--serif)}
-#exerciseApp .exercise-builder-form .builder-notes-heading small{display:block;margin-top:5px;color:var(--muted);font:10px/1.5 var(--sans)}
-#exerciseApp .exercise-builder-form .builder-notes-list{grid-column:1;grid-row:8;align-content:start;max-height:520px;overflow:auto;padding-right:4px}
-#exerciseApp .exercise-builder-form .builder-add-note{grid-column:1;grid-row:9;justify-self:start}
+#exerciseApp .exercise-builder-form .builder-preview{grid-column:1;padding:14px;background:#111315;border:1px solid var(--line);border-radius:8px}
+#exerciseApp .exercise-builder-form .builder-meta{grid-template-columns:minmax(160px,.4fr) minmax(260px,1fr);gap:12px}
+#exerciseApp .exercise-builder-form .builder-add-note{grid-column:1;justify-self:start}
 #exerciseApp .exercise-add-note-controls{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
 #exerciseApp .exercise-add-note-controls label{display:grid;gap:5px;color:var(--muted);font:9px var(--mono)}
 #exerciseApp .exercise-add-note-controls select{min-width:170px;min-height:40px;background:#111315;color:var(--text);border:1px solid #41473b;padding:9px;border-radius:6px;font:11px var(--mono)}
@@ -211,14 +202,7 @@
 #exerciseApp .exercise-folder-contents{padding-left:8px}
 #exerciseApp .exercise-folder-toolbar{padding:10px 12px;border:1px dashed var(--line);border-radius:7px;color:var(--muted);font-size:11px}
 #exerciseApp .exercise-folder-toolbar b{color:var(--lime)}
-#exerciseApp .exercise-builder-form .builder-folder{grid-column:1;grid-row:3}
-#exerciseApp .exercise-builder-form .builder-description{grid-row:4}
-#exerciseApp .exercise-builder-form .builder-guidance{grid-row:5}
-#exerciseApp .exercise-builder-form .builder-meta{grid-row:6}
-#exerciseApp .exercise-builder-form .builder-preview{grid-row:7}
-#exerciseApp .exercise-builder-form .builder-notes-heading{grid-row:8}
-#exerciseApp .exercise-builder-form .builder-notes-list{grid-row:9}
-#exerciseApp .exercise-builder-form .builder-add-note{grid-row:10}
+
 
 #exerciseApp .exercise-folder>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none}
 #exerciseApp .exercise-folder>summary::-webkit-details-marker{display:none}
@@ -249,7 +233,6 @@
 #exerciseApp .exercise-property-fields label{color:var(--text-muted);font:11px var(--mono)}
 #exerciseApp .exercise-property-fields :is(input,select),#singleExerciseDialog input[type=number]{min-width:0;width:100%;padding:7px;border:1px solid var(--border-strong);border-radius:5px;background:var(--surface);color:var(--text)}
 .exercise-property-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-#exerciseApp .exercise-builder-form .builder-notes-list{max-height:none;overflow:visible}
 #exerciseApp .exercise-tab [data-step-index]{cursor:pointer}
 #singleExerciseDialog{max-width:min(92vw,420px);width:100%;padding:20px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text)}
 #singleExerciseDialog::backdrop{background:#0009}
@@ -260,3 +243,12 @@
 .tab-playback-bar{fill:var(--success);opacity:.11;pointer-events:none}
 
 #practiceApp .play-notes-label[hidden]{display:none}
+
+#exerciseApp .exercise-builder-form .builder-details{grid-column:1;grid-row:1}
+#exerciseApp .exercise-builder-form .builder-preview{grid-row:2}
+#exerciseApp .exercise-builder-form .builder-properties{grid-column:1;grid-row:3}
+#exerciseApp .exercise-builder-form .builder-add-note{grid-row:4}
+#exerciseApp .exercise-builder-form .builder-actions{grid-row:5}
+#exerciseApp .exercise-builder-form details>summary{cursor:pointer;padding:8px 0;font:20px var(--serif)}
+#exerciseApp .builder-section-fields{display:grid;gap:10px;padding:4px 0 10px}
+#exerciseApp .builder-section-fields>small{color:var(--text-muted)}
