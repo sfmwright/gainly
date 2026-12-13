@@ -94,8 +94,8 @@
 #exerciseApp .exercise-builder-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 #exerciseApp .exercise-builder-top span{color:var(--lime);font:10px var(--mono);letter-spacing:1px}
 #exerciseApp #exerciseBuilder{max-width:100%}
-#exerciseApp .exercise-builder-form{grid-template-columns:minmax(0,1fr);gap:10px;padding:20px;background:#1B1F22;border:1px solid var(--line);border-radius:10px}
-#exerciseApp .exercise-builder-form .builder-preview{grid-column:1;padding:14px;background:#111315;border:1px solid var(--line);border-radius:8px}
+#exerciseApp .exercise-builder-form{grid-template-columns:minmax(0,1fr);gap:10px;padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:10px}
+#exerciseApp .exercise-builder-form .builder-preview{grid-column:1}
 #exerciseApp .exercise-builder-form .builder-meta{grid-template-columns:minmax(160px,.4fr) minmax(260px,1fr);gap:12px}
 #exerciseApp .exercise-builder-form .builder-add-note{grid-column:1;justify-self:start}
 #exerciseApp .exercise-add-note-controls{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
@@ -113,7 +113,7 @@
 #exerciseApp #exercisePreviewPlay:disabled,#exerciseApp #exercisePreviewStop:disabled{opacity:.45;cursor:not-allowed}
 #exerciseApp #exercisePreviewPrevious:disabled,#exerciseApp #exercisePreviewNext:disabled{background:#171914;color:#666b5e;border-color:#292d25;opacity:.6;cursor:not-allowed}
 #exerciseApp #exercisePreviewPause:disabled,#exerciseApp #exercisePreviewStop:disabled{background:#171914;color:#666b5e;border:1px solid #292d25;opacity:.6;cursor:not-allowed}
-#exerciseApp .exercise-preview-fret{overflow:hidden;margin-top:8px}
+#exerciseApp .exercise-preview-fret{overflow:hidden;margin-top:8px;background:var(--surface)}
 #exerciseApp .exercise-preview-fret table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;font:9px var(--mono)}
 #exerciseApp .exercise-preview-fret th{height:19px;font-weight:400;color:var(--muted)}
 #exerciseApp .exercise-preview-fret td{height:27px;text-align:center;border-bottom:2px solid #64685b;position:relative}
@@ -146,7 +146,7 @@
 #exerciseApp .exercise-note-message,#practiceApp .exercise-note-message{margin:10px 0;padding:11px 14px;border-left:3px solid var(--lime);border-radius:0 6px 6px 0;background:#252B2F;color:var(--text);font:14px/1.45 var(--sans)}
 #exerciseApp .exercise-note-message[hidden],#practiceApp .exercise-note-message[hidden]{display:none!important}
 #practiceApp .routine-note-message{margin-top:12px}
-#exerciseApp .exercise-builder-form .builder-meta label:first-child strong{display:inline-block;padding:8px 12px;border:1px solid var(--line);border-radius:5px;background:#111315}
+#exerciseApp .exercise-builder-form .builder-meta label:first-child strong{display:inline-block;padding:8px 12px;border:1px solid var(--border);border-radius:5px;background:var(--surface-muted)}
 #exerciseApp .exercise-builder-error{grid-column:1/-1;margin:0;padding:10px 12px;background:#3a211b;border:1px solid #694134;border-radius:6px;color:#ffb3a3;font-size:12px}
 @media(max-width:760px){#exerciseApp .exercise-builder-form{grid-template-columns:1fr}#exerciseApp .exercise-builder-form .builder-meta{grid-template-columns:minmax(120px,.4fr) minmax(180px,1fr)}#exerciseApp .exercise-builder-form .builder-notes-list{max-height:420px}#exerciseApp .exercise-builder-form .exercise-note-row{grid-template-columns:1fr 1fr}#exerciseApp .exercise-builder-form .exercise-note-actions{grid-column:1/-1;justify-content:flex-end}}
 @media(max-width:560px){#practiceApp .exercise-note-row{grid-template-columns:1fr 1fr}#practiceApp .exercise-note-actions{grid-column:1/-1;justify-content:flex-end}}
@@ -168,7 +168,7 @@
 #practiceApp .tab-note.current text,#exerciseApp .tab-note.current text{fill:#111;font-weight:bold}
 #practiceApp .tab-empty,#exerciseApp .tab-empty{padding:18px;color:var(--muted);font:11px var(--mono)}
 #practiceApp .tab-bar-line,#exerciseApp .tab-bar-line{stroke:#a5aa96;stroke-width:2}
-#practiceApp .tab-meter,#exerciseApp .tab-meter{fill:var(--lime);font:11px var(--mono)}
+#practiceApp .tab-meter,#exerciseApp .tab-meter{fill:var(--lime);font:700 25px var(--mono)}
 #practiceApp .tab-bar-number,#exerciseApp .tab-bar-number{fill:var(--muted);font:9px var(--mono)}
 #practiceApp .tab-duration-line,#exerciseApp .tab-duration-line{stroke:#778365;stroke-width:2;opacity:.7}
 #practiceApp .tab-note.played .tab-duration-line,#exerciseApp .tab-note.played .tab-duration-line{stroke:#9ab96b;opacity:.85}
@@ -255,3 +255,7 @@
 
 #exerciseApp [data-folder-drag]{cursor:grab}
 #exerciseApp [data-folder-drag].dragging{cursor:grabbing;opacity:.55}
+
+#exerciseApp .exercise-chord-tone{min-width:0;margin:10px 0 0;padding:8px;border:1px solid var(--border);border-radius:6px}
+#exerciseApp .exercise-chord-tone legend{color:var(--text-muted);font:11px var(--mono);padding:0 4px}
+#practiceApp .tab-clef,#exerciseApp .tab-clef{fill:var(--lime);font:62px "Segoe UI Symbol","Noto Music",serif}
