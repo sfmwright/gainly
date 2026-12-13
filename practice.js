@@ -128,7 +128,7 @@
 
   function bindExerciseBarMoveButtons(root){if(!root)return;root.querySelectorAll('[data-action="move-exercise-bar-up"],[data-action="move-exercise-bar-down"]').forEach(function(button){button.addEventListener('click',function(event){event.preventDefault();event.stopPropagation();moveExerciseBar(+button.dataset.index,button.dataset.action==='move-exercise-bar-up'?-1:1)})})}
   function moveExerciseBar(index,direction){if(!exerciseDraft)return;var notes=exerciseDraft.notes,bars=exerciseBars(notes),bar=bars[index],target=index+direction;if(!bar||target<0||target>=bars.length)return;if(exercisePreview.playing||exercisePreview.paused)stopPreviewAudio();var moving=notes.slice(bar.start,bar.end),movedBeats=bar.beats;if(direction<0){notes.splice(bar.start,moving.length);var previous=exerciseBars(notes)[index-1];if(!previous)return;var at=previous.start;if(target<bars.length-1&&movedBeats<4-1e-7)moving=padBarToFourBeats(moving,movedBeats);notes.splice(at,0,...moving)}else{notes.splice(bar.start,moving.length);var remainingBars=exerciseBars(notes),nextBar=remainingBars[index],at=nextBar.end;if(nextBar.beats<4-1e-7){var padding=padBarToFourBeats([],nextBar.beats);notes.splice(at,0,...padding);at+=padding.length}notes.splice(at,0,...moving)}setExerciseSelection([],-1);exercisePreview.selectedBar=target;exercisePreview.undoBar=null;renderExerciseBuilder()}
-  function changeExerciseBar(action,index){if(!exerciseDraft)return;var bars=exerciseBars(exerciseDraft.notes),bar=bars[index];if(!bar)return;if(exercisePreview.playing||exercisePreview.paused)stopPreviewAudio();if(action==='undo'){if(!exercisePreview.undoBar)return;var undo=exercisePreview.undoBar;exerciseDraft.notes.splice(undo.at,0,...undo.notes);exercisePreview.undoBar=null;selectExerciseBar(undo.bar);return}if(action==='delete'){var removed=exerciseDraft.notes.splice(bar.start,bar.end-bar.start);exercisePreview.undoBar={at:bar.start,notes:removed,bar:index};selectExerciseBar(Math.max(0,Math.min(index,bars.length-2)));return}if(action==='duplicate'){exerciseDraft.notes.splice(bar.end,0,...exerciseDraft.notes.slice(bar.start,bar.end).map(function(n){return Object.assign({},n)}));exercisePreview.selectedBar=index+1}else{var target=index+(action==='up'?-1:1);if(target<0||target>=bars.length)return;var first=Math.min(index,target),a=bars[first],b=bars[first+1],before=exerciseDraft.notes.slice(0,a.start),left=exerciseDraft.notes.slice(a.start,a.end),right=exerciseDraft.notes.slice(b.start,b.end),after=exerciseDraft.notes.slice(b.end),ordered=action==='up'?[right,left]:[left,right],result=before.slice();ordered.forEach(function(notes,i){var sourceBar=action==='up'?(i===0?b:a):(i===0?a:b),destinationBar=first+i;if(destinationBar<bars.length-1&&sourceBar.beats<4-1e-7)notes=padBarToFourBeats(notes.slice(),sourceBar.beats);result=result.concat(notes)});exerciseDraft.notes=result.concat(after);exercisePreview.selectedBar=target}exercisePreview.undoBar=null;setExerciseSelection([],-1);renderExerciseBuilder()}
+  function changeExerciseBar(action,index){if(!exerciseDraft)return;var bars=exerciseBars(exerciseDraft.notes),bar=bars[index];if(!bar)return;if(exercisePreview.playing||exercisePreview.paused)stopPreviewAudio();if(action==='undo'){if(!exercisePreview.undoBar)return;var undo=exercisePreview.undoBar;exerciseDraft.notes.splice(undo.at,0,...undo.notes);exercisePreview.undoBar=null;selectExerciseBar(undo.bar);return}if(action==='delete'){var removed=exerciseDraft.notes.splice(bar.start,bar.end-bar.start);exercisePreview.undoBar={at:bar.start,notes:removed,bar:index};selectExerciseBar(Math.max(0,Math.min(index,bars.length-2)));return}if(action==='duplicate'){exerciseDraft.notes.splice(bar.end,0,...exerciseDraft.notes.slice(bar.start,bar.end).map(function(n){return Object.assign({},n)}));exercisePreview.selectedBar=exerciseBars(exerciseDraft.notes).findIndex(function(copyBar){return copyBar.start<=bar.end&&bar.end<copyBar.end})}else{var target=index+(action==='up'?-1:1);if(target<0||target>=bars.length)return;var first=Math.min(index,target),a=bars[first],b=bars[first+1],before=exerciseDraft.notes.slice(0,a.start),left=exerciseDraft.notes.slice(a.start,a.end),right=exerciseDraft.notes.slice(b.start,b.end),after=exerciseDraft.notes.slice(b.end),ordered=action==='up'?[right,left]:[left,right],result=before.slice();ordered.forEach(function(notes,i){var sourceBar=action==='up'?(i===0?b:a):(i===0?a:b),destinationBar=first+i;if(destinationBar<bars.length-1&&sourceBar.beats<4-1e-7)notes=padBarToFourBeats(notes.slice(),sourceBar.beats);result=result.concat(notes)});exerciseDraft.notes=result.concat(after);exercisePreview.selectedBar=target}exercisePreview.undoBar=null;setExerciseSelection([],-1);renderExerciseBuilder();if(action==='duplicate')revealExerciseTabSteps(bar.end,bar.end+(bar.end-bar.start)-1)}
   function drawTab(ex,targetId,index){
     var host=document.getElementById(targetId);if(!host)return;
     var notes=ex&&ex.notes||[];
@@ -341,6 +341,21 @@
       refreshAfterExerciseEdit(false,true);
     };
   }
+  function revealExerciseTabSteps(first,last){
+    var tab=document.getElementById('exercisePreviewTab');
+    if(!tab)return;
+    var start=tab.querySelector('[data-step-index="'+first+'"]');
+    var end=tab.querySelector('[data-step-index="'+last+'"]');
+    if(!start||!end)return;
+    var viewport=tab.getBoundingClientRect();
+    var left=start.getBoundingClientRect().left,right=end.getBoundingClientRect().right;
+    var margin=12;
+    if(left<viewport.left+margin||right-left>viewport.width-2*margin){
+      tab.scrollLeft+=left-viewport.left-margin;
+    }else if(right>viewport.right-margin){
+      tab.scrollLeft+=right-viewport.right+margin;
+    }
+  }
   function refreshAfterExerciseEdit(focusTab,keepProperties){
     if(exercisePreview.playing||exercisePreview.paused)stopPreviewAudio();
     refreshExercisePreview();
@@ -350,9 +365,7 @@
       var step=tab.querySelector('[data-step-index="'+exerciseDraft.selectedIndex+'"]');
       if(step){
         step.focus({preventScroll:true});
-        var viewport=tab.getBoundingClientRect(),bounds=step.getBoundingClientRect();
-        if(bounds.left<viewport.left)tab.scrollLeft-=viewport.left-bounds.left;
-        else if(bounds.right>viewport.right)tab.scrollLeft+=bounds.right-viewport.right;
+        revealExerciseTabSteps(exerciseDraft.selectedIndex,exerciseDraft.selectedIndex);
       }
       else tab.focus({preventScroll:true});
     }
