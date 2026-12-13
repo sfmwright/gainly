@@ -31,3 +31,5 @@
 .strum-pattern-library p{flex-basis:100%;margin:0;color:var(--text-muted);font-size:11px}
 .strum-pattern-library p:empty{display:none}
 .strum-step.active-muted strong,.strum-step.active-muted span{color:var(--warning)}
+.strum-meter-controls{display:flex;align-items:center;gap:5px;margin:0;padding:0;border:0;color:var(--text-muted)}
+.strum-meter-controls legend{padding:0 0 5px;font:700 10px var(--mono)}
