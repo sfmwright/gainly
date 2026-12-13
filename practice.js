@@ -199,15 +199,19 @@
     var host=document.getElementById(targetId);if(!host)return;
     var notes=ex&&ex.notes||[];
     if(!notes.length){host.innerHTML='<div class="tab-empty">Add notes or rests to see the tab.</div>';return}
-    var beatsPerBar=timeSignatureBeats(ex),unit=156,left=34,top=62,gap=28,labels=['e','B','G','D','A','E'],widths=notes.map(function(n){return noteDurationBeats(n)}),starts=[],cursor=0;
+    var beatsPerBar=timeSignatureBeats(ex),unit=156,left=92,top=62,gap=28,labels=['e','B','G','D','A','E'],widths=notes.map(function(n){return noteDurationBeats(n)}),starts=[],cursor=0;
     widths.forEach(function(beats){starts.push(alignTabBarBoundary(cursor,beatsPerBar));cursor+=beats});
     cursor=alignTabBarBoundary(cursor,beatsPerBar);var playbackBar=index>=0?Math.floor(starts[index]/beatsPerBar):-1;
     var bars=Math.max(1,Math.ceil(cursor/beatsPerBar)),contentBeats=bars*beatsPerBar,tailSpace=Math.max(0,(host.clientWidth||600)/2),width=left+contentBeats*unit+20+tailSpace,height=top+5*gap+72,bottom=top+5*gap+12,hasFingerRow=notes.some(function(note){return note.type==='note'&&Number.isInteger(+note.finger)&&+note.finger>0});
     var svg='<svg class="exercise-tab-svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'" role="'+(targetId==='exercisePreviewTab'&&exerciseDraft?'group':'img')+'" aria-label="Guitar tab in '+(ex.timeSignature||'4/4')+', '+notes.length+' steps across '+bars+' bars">';
-    svg+='<text x="'+left+'" y="15" class="tab-meter">'+(ex.timeSignature||'4/4')+'</text>';
     for(var bar=0;bar<=bars;bar++){var barX=left+bar*beatsPerBar*unit;if(bar===playbackBar)svg+='<rect class="tab-playback-bar" x="'+barX+'" y="'+(top-14)+'" width="'+(beatsPerBar*unit)+'" height="'+(bottom-top+26)+'"/>';svg+='<line x1="'+barX+'" y1="'+(top-10)+'" x2="'+barX+'" y2="'+bottom+'" class="tab-bar-line"/>';if(bar<bars)svg+='<text x="'+(barX+5)+'" y="15" class="tab-bar-number'+(targetId==='exercisePreviewTab'&&exercisePreview.selectedBar===bar?' selected-bar':'')+'"'+(targetId==='exercisePreviewTab'&&exerciseDraft?' data-bar-index="'+bar+'" tabindex="0" role="button" aria-label="Select bar '+(bar+1)+'"':'')+'>'+(bar+1)+'</text>'}
-    for(var s=0;s<6;s++){var y=top+s*gap;svg+='<text x="4" y="'+(y+4)+'" class="tab-string-label">'+labels[s]+'</text><line x1="'+left+'" y1="'+y+'" x2="'+(left+contentBeats*unit)+'" y2="'+y+'" class="tab-string-line"/>'}
+    for(var s=0;s<6;s++){var y=top+s*gap;svg+='<text x="4" y="'+(y+4)+'" class="tab-string-label">'+labels[s]+'</text><line x1="18" y1="'+y+'" x2="'+(left+contentBeats*unit)+'" y2="'+y+'" class="tab-string-line"/>'}
 
+    var meter=(ex.timeSignature||'4/4').split('/');
+    svg+='<g class="tab-notation" role="img" aria-label="Treble clef, '+esc(meter.join('/'))+' time">'+
+      '<text x="39" y="'+(top+3.6*gap)+'" text-anchor="middle" class="tab-clef" aria-hidden="true">𝄞</text>'+
+      '<text x="73" y="'+(top+2.15*gap)+'" text-anchor="middle" class="tab-meter" aria-hidden="true">'+esc(meter[0])+'</text>'+
+      '<text x="73" y="'+(top+3.35*gap)+'" text-anchor="middle" class="tab-meter" aria-hidden="true">'+esc(meter[1])+'</text></g>';
     function stepX(i){
       var barStart=left+Math.floor(starts[i]/beatsPerBar)*beatsPerBar*unit;
       return Math.max(barStart+12,Math.min(barStart+beatsPerBar*unit-12,left+starts[i]*unit+12));

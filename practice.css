@@ -168,7 +168,7 @@
 #practiceApp .tab-note.current text,#exerciseApp .tab-note.current text{fill:#111;font-weight:bold}
 #practiceApp .tab-empty,#exerciseApp .tab-empty{padding:18px;color:var(--muted);font:11px var(--mono)}
 #practiceApp .tab-bar-line,#exerciseApp .tab-bar-line{stroke:#a5aa96;stroke-width:2}
-#practiceApp .tab-meter,#exerciseApp .tab-meter{fill:var(--lime);font:11px var(--mono)}
+#practiceApp .tab-meter,#exerciseApp .tab-meter{fill:var(--lime);font:700 25px var(--mono)}
 #practiceApp .tab-bar-number,#exerciseApp .tab-bar-number{fill:var(--muted);font:9px var(--mono)}
 #practiceApp .tab-duration-line,#exerciseApp .tab-duration-line{stroke:#778365;stroke-width:2;opacity:.7}
 #practiceApp .tab-note.played .tab-duration-line,#exerciseApp .tab-note.played .tab-duration-line{stroke:#9ab96b;opacity:.85}
@@ -258,3 +258,4 @@
 
 #exerciseApp .exercise-chord-tone{min-width:0;margin:10px 0 0;padding:8px;border:1px solid var(--border);border-radius:6px}
 #exerciseApp .exercise-chord-tone legend{color:var(--text-muted);font:11px var(--mono);padding:0 4px}
+#practiceApp .tab-clef,#exerciseApp .tab-clef{fill:var(--lime);font:62px "Segoe UI Symbol","Noto Music",serif}
