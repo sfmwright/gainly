@@ -2,7 +2,7 @@
   'use strict';
   var openMidi=[64,59,55,50,45,40], stringNames=['e','B','G','D','A','E'], fretLimit=24;
   var storeKey='fretwise.practiceRoutines.v1', customExerciseStoreKey='fretwise.customExercises.v1', exerciseFolderStoreKey='fretwise.exerciseFolders.v1', playNotesKey='fretwise.playNotes.v1';
-  var exerciseGuidanceLimit=1000;
+  var exerciseGuidanceLimit=10000;
   var noteDurationOptions=[['whole','Whole'],['dotted-whole','Dotted whole'],['whole-triplet','Whole triplet'],['half','Half'],['dotted-half','Dotted half'],['half-triplet','Half-note triplet'],['quarter','Quarter'],['dotted-quarter','Dotted quarter'],['quarter-triplet','Quarter-note triplet'],['eighth','Eighth'],['dotted-eighth','Dotted eighth'],['eighth-triplet','Eighth-note triplet'],['sixteenth','Sixteenth'],['dotted-sixteenth','Dotted sixteenth'],['sixteenth-triplet','Sixteenth-note triplet']];
   var app=document.getElementById('practiceApp'), exerciseApp=document.getElementById('exerciseApp'), routines=loadRoutines(), exercises=[], customExercises=[], exerciseFolders=loadExerciseFolders(), expandedExerciseFolders=Object.create(null), editingId=null, draft=null, exerciseDraft=null, editingExerciseId=null;
   var exercisePreview={playing:false,paused:false,index:-1,timer:null,due:0,oscillators:[],clicks:[],audio:null,tempo:80,feedback:null,feedbackTimer:null,addNoteDuration:'eighth',currentMessage:'',selectedBar:0,undoBar:null};
