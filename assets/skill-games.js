@@ -283,8 +283,8 @@
   }
   function playAnswerCue(correct){
     if(correct){
-      playTone(659.25,0,0.075,0.12);
-      playTone(987.77,0.08,0.12,0.12);
+      playTone(1046.50,0,0.13,0.12);
+      playTone(1567.98,0.13,0.25,0.12);
     }else{
       playTone(311.13,0,0.075,0.14);
       playTone(196,0.08,0.12,0.14);
@@ -398,7 +398,7 @@
       var earned=[10,5,2][run.attempts-1]*run.multiplier;
       addScore(earned);
       status.textContent='Correct. +'+earned+' points.';
-      nextRound(0.21);
+      nextRound(0.39);
     }else{
       updateStrikes(run.attempts);
       var remaining=failureLimit()-run.attempts;
