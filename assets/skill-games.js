@@ -1,0 +1,266 @@
+(function(){
+  'use strict';
+  var page=document.getElementById('skillgames');
+  if(!page)return;
+  function find(selector){return page.querySelector(selector)}
+  var gameInput=find('#skillGame'),levelInput=find('#skillLevel'),startButton=find('#skillStart'),stopButton=find('#skillStop');
+  var status=find('#skillStatus'),prompt=find('#skillPrompt'),timer=find('#skillTime'),score=find('#skillScore');
+  var answerPanel=find('#skillAnswers'),board=find('#skillBoard'),records=find('#skillRecords'),celebration=find('#skillCelebration');
+  var notes=['C','C♯ / D♭','D','D♯ / E♭','E','F','F♯ / G♭','G','G♯ / A♭','A','A♯ / B♭','B'];
+  var tuning=[4,11,7,2,9,4],strings=['High E','B','G','D','A','Low E'];
+  var levels={
+    beginner:{name:'Beginner',seconds:20,goal:2,celebration:'✦'},
+    novice:{name:'Novice',seconds:15,goal:5,celebration:'✧'},
+    intermediate:{name:'Intermediate',seconds:10,goal:10,celebration:'★'},
+    advanced:{name:'Advanced',seconds:5,celebration:'⚡'},
+    god:{name:'God mode',seconds:5,goal:'all',celebration:'♛'}
+  };
+  var modes={
+    name:{title:'Name That Note',levels:Object.keys(levels)},
+    finder:{title:'Fretboard Finder',levels:['beginner','novice','intermediate','god']}
+  };
+  var storageKey='gainly.skillGames.best.v1',bests=readBests(),run=null;
+  var positions=[],buttons=[],fretCount=25,marked=[],selectedCell=0;
+  renderBoard();
+  answerPanel.innerHTML=notes.map(function(note,pitch){
+    return '<button type="button" class="btn" data-note-answer="'+pitch+'">'+note+'</button>';
+  }).join('');
+  var answerButtons=Array.from(answerPanel.querySelectorAll('button'));
+
+  function renderBoard(){
+    var header='<th scope="col">String</th>'+Array.from({length:fretCount},function(_,fret){
+      return '<th scope="col"'+(fret===0?' class="skill-open" title="Open string. The nut is to the right."':'')+'>'+fret+'</th>';
+    }).join('');
+    var rows=strings.map(function(string,row){
+      var cells=Array.from({length:fretCount},function(_,fret){
+        var index=positions.length,label=string+' string, '+(fret===0?'open':'fret '+fret);
+        positions.push({index:index,pitch:(tuning[row]+fret)%12,label:label});
+        return '<td'+(fret===0?' class="skill-open"':'')+'><button type="button" data-fret-position="'+index+
+          '" aria-label="'+label+'" tabindex="-1" disabled><span aria-hidden="true"></span></button></td>';
+      }).join('');
+      return '<tr><th scope="row">'+string+'</th>'+cells+'</tr>';
+    }).join('');
+    board.innerHTML='<table aria-label="Standard tuning, open strings through fret 24"><thead><tr>'+header+
+      '</tr></thead><tbody>'+rows+'</tbody></table>';
+    buttons=Array.from(board.querySelectorAll('[data-fret-position]'));
+  }
+  function readBests(){
+    try{
+      var saved=JSON.parse(localStorage.getItem(storageKey)||'{}');
+      return saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{};
+    }catch(error){return {}}
+  }
+  function best(game,level){
+    var value=bests[game+'-'+level];
+    return Number.isInteger(value)&&value>0?value:0;
+  }
+  function saveBest(){
+    if(run.score<=best(run.game,run.level))return;
+    bests[run.game+'-'+run.level]=run.score;
+    try{localStorage.setItem(storageKey,JSON.stringify(bests))}catch(error){}
+    updateRecords();
+  }
+  function updateRecords(){
+    var game=gameInput.value;
+    records.innerHTML=modes[game].levels.map(function(level){
+      return '<div><dt>'+levels[level].name+'</dt><dd>'+best(game,level)+'</dd></div>';
+    }).join('');
+  }
+  function updateSettings(){
+    var game=gameInput.value,previous=levelInput.value;
+    levelInput.replaceChildren(...modes[game].levels.map(function(key){
+      return new Option(levels[key].name,key);
+    }));
+    if(modes[game].levels.includes(previous))levelInput.value=previous;
+    updateReadyView();
+  }
+  function clearMarks(){
+    marked.forEach(function(button){
+      button.classList.remove('skill-target','skill-found','skill-wrong');
+      button.firstElementChild.textContent='';
+      button.setAttribute('aria-label',positions[+button.dataset.fretPosition].label);
+    });
+    marked=[];
+  }
+  function mark(index,className,symbol,description){
+    var button=buttons[index];
+    button.classList.add(className);
+    button.firstElementChild.textContent=symbol;
+    button.setAttribute('aria-label',positions[index].label+', '+description);
+    marked.push(button);
+  }
+  function setControls(active){
+    var finder=gameInput.value==='finder';
+    gameInput.disabled=levelInput.disabled=active;
+    startButton.disabled=active;
+    stopButton.disabled=!active;
+    answerPanel.hidden=finder;
+    answerButtons.forEach(function(button){button.disabled=!active});
+    buttons.forEach(function(button,index){
+      button.disabled=!active||!finder;
+      button.tabIndex=active&&finder&&index===selectedCell?0:-1;
+    });
+  }
+  function updateReadyView(){
+    var finder=gameInput.value==='finder',level=levels[levelInput.value];
+    clearMarks();
+    celebration.hidden=true;
+    score.textContent='0';
+    timer.textContent=(finder?20:level.seconds)+' s';
+    prompt.textContent=finder?'Find every requested note before time runs out. A wrong note ends the run.':
+      'Name the marked note. '+(levelInput.value==='god'?'Your first answer must be right.':'Score 10, 5, or 2 points depending on your attempt.');
+    status.textContent='';
+    setControls(false);
+    updateRecords();
+  }
+  function chooseDifferent(count,previous){
+    if(previous<0)return Math.floor(Math.random()*count);
+    var choice=Math.floor(Math.random()*(count-1));
+    return choice>=previous?choice+1:choice;
+  }
+  function moveFocus(index){
+    if(selectedCell!==index)buttons[selectedCell].tabIndex=-1;
+    selectedCell=index;
+    buttons[index].tabIndex=0;
+    buttons[index].focus({preventScroll:true});
+    reveal(index);
+  }
+  function reveal(index){
+    var viewport=board.getBoundingClientRect(),cell=buttons[index].getBoundingClientRect();
+    if(cell.left<viewport.left)board.scrollLeft-=viewport.left-cell.left;
+    else if(cell.right>viewport.right)board.scrollLeft+=cell.right-viewport.right;
+  }
+  function begin(){
+    if(run)return;
+    var game=gameInput.value,level=levelInput.value;
+    run={game:game,level:level,score:0,startingBest:best(game,level),target:-1,found:new Set(),attempts:0};
+    selectedCell=0;
+    celebration.hidden=true;
+    score.textContent='0';
+    status.textContent='';
+    setControls(true);
+    nextRound();
+    if(game==='finder')moveFocus(0);
+    else answerButtons[0].focus();
+    run.clock=setInterval(tick,100);
+  }
+  function nextRound(){
+    clearMarks();
+    run.attempts=0;
+    run.found.clear();
+    var finder=run.game==='finder',level=levels[run.level];
+    run.target=chooseDifferent(finder?notes.length:positions.length,run.target);
+    if(finder){
+      run.goal=level.goal==='all'?positions.filter(function(p){return p.pitch===run.target}).length:level.goal;
+      showFinderGoal();
+    }else{
+      var target=positions[run.target];
+      mark(run.target,'skill-target','●','question note');
+      prompt.textContent='Name the note on the '+target.label+'.';
+      reveal(run.target);
+    }
+    var seconds=finder?20:level.seconds;
+    run.deadline=performance.now()+seconds*1000;
+    timer.textContent=seconds+' s';
+  }
+  function showFinderGoal(){
+    prompt.textContent='Find '+notes[run.target]+' · '+run.found.size+' of '+run.goal;
+  }
+  function answerName(pitch){
+    if(!ready('name'))return;
+    var target=positions[run.target];
+    run.attempts++;
+    if(pitch===target.pitch){
+      var earned=[10,5,2][run.attempts-1];
+      addScore(earned);
+      status.textContent='Correct. +'+earned+' points.';
+      nextRound();
+    }else{
+      var remaining=(run.level==='god'?1:3)-run.attempts;
+      if(!remaining)finish('Incorrect. The note was '+notes[target.pitch]+'.');
+      else status.textContent='Try again. '+remaining+' guess'+(remaining===1?'':'es')+' left.';
+    }
+  }
+  function answerFinder(index){
+    if(!ready('finder')||run.found.has(index))return;
+    var position=positions[index];
+    if(position.pitch!==run.target){
+      mark(index,'skill-wrong','×','incorrect');
+      finish('That was '+notes[position.pitch]+'. You were looking for '+notes[run.target]+'.');
+      return;
+    }
+    run.found.add(index);
+    mark(index,'skill-found','✓','found');
+    showFinderGoal();
+    if(run.found.size===run.goal){
+      addScore(1);
+      status.textContent='Round complete. +1 point.';
+      nextRound();
+    }
+  }
+  function addScore(points){
+    run.score+=points;
+    score.textContent=run.score;
+    saveBest();
+  }
+  function ready(game){
+    if(!run||run.game!==game)return false;
+    tick();
+    return Boolean(run);
+  }
+  function tick(){
+    if(!run)return;
+    var remaining=Math.ceil((run.deadline-performance.now())/1000);
+    timer.textContent=Math.max(0,remaining)+' s';
+    if(remaining<=0){
+      var detail=run.game==='name'?' The note was '+notes[positions[run.target].pitch]+'.':'';
+      finish('Time’s up.'+detail);
+    }
+  }
+  function finish(message,leaving){
+    if(!run)return;
+    var completed=run;
+    clearInterval(completed.clock);
+    run=null;
+    setControls(false);
+    status.textContent=message+' Score: '+completed.score+'.';
+    if(!leaving){
+      startButton.focus({preventScroll:true});
+      if(completed.score>completed.startingBest){
+        celebration.dataset.level=completed.level;
+        celebration.querySelector('[aria-hidden]').textContent=levels[completed.level].celebration;
+        celebration.querySelector('strong').textContent='New '+levels[completed.level].name+' best: '+completed.score;
+        celebration.hidden=false;
+        celebration.querySelector('[aria-hidden]').getAnimations().forEach(function(animation){animation.cancel();animation.play()});
+      }
+    }
+  }
+  gameInput.addEventListener('change',updateSettings);
+  levelInput.addEventListener('change',updateReadyView);
+  startButton.addEventListener('click',begin);
+  stopButton.addEventListener('click',function(){finish('Run ended.')});
+  answerPanel.addEventListener('click',function(event){
+    var answer=event.target.closest('[data-note-answer]');
+    if(answer)answerName(+answer.dataset.noteAnswer);
+  });
+  board.addEventListener('click',function(event){
+    var button=event.target.closest('[data-fret-position]');
+    if(button&&run&&run.game==='finder'){
+      var index=+button.dataset.fretPosition;
+      moveFocus(index);
+      answerFinder(index);
+    }
+  });
+  board.addEventListener('keydown',function(event){
+    var button=event.target.closest('[data-fret-position]');
+    if(!button||!run||run.game!=='finder')return;
+    var index=+button.dataset.fretPosition,column=index%fretCount;
+    var next={ArrowLeft:column>0?index-1:index,ArrowRight:column<fretCount-1?index+1:index,
+      ArrowUp:Math.max(index-fretCount,column),ArrowDown:Math.min(index+fretCount,buttons.length-fretCount+column)}[event.key];
+    if(next===undefined)return;
+    event.preventDefault();
+    moveFocus(next);
+  });
+  window.stopSkillGames=function(){finish('Run ended.',true)};
+  updateSettings();
+})();

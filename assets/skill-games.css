@@ -1,0 +1,42 @@
+#skillgames .skill-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+#skillgames .skill-game{min-width:0}
+#skillgames .skill-controls{align-items:end}
+#skillgames .skill-controls button{min-height:36px}
+#skillgames .skill-scoreboard{display:flex;gap:10px;margin:16px 0}
+#skillgames .skill-scoreboard div{display:grid;gap:4px;min-width:92px;padding:8px 12px;border:1px solid var(--border);border-radius:7px;background:var(--surface-muted)}
+#skillgames .skill-scoreboard span{color:var(--text-muted);font-size:12px}
+#skillgames .skill-scoreboard strong{color:var(--text);font:700 16px var(--mono)}
+#skillgames .skill-prompt{color:var(--text);font-weight:700}
+#skillgames .skill-board{max-width:100%;overflow-x:auto;padding:3px 3px 9px}
+#skillgames .skill-board table{width:100%;min-width:860px;border-collapse:collapse;table-layout:fixed}
+#skillgames .skill-board :is(th,td){padding:3px;border-bottom:1px solid var(--border-strong);text-align:center}
+#skillgames .skill-board th{color:var(--text-muted);font:700 10px var(--mono)}
+#skillgames .skill-board th:first-child{width:56px;text-align:left}
+#skillgames .skill-board .skill-open{border-right:4px solid var(--border-strong)}
+#skillgames .skill-board button{display:grid;place-items:center;width:100%;height:28px;min-width:24px;padding:0;border:1px solid var(--border);border-radius:4px;background:var(--surface-muted);color:var(--text);cursor:pointer}
+#skillgames .skill-board button:disabled{opacity:1;cursor:default}
+#skillgames .skill-board button:not(:disabled):hover{border-color:var(--primary)}
+#skillgames .skill-board button:is(.skill-target,.skill-found,.skill-wrong){font-size:16px;font-weight:700}
+#skillgames .skill-board button.skill-target{background:var(--accent);color:var(--on-accent);border-color:var(--on-accent)}
+#skillgames .skill-board button.skill-found{background:var(--success-bg);color:var(--success);border-color:var(--success)}
+#skillgames .skill-board button.skill-wrong{background:var(--danger-bg);color:var(--danger);border-color:var(--danger)}
+#skillgames :is(button,.skill-board):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#skillgames .skill-answers{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+#skillgames .skill-answers[hidden],#skillgames .skill-celebration[hidden]{display:none}
+#skillgames .skill-status{min-height:1.5em;margin-bottom:0;color:var(--text)}
+#skillgames .skill-records h2{margin:0 0 10px}
+#skillgames .skill-records dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:8px;margin:0}
+#skillgames .skill-records dl div{display:flex;gap:8px;justify-content:space-between;padding:8px;border:1px solid var(--border);border-radius:5px;background:var(--surface-muted)}
+#skillgames .skill-records dd{margin:0;font-weight:700}
+#skillgames .skill-celebration{display:flex;gap:12px;align-items:center;margin-top:12px;padding:10px 14px;border:1px solid var(--success);border-radius:6px;background:var(--success-bg);color:var(--text)}
+#skillgames .skill-celebration span{display:inline-block;font-size:24px;color:var(--success);animation:skill-pop .55s ease-out both}
+#skillgames .skill-celebration[data-level="novice"] span{animation-name:skill-spin}
+#skillgames .skill-celebration[data-level="intermediate"] span{animation-name:skill-hop}
+#skillgames .skill-celebration[data-level="advanced"] span{animation-name:skill-shake}
+#skillgames .skill-celebration[data-level="god"] span{animation-name:skill-crown}
+@keyframes skill-pop{0%{transform:scale(.5)}65%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes skill-spin{0%{transform:rotate(-150deg) scale(.55)}100%{transform:rotate(0) scale(1)}}
+@keyframes skill-hop{0%,100%{transform:translateY(0)}48%{transform:translateY(-8px)}}
+@keyframes skill-shake{0%,100%{transform:rotate(0)}28%{transform:rotate(-20deg)}65%{transform:rotate(18deg)}}
+@keyframes skill-crown{0%{transform:translateY(-10px) scale(.75)}70%{transform:translateY(2px) scale(1.2)}100%{transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){#skillgames .skill-celebration span{animation:none}}
