@@ -11,7 +11,7 @@
   var strikeIcons=find('#skillStrikeIcons'),strikeStatus=find('#skillStrikeStatus');
   var stringPicker=find('#skillStrings'),stringMultiplier=find('#skillStringMultiplier');
   var earPanel=find('#skillEar'),earRoot=find('#skillEarRoot'),earOctave=find('#skillEarOctave'),earPlayback=find('#skillEarPlayback');
-  var earAnswers=find('#skillEarAnswers'),earPreview=find('#skillEarPreview'),earReplay=find('#skillEarReplay'),earNext=find('#skillEarNext');
+  var earAnswers=find('#skillEarAnswers'),earPreview=find('#skillEarPreview'),earReplay=find('#skillEarReplay');
   var earTones=[],earPreviewTimer=null,earHighlights=[],earHighlightFrame=null,earHighlightedButton=null;
   var intervals=['Unison','Minor 2nd','Major 2nd','Minor 3rd','Major 3rd','Perfect 4th','Tritone','Perfect 5th','Minor 6th','Major 6th','Minor 7th','Major 7th'];
   var beginnerIntervals=[0,4,7];
@@ -307,8 +307,8 @@
     earRoot.disabled=earOctave.disabled=earPlayback.disabled=active;
     earPreview.disabled=active;
     var earRun=active&&run.game==='ear';
-    earReplay.disabled=!earRun;
-    earNext.disabled=!earRun||!run.answered;
+    earReplay.disabled=!earRun||run.answered||run.replaysLeft===0;
+    earReplay.textContent=earRun?'Replay tones ('+run.replaysLeft+' left)':'Replay tones';
   }
   function renderEarAnswers(){
     earAnswers.replaceChildren(...earIntervals[levelInput.value].slice().sort(function(a,b){return a-b}).map(function(semitones){
@@ -387,6 +387,7 @@
     run.target=choices[chooseDifferent(choices.length,choices.indexOf(run.target))];
     run.earRoot=earRootMidi();
     run.answered=false;
+    run.replaysLeft=2;
     earAnswers.querySelectorAll('button').forEach(function(button){
       button.disabled=false;
       button.classList.remove('correct','wrong');
@@ -416,7 +417,10 @@
       status.textContent=feedback;
       earAnswers.querySelectorAll('button').forEach(function(answer){answer.disabled=true});
       setEarControls(true);
-      earNext.focus();
+      run.roundPause=setTimeout(function(){
+        run.roundPause=null;
+        nextEarQuestion();
+      },1000);
     }
   }
   function showFinderGoal(){
@@ -510,8 +514,12 @@
     }
   }
   earPreview.addEventListener('click',previewEarIntervals);
-  earReplay.addEventListener('click',playEarQuestion);
-  earNext.addEventListener('click',nextEarQuestion);
+  earReplay.addEventListener('click',function(){
+    if(!run||run.game!=='ear'||run.answered||!run.replaysLeft)return;
+    run.replaysLeft--;
+    setEarControls(true);
+    playEarQuestion();
+  });
   [earRoot,earOctave,earPlayback].forEach(function(control){control.addEventListener('change',stopEarAudio)});
   earAnswers.addEventListener('click',function(event){
     var button=event.target.closest('[data-ear-interval]');
