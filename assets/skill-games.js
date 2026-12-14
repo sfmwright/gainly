@@ -7,6 +7,7 @@
   var status=find('#skillStatus'),prompt=find('#skillPrompt'),timer=find('#skillTime'),score=find('#skillScore');
   var answerPanel=find('#skillAnswers'),board=find('#skillBoard'),records=find('#skillRecords'),celebration=find('#skillCelebration');
   var clearRecordsButton=find('#skillClearRecords');
+  var stringPicker=find('#skillStrings'),stringMultiplier=find('#skillStringMultiplier');
   var notes=['C','C♯ / D♭','D','D♯ / E♭','E','F','F♯ / G♭','G','G♯ / A♭','A','A♯ / B♭','B'];
   var tuning=[4,11,7,2,9,4],strings=['High E','B','G','D','A','Low E'];
   var levels={
@@ -24,6 +25,10 @@
   var positions=[],buttons=[],fretCount=25,marked=[],selectedCell=0;
   var inlayFrets=new Set([3,5,7,9,12,15,17,19,21]);
   var gameAudio;
+  find('.skill-string-options').innerHTML=strings.map(function(string,index){
+    return '<label><input type="checkbox" value="'+index+'" checked> '+string+'</label>';
+  }).join('');
+  var stringInputs=Array.from(stringPicker.querySelectorAll('input'));
   renderBoard();
   answerPanel.innerHTML=notes.map(function(note,pitch){
     return '<button type="button" class="btn" data-note-answer="'+pitch+'">'+note+'</button>';
@@ -43,7 +48,7 @@
     var rows=strings.map(function(string,row){
       var cells=Array.from({length:fretCount},function(_,fret){
         var index=positions.length,label=string+' string, '+(fret===0?'open':'fret '+fret);
-        positions.push({index:index,pitch:(tuning[row]+fret)%12,label:label});
+        positions.push({index:index,row:row,pitch:(tuning[row]+fret)%12,label:label});
         return '<td'+(fret===0?' class="skill-open"':'')+'><button type="button" data-fret-position="'+index+
           '" aria-label="'+label+'" tabindex="-1" disabled><span aria-hidden="true"></span></button></td>';
       }).join('');
@@ -110,10 +115,20 @@
     button.setAttribute('aria-label',positions[index].label+', '+description);
     marked.push(button);
   }
+  function activeStrings(){
+    return new Set(stringInputs.filter(function(input){return input.checked}).map(function(input){return +input.value}));
+  }
+  function updateStringControls(active,finder){
+    var count=activeStrings().size;
+    stringPicker.hidden=finder;
+    stringPicker.disabled=active;
+    startButton.disabled=active||(!finder&&count===0);
+    stringMultiplier.textContent=count?'Score multiplier: ×'+count:'Select at least one string to start.';
+  }
   function setControls(active){
     var finder=gameInput.value==='finder';
     gameInput.disabled=levelInput.disabled=active;
-    startButton.disabled=active;
+    updateStringControls(active,finder);
     stopButton.disabled=!active;
     clearRecordsButton.disabled=active||!modes[gameInput.value].levels.some(function(level){return best(gameInput.value,level)>0});
     answerPanel.hidden=finder;
@@ -130,7 +145,7 @@
     score.textContent='0';
     timer.textContent=(finder?20:level.seconds)+' s';
     prompt.textContent=finder?'Find every requested note before time runs out. A wrong note ends the run.':
-      'Name the marked note. '+(levelInput.value==='god'?'Your first answer must be right.':'Score 10, 5, or 2 points depending on your attempt.');
+      'Name the marked note. '+(levelInput.value==='god'?'Your first answer must be right.':'Earn 10, 5, or 2 points depending on your attempt, multiplied by the number of strings in play.');
     status.textContent='';
     setControls(false);
     updateRecords();
@@ -155,7 +170,13 @@
   function begin(){
     if(run)return;
     var game=gameInput.value,level=levelInput.value;
+    var enabled=activeStrings();
+    if(game==='name'&&!enabled.size)return;
     run={game:game,level:level,score:0,startingBest:best(game,level),target:-1,found:new Set(),attempts:0};
+    if(game==='name'){
+      run.multiplier=enabled.size;
+      run.eligiblePositions=positions.filter(function(position){return enabled.has(position.row)});
+    }
     selectedCell=0;
     score.textContent='0';
     status.textContent='';
@@ -171,12 +192,15 @@
     run.attempts=0;
     run.found.clear();
     var finder=run.game==='finder',level=levels[run.level];
-    run.target=chooseDifferent(finder?notes.length:positions.length,run.target);
     if(finder){
+      run.target=chooseDifferent(notes.length,run.target);
       run.goal=level.goal==='all'?positions.filter(function(p){return p.pitch===run.target}).length:level.goal;
       showFinderGoal();
     }else{
-      var target=positions[run.target];
+      var eligible=run.eligiblePositions;
+      var previous=eligible.indexOf(positions[run.target]);
+      var target=eligible[chooseDifferent(eligible.length,previous)];
+      run.target=target.index;
       mark(run.target,'skill-target','●','question note');
       prompt.textContent='Name the note on the '+target.label+'.';
       reveal(run.target);
@@ -228,7 +252,7 @@
     var target=positions[run.target];
     run.attempts++;
     if(pitch===target.pitch){
-      var earned=[10,5,2][run.attempts-1];
+      var earned=[10,5,2][run.attempts-1]*run.multiplier;
       addScore(earned);
       status.textContent='Correct. +'+earned+' points.';
       nextRound();
@@ -294,6 +318,7 @@
   }
   gameInput.addEventListener('change',updateSettings);
   levelInput.addEventListener('change',updateReadyView);
+  stringPicker.addEventListener('change',function(){updateStringControls(Boolean(run),false)});
   clearRecordsButton.addEventListener('click',clearSelectedRecords);
   startButton.addEventListener('click',begin);
   stopButton.addEventListener('click',function(){finish('Run ended.')});

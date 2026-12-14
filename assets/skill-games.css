@@ -2,6 +2,12 @@
 #skillgames .skill-game{min-width:0}
 #skillgames .skill-controls{align-items:end}
 #skillgames .skill-controls button{min-height:36px}
+#skillgames .skill-strings{margin:12px 0 0;padding:8px 12px 10px;min-width:0;border:1px solid var(--border);border-radius:7px}
+#skillgames .skill-strings legend{padding:0 4px;color:var(--text);font-weight:700}
+#skillgames .skill-string-options{display:flex;flex-wrap:wrap;gap:4px 16px}
+#skillgames .skill-string-options label{display:flex;align-items:center;gap:6px;min-height:24px;color:var(--text)}
+#skillgames .skill-string-options input{width:16px;height:16px;margin:0;accent-color:var(--primary)}
+#skillgames .skill-strings p{margin:6px 0 0;color:var(--text-muted);font-size:12px}
 #skillgames .skill-scoreboard{display:flex;gap:10px;margin:16px 0}
 #skillgames .skill-scoreboard div{display:grid;gap:4px;min-width:92px;padding:8px 12px;border:1px solid var(--border);border-radius:7px;background:var(--surface-muted)}
 #skillgames .skill-scoreboard span{color:var(--text-muted);font-size:12px}
