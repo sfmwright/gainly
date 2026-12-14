@@ -228,7 +228,7 @@
     else answerButtons[0].focus();
     run.clock=setInterval(tick,100);
   }
-  function nextRound(){
+  function nextRound(countdownDelay){
     clearMarks();
     run.attempts=0;
     if(run.game==='name')updateStrikes(0);
@@ -250,7 +250,7 @@
     var seconds=finder?20:level.seconds;
     run.deadline=performance.now()+seconds*1000;
     run.lastSecond=null;
-    showCountdown(seconds);
+    showCountdown(seconds,countdownDelay);
   }
   function prepareGameAudio(){
     try{
@@ -260,11 +260,11 @@
       if(gameAudio.state!=='running')gameAudio.resume().catch(function(){});
     }catch(error){}
   }
-  function showCountdown(seconds){
+  function showCountdown(seconds,delay){
     if(run.lastSecond===seconds)return;
     run.lastSecond=seconds;
     timer.textContent=seconds+' s';
-    if(seconds&&gameAudio&&gameAudio.state==='running')playTone(seconds<=5?880:520,0,0.06,0.12);
+    if(seconds&&gameAudio&&gameAudio.state==='running')playTone(seconds<=5?880:520,delay||0,0.06,0.12);
   }
   function playTone(frequency,delay,duration,peak){
     if(!gameAudio)return;
@@ -281,10 +281,19 @@
     tone.stop(start+duration);
     return tone;
   }
-  function playCelebration(){
+  function playAnswerCue(correct){
+    if(correct){
+      playTone(659.25,0,0.075,0.12);
+      playTone(987.77,0.08,0.12,0.12);
+    }else{
+      playTone(311.13,0,0.075,0.14);
+      playTone(196,0.08,0.12,0.14);
+    }
+  }
+  function playCelebration(afterWrongAnswer){
     // C5, E5, G5, then C6.
     [523.25,659.25,783.99,1046.50].forEach(function(frequency,index){
-      playTone(frequency,0.07+index*0.12,index===3?0.3:0.14,0.13);
+      playTone(frequency,(afterWrongAnswer?0.22:0.07)+index*0.12,index===3?0.3:0.14,0.13);
     });
   }
   function setEarControls(active){
@@ -358,6 +367,8 @@
     if(run.answered)return;
     run.answered=true;
     var correct=+button.dataset.earInterval===run.target;
+    stopEarAudio();
+    playAnswerCue(correct);
     earAnswers.querySelector('[data-ear-interval="'+run.target+'"]').classList.add('correct');
     if(correct)addScore(1);
     else{
@@ -366,7 +377,7 @@
       updateStrikes(run.failures);
     }
     var feedback=correct?'Correct. +1 point.':'The interval was '+intervals[run.target]+'.';
-    if(run.failures>=failureLimit())finish(feedback);
+    if(run.failures>=failureLimit())finish(feedback,false,true);
     else{
       status.textContent=feedback;
       earAnswers.querySelectorAll('button').forEach(function(answer){answer.disabled=true});
@@ -381,27 +392,31 @@
     if(!ready('name'))return;
     var target=positions[run.target];
     run.attempts++;
-    if(pitch===target.pitch){
+    var correct=pitch===target.pitch;
+    playAnswerCue(correct);
+    if(correct){
       var earned=[10,5,2][run.attempts-1]*run.multiplier;
       addScore(earned);
       status.textContent='Correct. +'+earned+' points.';
-      nextRound();
+      nextRound(0.21);
     }else{
       updateStrikes(run.attempts);
       var remaining=failureLimit()-run.attempts;
-      if(!remaining)finish('Incorrect. The note was '+notes[target.pitch]+'.');
+      if(!remaining)finish('Incorrect. The note was '+notes[target.pitch]+'.',false,true);
       else status.textContent='Try again. '+remaining+' guess'+(remaining===1?'':'es')+' left.';
     }
   }
   function answerFinder(index){
     if(!ready('finder')||run.found.has(index))return;
     var position=positions[index];
-    if(position.pitch!==run.target){
+    var correct=position.pitch===run.target;
+    playAnswerCue(correct);
+    if(!correct){
       if(!marked.includes(buttons[index]))mark(index,'skill-wrong','×','incorrect');
       run.failures++;
       updateStrikes(run.failures);
       var feedback='That was '+notes[position.pitch]+'. You were looking for '+notes[run.target]+'.';
-      if(run.failures>=failureLimit())finish(feedback);
+      if(run.failures>=failureLimit())finish(feedback,false,true);
       else status.textContent=feedback;
       return;
     }
@@ -436,7 +451,7 @@
       finish('Time’s up.'+detail);
     }
   }
-  function finish(message,leaving){
+  function finish(message,leaving,afterWrongAnswer){
     if(!run)return;
     var completed=run;
     clearInterval(completed.clock);
@@ -452,7 +467,7 @@
         celebration.querySelector('[aria-hidden]').textContent=levels[completed.level].celebration;
         celebration.querySelector('strong').textContent='New '+levels[completed.level].name+' best: '+completed.score;
         celebration.showModal();
-        playCelebration();
+        playCelebration(afterWrongAnswer);
       }
     }
   }
