@@ -6,6 +6,7 @@
   var gameInput=find('#skillGame'),levelInput=find('#skillLevel'),startButton=find('#skillStart'),stopButton=find('#skillStop');
   var status=find('#skillStatus'),prompt=find('#skillPrompt'),timer=find('#skillTime'),score=find('#skillScore');
   var answerPanel=find('#skillAnswers'),board=find('#skillBoard'),records=find('#skillRecords'),celebration=find('#skillCelebration');
+  var clearRecordsButton=find('#skillClearRecords');
   var notes=['C','C♯ / D♭','D','D♯ / E♭','E','F','F♯ / G♭','G','G♯ / A♭','A','A♯ / B♭','B'];
   var tuning=[4,11,7,2,9,4],strings=['High E','B','G','D','A','Low E'];
   var levels={
@@ -65,14 +66,26 @@
   function saveBest(){
     if(run.score<=best(run.game,run.level))return;
     bests[run.game+'-'+run.level]=run.score;
-    try{localStorage.setItem(storageKey,JSON.stringify(bests))}catch(error){}
+    writeBests();
     updateRecords();
+  }
+  function writeBests(){
+    try{localStorage.setItem(storageKey,JSON.stringify(bests))}catch(error){}
+  }
+  function clearSelectedRecords(){
+    var game=gameInput.value;
+    if(run||!window.confirm('Clear all best scores for '+modes[game].title+'?'))return;
+    modes[game].levels.forEach(function(level){delete bests[game+'-'+level]});
+    writeBests();
+    updateRecords();
+    status.textContent='Best scores cleared for '+modes[game].title+'.';
   }
   function updateRecords(){
     var game=gameInput.value;
     records.innerHTML=modes[game].levels.map(function(level){
       return '<div><dt>'+levels[level].name+'</dt><dd>'+best(game,level)+'</dd></div>';
     }).join('');
+    clearRecordsButton.disabled=Boolean(run)||!modes[game].levels.some(function(level){return best(game,level)>0});
   }
   function updateSettings(){
     var game=gameInput.value,previous=levelInput.value;
@@ -102,6 +115,7 @@
     gameInput.disabled=levelInput.disabled=active;
     startButton.disabled=active;
     stopButton.disabled=!active;
+    clearRecordsButton.disabled=active||!modes[gameInput.value].levels.some(function(level){return best(gameInput.value,level)>0});
     answerPanel.hidden=finder;
     answerButtons.forEach(function(button){button.disabled=!active});
     buttons.forEach(function(button,index){
@@ -112,7 +126,7 @@
   function updateReadyView(){
     var finder=gameInput.value==='finder',level=levels[levelInput.value];
     clearMarks();
-    celebration.hidden=true;
+    celebration.close();
     score.textContent='0';
     timer.textContent=(finder?20:level.seconds)+' s';
     prompt.textContent=finder?'Find every requested note before time runs out. A wrong note ends the run.':
@@ -143,7 +157,6 @@
     var game=gameInput.value,level=levelInput.value;
     run={game:game,level:level,score:0,startingBest:best(game,level),target:-1,found:new Set(),attempts:0};
     selectedCell=0;
-    celebration.hidden=true;
     score.textContent='0';
     status.textContent='';
     prepareCountdownAudio();
@@ -265,13 +278,13 @@
         celebration.dataset.level=completed.level;
         celebration.querySelector('[aria-hidden]').textContent=levels[completed.level].celebration;
         celebration.querySelector('strong').textContent='New '+levels[completed.level].name+' best: '+completed.score;
-        celebration.hidden=false;
-        celebration.querySelector('[aria-hidden]').getAnimations().forEach(function(animation){animation.cancel();animation.play()});
+        celebration.showModal();
       }
     }
   }
   gameInput.addEventListener('change',updateSettings);
   levelInput.addEventListener('change',updateReadyView);
+  clearRecordsButton.addEventListener('click',clearSelectedRecords);
   startButton.addEventListener('click',begin);
   stopButton.addEventListener('click',function(){finish('Run ended.')});
   answerPanel.addEventListener('click',function(event){
@@ -296,6 +309,9 @@
     event.preventDefault();
     moveFocus(next);
   });
-  window.stopSkillGames=function(){finish('Run ended.',true)};
+  window.stopSkillGames=function(){
+    celebration.close();
+    finish('Run ended.',true);
+  };
   updateSettings();
 })();
