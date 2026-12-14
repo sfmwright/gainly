@@ -7,7 +7,7 @@
   var status=find('#skillStatus'),prompt=find('#skillPrompt'),timer=find('#skillTime'),score=find('#skillScore');
   var answerPanel=find('#skillAnswers'),board=find('#skillBoard'),records=find('#skillRecords'),celebration=find('#skillCelebration');
   var clearRecordsButton=find('#skillClearRecords');
-  var failureCount=find('#skillFailureCount'),failureValue=failureCount.querySelector('strong');
+  var strikeIcons=find('#skillStrikeIcons'),strikeStatus=find('#skillStrikeStatus');
   var stringPicker=find('#skillStrings'),stringMultiplier=find('#skillStringMultiplier');
   var earPanel=find('#skillEar'),earRoot=find('#skillEarRoot'),earOctave=find('#skillEarOctave'),earPlayback=find('#skillEarPlayback');
   var earAnswers=find('#skillEarAnswers'),earPreview=find('#skillEarPreview'),earReplay=find('#skillEarReplay'),earNext=find('#skillEarNext');
@@ -151,8 +151,6 @@
     board.hidden=ear;
     earPanel.hidden=!ear;
     find('#skillTimerPanel').hidden=ear;
-    failureCount.hidden=!finder&&!ear;
-    failureCount.querySelector('span').textContent=ear?'Strikes':'Failures';
     setEarControls(active);
     answerButtons.forEach(function(button){button.disabled=!active});
     buttons.forEach(function(button,index){
@@ -167,7 +165,7 @@
     celebration.close();
     score.textContent='0';
     timer.textContent=(finder?20:level.seconds)+' s';
-    updateFailures(0);
+    updateStrikes(0);
     if(gameInput.value==='ear'){
       prompt.textContent='Identify the interval to earn one point. '+
         (failureLimit()===1?'One wrong answer ends the run.':'Three wrong answers end the run.');
@@ -180,7 +178,14 @@
     updateRecords();
   }
   function failureLimit(){return levelInput.value==='god'?1:3}
-  function updateFailures(count){failureValue.textContent=count+' / '+failureLimit()}
+  function updateStrikes(count){
+    var limit=failureLimit();
+    strikeIcons.innerHTML=Array.from({length:limit},function(_,index){
+      return '<svg viewBox="0 0 20 20"'+(index<count?' class="taken"':'')+'>'+
+        '<path d="M3 5.5 5.5 3 10 7.5 14.5 3 17 5.5 12.5 10 17 14.5 14.5 17 10 12.5 5.5 17 3 14.5 7.5 10Z"/></svg>';
+    }).join('');
+    strikeStatus.textContent=count+' of '+limit+' strikes used';
+  }
   function chooseDifferent(count,previous){
     if(previous<0)return Math.floor(Math.random()*count);
     var choice=Math.floor(Math.random()*(count-1));
@@ -211,7 +216,7 @@
     selectedCell=0;
     score.textContent='0';
     status.textContent='';
-    updateFailures(0);
+    updateStrikes(0);
     setControls(true);
     if(game==='ear'){
       nextEarQuestion();
@@ -226,6 +231,7 @@
   function nextRound(){
     clearMarks();
     run.attempts=0;
+    if(run.game==='name')updateStrikes(0);
     run.found.clear();
     var finder=run.game==='finder',level=levels[run.level];
     if(finder){
@@ -357,7 +363,7 @@
     else{
       button.classList.add('wrong');
       run.failures++;
-      updateFailures(run.failures);
+      updateStrikes(run.failures);
     }
     var feedback=correct?'Correct. +1 point.':'The interval was '+intervals[run.target]+'.';
     if(run.failures>=failureLimit())finish(feedback);
@@ -381,7 +387,8 @@
       status.textContent='Correct. +'+earned+' points.';
       nextRound();
     }else{
-      var remaining=(run.level==='god'?1:3)-run.attempts;
+      updateStrikes(run.attempts);
+      var remaining=failureLimit()-run.attempts;
       if(!remaining)finish('Incorrect. The note was '+notes[target.pitch]+'.');
       else status.textContent='Try again. '+remaining+' guess'+(remaining===1?'':'es')+' left.';
     }
@@ -392,7 +399,7 @@
     if(position.pitch!==run.target){
       if(!marked.includes(buttons[index]))mark(index,'skill-wrong','×','incorrect');
       run.failures++;
-      updateFailures(run.failures);
+      updateStrikes(run.failures);
       var feedback='That was '+notes[position.pitch]+'. You were looking for '+notes[run.target]+'.';
       if(run.failures>=failureLimit())finish(feedback);
       else status.textContent=feedback;

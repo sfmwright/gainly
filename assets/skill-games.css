@@ -13,6 +13,10 @@
 #skillgames .skill-scoreboard [hidden]{display:none}
 #skillgames .skill-scoreboard span{color:var(--text-muted);font-size:12px}
 #skillgames .skill-scoreboard strong{color:var(--text);font:700 16px var(--mono)}
+#skillgames .skill-strike-icons{display:flex;align-items:center;gap:6px}
+#skillgames .skill-strike-icons svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+#skillgames .skill-strike-icons .taken{color:var(--danger);fill:currentColor}
+#skillgames .skill-strike-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #skillgames .skill-prompt{color:var(--text);font-weight:700}
 #skillgames .skill-board{max-width:100%;overflow-x:auto;padding:3px 3px 9px}
 #skillgames .skill-board table{width:100%;min-width:860px;border-collapse:collapse;table-layout:fixed}
