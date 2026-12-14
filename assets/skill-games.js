@@ -12,7 +12,7 @@
   var stringPicker=find('#skillStrings'),stringMultiplier=find('#skillStringMultiplier');
   var earPanel=find('#skillEar'),earRoot=find('#skillEarRoot'),earOctave=find('#skillEarOctave'),earPlayback=find('#skillEarPlayback');
   var earAnswers=find('#skillEarAnswers'),earPreview=find('#skillEarPreview'),earReplay=find('#skillEarReplay'),earNext=find('#skillEarNext');
-  var earTones=[],earPreviewTimer=null;
+  var earTones=[],earPreviewTimer=null,earHighlights=[],earHighlightFrame=null,earHighlightedButton=null;
   var intervals=['Unison','Minor 2nd','Major 2nd','Minor 3rd','Major 3rd','Perfect 4th','Tritone','Perfect 5th','Minor 6th','Major 6th','Minor 7th','Major 7th'];
   var beginnerIntervals=[0,4,7];
   var noviceIntervals=beginnerIntervals.concat(3,5,11);
@@ -326,19 +326,46 @@
     earPreview.textContent='Preview intervals';
     earTones.forEach(function(tone){tone.stop()});
     earTones=[];
+    cancelAnimationFrame(earHighlightFrame);
+    earHighlightFrame=null;
+    earHighlights=[];
+    setEarHighlight(null);
+  }
+  function setEarHighlight(button){
+    if(earHighlightedButton===button)return;
+    if(earHighlightedButton)earHighlightedButton.classList.remove('previewing');
+    earHighlightedButton=button;
+    if(button)button.classList.add('previewing');
+  }
+  function updateEarHighlight(){
+    var now=gameAudio.currentTime;
+    while(earHighlights.length&&earHighlights[0].end<=now)earHighlights.shift();
+    var next=earHighlights[0];
+    setEarHighlight(next&&next.start<=now?next.button:null);
+    earHighlightFrame=next?requestAnimationFrame(updateEarHighlight):null;
   }
   function earRootMidi(){
     var pitch=earRoot.value==='random'?Math.floor(Math.random()*12):+earRoot.value;
     var octave=earOctave.value==='random'?3+Math.floor(Math.random()*3):+earOctave.value;
     return (octave+1)*12+pitch;
   }
-  function playEarPair(root,semitones,delay,targetOnly){
+  function playEarPair(root,semitones,delay,targetOnly,preview){
+    var duration=0.54;
     function schedule(midi,offset){
-      var tone=playTone(440*Math.pow(2,(midi-69)/12),delay+offset,0.54,0.17);
+      var tone=playTone(440*Math.pow(2,(midi-69)/12),delay+offset,duration,0.17);
       if(tone)earTones.push(tone);
     }
     if(!targetOnly)schedule(root,0);
-    schedule(root+semitones,targetOnly?0:0.63);
+    var targetOffset=targetOnly?0:0.63;
+    schedule(root+semitones,targetOffset);
+    if(preview&&gameAudio){
+      var start=gameAudio.currentTime+delay+targetOffset;
+      earHighlights.push({
+        start:start,end:start+duration,
+        button:earAnswers.querySelector('[data-ear-interval="'+semitones+'"]')
+      });
+      if(earHighlightFrame===null)earHighlightFrame=requestAnimationFrame(updateEarHighlight);
+    }
   }
   function previewEarIntervals(){
     var wasPreviewing=earPreviewTimer!==null;
@@ -346,7 +373,7 @@
     if(wasPreviewing)return;
     prepareGameAudio();
     var root=earRootMidi(),choices=earIntervals[levelInput.value].slice().sort(function(a,b){return a-b});
-    choices.forEach(function(interval,index){playEarPair(root,interval,0.04+index*1.35,false)});
+    choices.forEach(function(interval,index){playEarPair(root,interval,0.04+index*1.35,false,true)});
     earPreview.textContent='Stop preview';
     earPreviewTimer=setTimeout(stopEarAudio,choices.length*1350);
   }
@@ -493,7 +520,7 @@
     else{
       stopEarAudio();
       prepareGameAudio();
-      playEarPair(earRootMidi(),+button.dataset.earInterval,0,false);
+      playEarPair(earRootMidi(),+button.dataset.earInterval,0,false,true);
     }
   });
   window.openEarTrainer=function(){

@@ -27,6 +27,7 @@
 #skillgames .skill-ear-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 #skillgames .skill-ear h2{font-size:16px;margin:16px 0 0}
 #skillgames .skill-ear .ear-answer{min-height:40px;text-align:left;font-weight:600}
+#skillgames .skill-ear .ear-answer.previewing{background:var(--accent)!important;color:var(--on-accent)!important;border-color:var(--focus)!important;box-shadow:inset 0 0 0 1px var(--focus)}
 #skillgames .skill-inlay{display:flex;justify-content:center;gap:3px;margin-top:3px}
 #skillgames .skill-inlay i{width:5px;height:5px;border-radius:50%;background:currentColor}
 #skillgames .skill-board th:first-child{width:56px;text-align:left}
