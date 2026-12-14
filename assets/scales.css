@@ -19,3 +19,9 @@
 .scale-board .note.playing{z-index:3}
 #scales .scale-context{color:var(--text-muted);margin-bottom:0}
 #scales .scale-context a{color:var(--text);text-decoration:underline;text-underline-offset:2px}
+
+#modes .mode-choice{display:block;width:100%;margin:4px 0;padding:9px 10px;text-align:left;background:var(--surface-muted);border:1px solid var(--border-strong);border-radius:6px;color:var(--text);cursor:pointer}
+#modes .mode-choice small{display:block;color:var(--text-muted)}
+#modes .mode-choice[aria-pressed=true]{background:var(--success-bg);border-color:var(--success);box-shadow:inset 3px 0 var(--success)}
+#modes .mode-choice:hover{border-color:var(--primary)}
+#modes .mode-choice:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
