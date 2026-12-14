@@ -47,13 +47,19 @@
 #skillgames .skill-records dl div{display:flex;gap:8px;justify-content:space-between;padding:8px;border:1px solid var(--border);border-radius:5px;background:var(--surface-muted)}
 #skillgames .skill-records dd{margin:0;font-weight:700}
 #skillgames #skillClearRecords{margin-top:12px}
-#skillgames .skill-celebration{box-sizing:border-box;width:min(420px,calc(100% - 32px));padding:0;border:1px solid var(--success);border-radius:16px;background:var(--success-bg);color:var(--text)}
-#skillgames .skill-celebration::backdrop{background:rgb(0 0 0 / 65%)}
+#skillgames :is(.skill-celebration,.skill-game-over){box-sizing:border-box;width:min(420px,calc(100% - 32px));padding:0;border:1px solid var(--success);border-radius:16px;background:var(--success-bg);color:var(--text)}
+#skillgames .skill-game-over{border-color:var(--danger);background:var(--danger-bg)}
+#skillgames .skill-game-over h2{font-family:var(--mono);text-transform:uppercase}
+#skillgames .skill-arcade{display:flex;gap:12px;align-items:center;justify-content:center;height:52px;color:var(--danger)}
+#skillgames .skill-arcade svg{width:34px;fill:currentColor}
+#skillgames .skill-game-over[open] .skill-arcade{animation:skill-arcade-march .85s steps(6,end) both}
+@keyframes skill-arcade-march{0%{transform:translate(-24px,-18px)}38%{transform:translate(20px,-18px)}70%{transform:translate(20px,-5px)}100%{transform:translate(0,0)}}
+#skillgames :is(.skill-celebration,.skill-game-over)::backdrop{background:rgb(0 0 0 / 65%)}
 #skillgames .skill-celebration-content{display:grid;justify-items:center;gap:12px;padding:28px 20px;text-align:center}
-#skillgames .skill-celebration h2{margin:0;font-size:clamp(24px,6vw,36px)}
-#skillgames .skill-celebration strong{font-size:18px}
-#skillgames .skill-celebration form{margin-top:6px}
-#skillgames .skill-celebration[open]{animation:skill-dialog-in .3s ease-out both}
+#skillgames .skill-celebration-content h2{margin:0;font-size:clamp(24px,6vw,36px)}
+#skillgames .skill-celebration-content strong{font-size:18px}
+#skillgames .skill-celebration-content form{margin-top:6px}
+#skillgames :is(.skill-celebration,.skill-game-over)[open]{animation:skill-dialog-in .3s ease-out both}
 #skillgames .skill-celebration span{display:inline-block;font-size:72px;line-height:1;color:var(--success);animation:skill-pop .75s ease-out both}
 @keyframes skill-dialog-in{from{opacity:0;transform:translateY(16px) scale(.92)}to{opacity:1;transform:none}}
 #skillgames .skill-celebration[data-level="novice"] span{animation-name:skill-spin}
@@ -65,4 +71,4 @@
 @keyframes skill-hop{0%,100%{transform:translateY(0)}48%{transform:translateY(-8px)}}
 @keyframes skill-shake{0%,100%{transform:rotate(0)}28%{transform:rotate(-20deg)}65%{transform:rotate(18deg)}}
 @keyframes skill-crown{0%{transform:translateY(-10px) scale(.75)}70%{transform:translateY(2px) scale(1.2)}100%{transform:translateY(0) scale(1)}}
-@media(prefers-reduced-motion:reduce){#skillgames .skill-celebration[open],#skillgames .skill-celebration span{animation:none}}
+@media(prefers-reduced-motion:reduce){#skillgames :is(.skill-celebration,.skill-game-over)[open],#skillgames .skill-celebration span,#skillgames .skill-game-over[open] .skill-arcade{animation:none}}

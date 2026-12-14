@@ -6,6 +6,7 @@
   var gameInput=find('#skillGame'),levelInput=find('#skillLevel'),startButton=find('#skillStart'),stopButton=find('#skillStop');
   var status=find('#skillStatus'),prompt=find('#skillPrompt'),timer=find('#skillTime'),score=find('#skillScore');
   var answerPanel=find('#skillAnswers'),board=find('#skillBoard'),records=find('#skillRecords'),celebration=find('#skillCelebration');
+  var gameOver=find('#skillGameOver'),gameOverResult=find('#skillGameOverResult');
   var clearRecordsButton=find('#skillClearRecords');
   var strikeIcons=find('#skillStrikeIcons'),strikeStatus=find('#skillStrikeStatus');
   var stringPicker=find('#skillStrings'),stringMultiplier=find('#skillStringMultiplier');
@@ -163,6 +164,7 @@
     clearMarks();
     stopEarAudio();
     celebration.close();
+    gameOver.close();
     score.textContent='0';
     timer.textContent=(finder?20:level.seconds)+' s';
     updateStrikes(0);
@@ -296,6 +298,11 @@
       playTone(frequency,(afterWrongAnswer?0.22:0.07)+index*0.12,index===3?0.3:0.14,0.13);
     });
   }
+  function playGameOver(afterWrongAnswer){
+    [349.23,261.63,196,130.81].forEach(function(frequency,index){
+      playTone(frequency,(afterWrongAnswer?0.22:0.04)+index*0.15,index===3?0.35:0.14,0.16);
+    });
+  }
   function setEarControls(active){
     earRoot.disabled=earOctave.disabled=earPlayback.disabled=active;
     earPreview.disabled=active;
@@ -377,7 +384,7 @@
       updateStrikes(run.failures);
     }
     var feedback=correct?'Correct. +1 point.':'The interval was '+intervals[run.target]+'.';
-    if(run.failures>=failureLimit())finish(feedback,false,true);
+    if(run.failures>=failureLimit())finish(feedback,false,'wrong');
     else{
       status.textContent=feedback;
       earAnswers.querySelectorAll('button').forEach(function(answer){answer.disabled=true});
@@ -402,7 +409,7 @@
     }else{
       updateStrikes(run.attempts);
       var remaining=failureLimit()-run.attempts;
-      if(!remaining)finish('Incorrect. The note was '+notes[target.pitch]+'.',false,true);
+      if(!remaining)finish('Incorrect. The note was '+notes[target.pitch]+'.',false,'wrong');
       else status.textContent='Try again. '+remaining+' guess'+(remaining===1?'':'es')+' left.';
     }
   }
@@ -416,7 +423,7 @@
       run.failures++;
       updateStrikes(run.failures);
       var feedback='That was '+notes[position.pitch]+'. You were looking for '+notes[run.target]+'.';
-      if(run.failures>=failureLimit())finish(feedback,false,true);
+      if(run.failures>=failureLimit())finish(feedback,false,'wrong');
       else status.textContent=feedback;
       return;
     }
@@ -448,10 +455,10 @@
     showCountdown(Math.max(0,remaining));
     if(remaining<=0){
       var detail=run.game==='name'?' The note was '+notes[positions[run.target].pitch]+'.':'';
-      finish('Time’s up.'+detail);
+      finish('Time’s up.'+detail,false,'timeout');
     }
   }
-  function finish(message,leaving,afterWrongAnswer){
+  function finish(message,leaving,failure){
     if(!run)return;
     var completed=run;
     clearInterval(completed.clock);
@@ -467,7 +474,11 @@
         celebration.querySelector('[aria-hidden]').textContent=levels[completed.level].celebration;
         celebration.querySelector('strong').textContent='New '+levels[completed.level].name+' best: '+completed.score;
         celebration.showModal();
-        playCelebration(afterWrongAnswer);
+        playCelebration(failure==='wrong');
+      }else if(failure){
+        gameOverResult.textContent=status.textContent;
+        gameOver.showModal();
+        playGameOver(failure==='wrong');
       }
     }
   }
@@ -522,6 +533,7 @@
   });
   window.stopSkillGames=function(){
     celebration.close();
+    gameOver.close();
     stopEarAudio();
     finish('Run ended.',true);
   };
