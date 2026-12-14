@@ -9,6 +9,18 @@
   var clearRecordsButton=find('#skillClearRecords');
   var failureCount=find('#skillFailureCount'),failureValue=failureCount.querySelector('strong');
   var stringPicker=find('#skillStrings'),stringMultiplier=find('#skillStringMultiplier');
+  var earPanel=find('#skillEar'),earRoot=find('#skillEarRoot'),earOctave=find('#skillEarOctave'),earPlayback=find('#skillEarPlayback');
+  var earAnswers=find('#skillEarAnswers'),earPreview=find('#skillEarPreview'),earReplay=find('#skillEarReplay'),earNext=find('#skillEarNext');
+  var earTones=[],earPreviewTimer=null;
+  var intervals=['Unison','Minor 2nd','Major 2nd','Minor 3rd','Major 3rd','Perfect 4th','Tritone','Perfect 5th','Minor 6th','Major 6th','Minor 7th','Major 7th'];
+  var beginnerIntervals=[0,4,7];
+  var noviceIntervals=beginnerIntervals.concat(3,5,11);
+  var earIntervals={
+    beginner:beginnerIntervals,
+    novice:noviceIntervals,
+    intermediate:noviceIntervals.concat(10,2,9),
+    god:intervals.map(function(_,index){return index})
+  };
   var notes=['C','C♯ / D♭','D','D♯ / E♭','E','F','F♯ / G♭','G','G♯ / A♭','A','A♯ / B♭','B'];
   var tuning=[4,11,7,2,9,4],strings=['High E','B','G','D','A','Low E'];
   var levels={
@@ -20,7 +32,8 @@
   };
   var modes={
     name:{title:'Name That Note',levels:Object.keys(levels)},
-    finder:{title:'Fretboard Finder',levels:['beginner','novice','intermediate','god']}
+    finder:{title:'Fretboard Finder',levels:['beginner','novice','intermediate','god']},
+    ear:{title:'Ear Trainer',levels:Object.keys(earIntervals)}
   };
   var storageKey='gainly.skillGames.best.v1',bests=readBests(),run=null;
   var positions=[],buttons=[],fretCount=25,marked=[],selectedCell=0;
@@ -30,6 +43,8 @@
     return '<label><input type="checkbox" value="'+index+'" checked> '+string+'</label>';
   }).join('');
   var stringInputs=Array.from(stringPicker.querySelectorAll('input'));
+  earRoot.replaceChildren(new Option('Random','random'),...notes.map(function(note,index){return new Option(note,index)}));
+  earRoot.value='0';
   renderBoard();
   answerPanel.innerHTML=notes.map(function(note,pitch){
     return '<button type="button" class="btn" data-note-answer="'+pitch+'">'+note+'</button>';
@@ -127,13 +142,18 @@
     stringMultiplier.textContent=count?'Score multiplier: ×'+count:'Select at least one string to start.';
   }
   function setControls(active){
-    var finder=gameInput.value==='finder';
+    var finder=gameInput.value==='finder',ear=gameInput.value==='ear';
     gameInput.disabled=levelInput.disabled=active;
-    updateStringControls(active,finder);
+    updateStringControls(active,finder||ear);
     stopButton.disabled=!active;
     clearRecordsButton.disabled=active||!modes[gameInput.value].levels.some(function(level){return best(gameInput.value,level)>0});
-    answerPanel.hidden=finder;
-    failureCount.hidden=!finder;
+    answerPanel.hidden=finder||ear;
+    board.hidden=ear;
+    earPanel.hidden=!ear;
+    find('#skillTimerPanel').hidden=ear;
+    failureCount.hidden=!finder&&!ear;
+    failureCount.querySelector('span').textContent=ear?'Strikes':'Failures';
+    setEarControls(active);
     answerButtons.forEach(function(button){button.disabled=!active});
     buttons.forEach(function(button,index){
       button.disabled=!active||!finder;
@@ -143,11 +163,16 @@
   function updateReadyView(){
     var finder=gameInput.value==='finder',level=levels[levelInput.value];
     clearMarks();
+    stopEarAudio();
     celebration.close();
     score.textContent='0';
     timer.textContent=(finder?20:level.seconds)+' s';
     updateFailures(0);
-    prompt.textContent=finder?'Find every requested note before time runs out. '+
+    if(gameInput.value==='ear'){
+      prompt.textContent='Identify the interval to earn one point. '+
+        (failureLimit()===1?'One wrong answer ends the run.':'Three wrong answers end the run.');
+      renderEarAnswers();
+    }else prompt.textContent=finder?'Find every requested note before time runs out. '+
       (levelInput.value==='god'?'A wrong guess ends the run.':'Three wrong guesses end the run.'):
       'Name the marked note. '+(levelInput.value==='god'?'Your first answer must be right.':'Earn 10, 5, or 2 points depending on your attempt, multiplied by the number of strings in play.');
     status.textContent='';
@@ -187,8 +212,12 @@
     score.textContent='0';
     status.textContent='';
     updateFailures(0);
-    prepareGameAudio();
     setControls(true);
+    if(game==='ear'){
+      nextEarQuestion();
+      return;
+    }
+    prepareGameAudio();
     nextRound();
     if(game==='finder')moveFocus(0);
     else answerButtons[0].focus();
@@ -229,10 +258,10 @@
     if(run.lastSecond===seconds)return;
     run.lastSecond=seconds;
     timer.textContent=seconds+' s';
-    if(seconds)playTone(seconds<=5?880:520,0,0.06,0.12);
+    if(seconds&&gameAudio&&gameAudio.state==='running')playTone(seconds<=5?880:520,0,0.06,0.12);
   }
   function playTone(frequency,delay,duration,peak){
-    if(!gameAudio||gameAudio.state!=='running')return;
+    if(!gameAudio)return;
     var start=gameAudio.currentTime+delay;
     var tone=gameAudio.createOscillator();
     var volume=gameAudio.createGain();
@@ -244,12 +273,100 @@
     volume.connect(gameAudio.destination);
     tone.start(start);
     tone.stop(start+duration);
+    return tone;
   }
   function playCelebration(){
     // C5, E5, G5, then C6.
     [523.25,659.25,783.99,1046.50].forEach(function(frequency,index){
       playTone(frequency,0.07+index*0.12,index===3?0.3:0.14,0.13);
     });
+  }
+  function setEarControls(active){
+    earRoot.disabled=earOctave.disabled=earPlayback.disabled=active;
+    earPreview.disabled=active;
+    var earRun=active&&run.game==='ear';
+    earReplay.disabled=!earRun;
+    earNext.disabled=!earRun||!run.answered;
+  }
+  function renderEarAnswers(){
+    earAnswers.replaceChildren(...earIntervals[levelInput.value].slice().sort(function(a,b){return a-b}).map(function(semitones){
+      var button=document.createElement('button');
+      button.type='button';
+      button.className='ear-answer';
+      button.dataset.earInterval=semitones;
+      button.textContent=intervals[semitones];
+      return button;
+    }));
+  }
+  function stopEarAudio(){
+    clearTimeout(earPreviewTimer);
+    earPreviewTimer=null;
+    earPreview.textContent='Preview intervals';
+    earTones.forEach(function(tone){tone.stop()});
+    earTones=[];
+  }
+  function earRootMidi(){
+    var pitch=earRoot.value==='random'?Math.floor(Math.random()*12):+earRoot.value;
+    var octave=earOctave.value==='random'?3+Math.floor(Math.random()*3):+earOctave.value;
+    return (octave+1)*12+pitch;
+  }
+  function playEarPair(root,semitones,delay,targetOnly){
+    function schedule(midi,offset){
+      var tone=playTone(440*Math.pow(2,(midi-69)/12),delay+offset,0.54,0.17);
+      if(tone)earTones.push(tone);
+    }
+    if(!targetOnly)schedule(root,0);
+    schedule(root+semitones,targetOnly?0:0.63);
+  }
+  function previewEarIntervals(){
+    var wasPreviewing=earPreviewTimer!==null;
+    stopEarAudio();
+    if(wasPreviewing)return;
+    prepareGameAudio();
+    var root=earRootMidi(),choices=earIntervals[levelInput.value].slice().sort(function(a,b){return a-b});
+    choices.forEach(function(interval,index){playEarPair(root,interval,0.04+index*1.35,false)});
+    earPreview.textContent='Stop preview';
+    earPreviewTimer=setTimeout(stopEarAudio,choices.length*1350);
+  }
+  function playEarQuestion(){
+    stopEarAudio();
+    prepareGameAudio();
+    playEarPair(run.earRoot,run.target,0.04,earPlayback.value==='target');
+  }
+  function nextEarQuestion(){
+    var choices=earIntervals[run.level];
+    run.target=choices[chooseDifferent(choices.length,choices.indexOf(run.target))];
+    run.earRoot=earRootMidi();
+    run.answered=false;
+    earAnswers.querySelectorAll('button').forEach(function(button){
+      button.disabled=false;
+      button.classList.remove('correct','wrong');
+    });
+    status.textContent='';
+    prompt.textContent='Which interval did you hear?';
+    setEarControls(true);
+    earAnswers.firstElementChild.focus();
+    playEarQuestion();
+  }
+  function answerEar(button){
+    if(run.answered)return;
+    run.answered=true;
+    var correct=+button.dataset.earInterval===run.target;
+    earAnswers.querySelector('[data-ear-interval="'+run.target+'"]').classList.add('correct');
+    if(correct)addScore(1);
+    else{
+      button.classList.add('wrong');
+      run.failures++;
+      updateFailures(run.failures);
+    }
+    var feedback=correct?'Correct. +1 point.':'The interval was '+intervals[run.target]+'.';
+    if(run.failures>=failureLimit())finish(feedback);
+    else{
+      status.textContent=feedback;
+      earAnswers.querySelectorAll('button').forEach(function(answer){answer.disabled=true});
+      setEarControls(true);
+      earNext.focus();
+    }
   }
   function showFinderGoal(){
     prompt.textContent='Find '+notes[run.target]+' · '+run.found.size+' of '+run.goal;
@@ -317,6 +434,7 @@
     var completed=run;
     clearInterval(completed.clock);
     clearTimeout(completed.roundPause);
+    if(completed.game==='ear')stopEarAudio();
     run=null;
     setControls(false);
     status.textContent=message+' Score: '+completed.score+'.';
@@ -331,6 +449,27 @@
       }
     }
   }
+  earPreview.addEventListener('click',previewEarIntervals);
+  earReplay.addEventListener('click',playEarQuestion);
+  earNext.addEventListener('click',nextEarQuestion);
+  [earRoot,earOctave,earPlayback].forEach(function(control){control.addEventListener('change',stopEarAudio)});
+  earAnswers.addEventListener('click',function(event){
+    var button=event.target.closest('[data-ear-interval]');
+    if(!button)return;
+    if(run)answerEar(button);
+    else{
+      stopEarAudio();
+      prepareGameAudio();
+      playEarPair(earRootMidi(),+button.dataset.earInterval,0,false);
+    }
+  });
+  window.openEarTrainer=function(){
+    if(run&&run.game!=='ear')finish('Run ended.',true);
+    if(gameInput.value!=='ear'){
+      gameInput.value='ear';
+      updateSettings();
+    }
+  };
   gameInput.addEventListener('change',updateSettings);
   levelInput.addEventListener('change',updateReadyView);
   stringPicker.addEventListener('change',function(){updateStringControls(Boolean(run),false)});
@@ -361,6 +500,7 @@
   });
   window.stopSkillGames=function(){
     celebration.close();
+    stopEarAudio();
     finish('Run ended.',true);
   };
   updateSettings();

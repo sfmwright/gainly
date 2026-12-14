@@ -19,6 +19,10 @@
 #skillgames .skill-board :is(th,td){padding:3px;border-bottom:1px solid var(--border-strong);text-align:center}
 #skillgames .skill-board th{color:var(--text-muted);font:700 10px var(--mono)}
 #skillgames .skill-board thead th{height:23px;vertical-align:top}
+#skillgames .skill-board[hidden],#skillgames .skill-ear[hidden]{display:none}
+#skillgames .skill-ear-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#skillgames .skill-ear h2{font-size:16px;margin:16px 0 0}
+#skillgames .skill-ear .ear-answer{min-height:40px;text-align:left;font-weight:600}
 #skillgames .skill-inlay{display:flex;justify-content:center;gap:3px;margin-top:3px}
 #skillgames .skill-inlay i{width:5px;height:5px;border-radius:50%;background:currentColor}
 #skillgames .skill-board th:first-child{width:56px;text-align:left}
