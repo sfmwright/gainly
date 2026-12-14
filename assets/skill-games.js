@@ -7,6 +7,7 @@
   var status=find('#skillStatus'),prompt=find('#skillPrompt'),timer=find('#skillTime'),score=find('#skillScore');
   var answerPanel=find('#skillAnswers'),board=find('#skillBoard'),records=find('#skillRecords'),celebration=find('#skillCelebration');
   var clearRecordsButton=find('#skillClearRecords');
+  var failureCount=find('#skillFailureCount'),failureValue=failureCount.querySelector('strong');
   var stringPicker=find('#skillStrings'),stringMultiplier=find('#skillStringMultiplier');
   var notes=['C','C♯ / D♭','D','D♯ / E♭','E','F','F♯ / G♭','G','G♯ / A♭','A','A♯ / B♭','B'];
   var tuning=[4,11,7,2,9,4],strings=['High E','B','G','D','A','Low E'];
@@ -132,6 +133,7 @@
     stopButton.disabled=!active;
     clearRecordsButton.disabled=active||!modes[gameInput.value].levels.some(function(level){return best(gameInput.value,level)>0});
     answerPanel.hidden=finder;
+    failureCount.hidden=!finder;
     answerButtons.forEach(function(button){button.disabled=!active});
     buttons.forEach(function(button,index){
       button.disabled=!active||!finder;
@@ -144,12 +146,16 @@
     celebration.close();
     score.textContent='0';
     timer.textContent=(finder?20:level.seconds)+' s';
-    prompt.textContent=finder?'Find every requested note before time runs out. A wrong note ends the run.':
+    updateFailures(0);
+    prompt.textContent=finder?'Find every requested note before time runs out. '+
+      (levelInput.value==='god'?'A wrong guess ends the run.':'Three wrong guesses end the run.'):
       'Name the marked note. '+(levelInput.value==='god'?'Your first answer must be right.':'Earn 10, 5, or 2 points depending on your attempt, multiplied by the number of strings in play.');
     status.textContent='';
     setControls(false);
     updateRecords();
   }
+  function failureLimit(){return levelInput.value==='god'?1:3}
+  function updateFailures(count){failureValue.textContent=count+' / '+failureLimit()}
   function chooseDifferent(count,previous){
     if(previous<0)return Math.floor(Math.random()*count);
     var choice=Math.floor(Math.random()*(count-1));
@@ -172,7 +178,7 @@
     var game=gameInput.value,level=levelInput.value;
     var enabled=activeStrings();
     if(game==='name'&&!enabled.size)return;
-    run={game:game,level:level,score:0,startingBest:best(game,level),target:-1,found:new Set(),attempts:0};
+    run={game:game,level:level,score:0,startingBest:best(game,level),target:-1,found:new Set(),attempts:0,failures:0,roundPause:null};
     if(game==='name'){
       run.multiplier=enabled.size;
       run.eligiblePositions=positions.filter(function(position){return enabled.has(position.row)});
@@ -180,6 +186,7 @@
     selectedCell=0;
     score.textContent='0';
     status.textContent='';
+    updateFailures(0);
     prepareGameAudio();
     setControls(true);
     nextRound();
@@ -266,8 +273,12 @@
     if(!ready('finder')||run.found.has(index))return;
     var position=positions[index];
     if(position.pitch!==run.target){
-      mark(index,'skill-wrong','×','incorrect');
-      finish('That was '+notes[position.pitch]+'. You were looking for '+notes[run.target]+'.');
+      if(!marked.includes(buttons[index]))mark(index,'skill-wrong','×','incorrect');
+      run.failures++;
+      updateFailures(run.failures);
+      var feedback='That was '+notes[position.pitch]+'. You were looking for '+notes[run.target]+'.';
+      if(run.failures>=failureLimit())finish(feedback);
+      else status.textContent=feedback;
       return;
     }
     run.found.add(index);
@@ -276,7 +287,10 @@
     if(run.found.size===run.goal){
       addScore(1);
       status.textContent='Round complete. +1 point.';
-      nextRound();
+      run.roundPause=setTimeout(function(){
+        run.roundPause=null;
+        nextRound();
+      },450);
     }
   }
   function addScore(points){
@@ -285,12 +299,12 @@
     saveBest();
   }
   function ready(game){
-    if(!run||run.game!==game)return false;
+    if(!run||run.game!==game||run.roundPause!==null)return false;
     tick();
     return Boolean(run);
   }
   function tick(){
-    if(!run)return;
+    if(!run||run.roundPause!==null)return;
     var remaining=Math.ceil((run.deadline-performance.now())/1000);
     showCountdown(Math.max(0,remaining));
     if(remaining<=0){
@@ -302,6 +316,7 @@
     if(!run)return;
     var completed=run;
     clearInterval(completed.clock);
+    clearTimeout(completed.roundPause);
     run=null;
     setControls(false);
     status.textContent=message+' Score: '+completed.score+'.';

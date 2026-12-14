@@ -8,8 +8,9 @@
 #skillgames .skill-string-options label{display:flex;align-items:center;gap:6px;min-height:24px;color:var(--text)}
 #skillgames .skill-string-options input{width:16px;height:16px;margin:0;accent-color:var(--primary)}
 #skillgames .skill-strings p{margin:6px 0 0;color:var(--text-muted);font-size:12px}
-#skillgames .skill-scoreboard{display:flex;gap:10px;margin:16px 0}
+#skillgames .skill-scoreboard{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
 #skillgames .skill-scoreboard div{display:grid;gap:4px;min-width:92px;padding:8px 12px;border:1px solid var(--border);border-radius:7px;background:var(--surface-muted)}
+#skillgames .skill-scoreboard [hidden]{display:none}
 #skillgames .skill-scoreboard span{color:var(--text-muted);font-size:12px}
 #skillgames .skill-scoreboard strong{color:var(--text);font:700 16px var(--mono)}
 #skillgames .skill-prompt{color:var(--text);font-weight:700}
