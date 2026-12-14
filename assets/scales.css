@@ -10,14 +10,12 @@
 .scale-board:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .scale-board table{table-layout:fixed;width:100%;min-width:948px}
 .scale-board th,.scale-board td{height:34px;text-align:center}
-.scale-board table .scale-open-cell:first-child{width:70px;border-right:5px solid var(--text);background:var(--surface-muted)}
-.scale-board .scale-open-cell small{display:block;color:var(--text);font:700 10px var(--mono)}
+.fret.scale-board table th:first-child{width:48px;text-align:left;border-right:4px solid var(--border-strong)}
+.fret.scale-board table :is(th,td).open-fret{border-right:5px solid #aaa994}
 #scales .scale-key,.scale-board .note{min-width:22px;height:22px;padding:0 2px;font:700 11px var(--mono);box-sizing:border-box}
 .scale-board .note.playing,#scales .scale-key.playing{background:#62C7B7!important;color:#111!important;box-shadow:0 0 0 4px #62C7B755,0 0 18px #62C7B7}
 .scale-board tr:not(:first-child) > :is(th,td){position:relative}
-.scale-board :is(th,td) .note,.scale-board .scale-string-label{position:absolute;top:100%;left:50%;transform:translate(-50%,-50%);z-index:2}
-.scale-board th[scope=row]{border-bottom:2px solid var(--border-strong)}
-.scale-board .scale-string-label{top:calc(100% - 21px);color:var(--text);font:700 11px var(--mono)}
+.scale-board td .note{position:absolute;top:100%;left:50%;transform:translate(-50%,-50%);z-index:2}
 .scale-board .note.playing{z-index:3}
 #scales .scale-context{color:var(--text-muted);margin-bottom:0}
 #scales .scale-context a{color:var(--text);text-decoration:underline;text-underline-offset:2px}
