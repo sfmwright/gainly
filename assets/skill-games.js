@@ -21,6 +21,8 @@
   };
   var storageKey='gainly.skillGames.best.v1',bests=readBests(),run=null;
   var positions=[],buttons=[],fretCount=25,marked=[],selectedCell=0;
+  var inlayFrets=new Set([3,5,7,9,12,15,17,19,21]);
+  var countdownAudio;
   renderBoard();
   answerPanel.innerHTML=notes.map(function(note,pitch){
     return '<button type="button" class="btn" data-note-answer="'+pitch+'">'+note+'</button>';
@@ -29,6 +31,12 @@
 
   function renderBoard(){
     var header='<th scope="col">String</th>'+Array.from({length:fretCount},function(_,fret){
+      if(inlayFrets.has(fret)){
+        var dots='<i></i>';
+        if(fret===12)dots+=dots;
+        return '<th scope="col" aria-label="Fret '+fret+', inlay">'+fret+
+          '<span class="skill-inlay" aria-hidden="true">'+dots+'</span></th>';
+      }
       return '<th scope="col"'+(fret===0?' class="skill-open" title="Open string. The nut is to the right."':'')+'>'+fret+'</th>';
     }).join('');
     var rows=strings.map(function(string,row){
@@ -138,6 +146,7 @@
     celebration.hidden=true;
     score.textContent='0';
     status.textContent='';
+    prepareCountdownAudio();
     setControls(true);
     nextRound();
     if(game==='finder')moveFocus(0);
@@ -161,7 +170,33 @@
     }
     var seconds=finder?20:level.seconds;
     run.deadline=performance.now()+seconds*1000;
+    run.lastSecond=null;
+    showCountdown(seconds);
+  }
+  function prepareCountdownAudio(){
+    try{
+      var AudioContext=window.AudioContext||window.webkitAudioContext;
+      if(!AudioContext)return;
+      if(!countdownAudio)countdownAudio=new AudioContext();
+      if(countdownAudio.state!=='running')countdownAudio.resume().catch(function(){});
+    }catch(error){}
+  }
+  function showCountdown(seconds){
+    if(run.lastSecond===seconds)return;
+    run.lastSecond=seconds;
     timer.textContent=seconds+' s';
+    if(!seconds||!countdownAudio||countdownAudio.state!=='running')return;
+    var now=countdownAudio.currentTime;
+    var tone=countdownAudio.createOscillator();
+    var volume=countdownAudio.createGain();
+    tone.frequency.setValueAtTime(seconds<=5?880:520,now);
+    volume.gain.setValueAtTime(0.0001,now);
+    volume.gain.exponentialRampToValueAtTime(0.12,now+0.004);
+    volume.gain.exponentialRampToValueAtTime(0.0001,now+0.06);
+    tone.connect(volume);
+    volume.connect(countdownAudio.destination);
+    tone.start(now);
+    tone.stop(now+0.06);
   }
   function showFinderGoal(){
     prompt.textContent='Find '+notes[run.target]+' · '+run.found.size+' of '+run.goal;
@@ -211,7 +246,7 @@
   function tick(){
     if(!run)return;
     var remaining=Math.ceil((run.deadline-performance.now())/1000);
-    timer.textContent=Math.max(0,remaining)+' s';
+    showCountdown(Math.max(0,remaining));
     if(remaining<=0){
       var detail=run.game==='name'?' The note was '+notes[positions[run.target].pitch]+'.':'';
       finish('Time’s up.'+detail);

@@ -11,6 +11,9 @@
 #skillgames .skill-board table{width:100%;min-width:860px;border-collapse:collapse;table-layout:fixed}
 #skillgames .skill-board :is(th,td){padding:3px;border-bottom:1px solid var(--border-strong);text-align:center}
 #skillgames .skill-board th{color:var(--text-muted);font:700 10px var(--mono)}
+#skillgames .skill-board thead th{height:23px;vertical-align:top}
+#skillgames .skill-inlay{display:flex;justify-content:center;gap:3px;margin-top:3px}
+#skillgames .skill-inlay i{width:5px;height:5px;border-radius:50%;background:currentColor}
 #skillgames .skill-board th:first-child{width:56px;text-align:left}
 #skillgames .skill-board .skill-open{border-right:4px solid var(--border-strong)}
 #skillgames .skill-board button{display:grid;place-items:center;width:100%;height:28px;min-width:24px;padding:0;border:1px solid var(--border);border-radius:4px;background:var(--surface-muted);color:var(--text);cursor:pointer}
@@ -25,7 +28,7 @@
 #skillgames .skill-answers[hidden],#skillgames .skill-celebration[hidden]{display:none}
 #skillgames .skill-status{min-height:1.5em;margin-bottom:0;color:var(--text)}
 #skillgames .skill-records h2{margin:0 0 10px}
-#skillgames .skill-records dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:8px;margin:0}
+#skillgames .skill-records dl{display:grid;grid-template-columns:1fr;gap:8px;margin:0}
 #skillgames .skill-records dl div{display:flex;gap:8px;justify-content:space-between;padding:8px;border:1px solid var(--border);border-radius:5px;background:var(--surface-muted)}
 #skillgames .skill-records dd{margin:0;font-weight:700}
 #skillgames .skill-celebration{display:flex;gap:12px;align-items:center;margin-top:12px;padding:10px 14px;border:1px solid var(--success);border-radius:6px;background:var(--success-bg);color:var(--text)}
