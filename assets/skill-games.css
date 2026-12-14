@@ -1,0 +1,75 @@
+#skillgames .skill-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+#skillgames .skill-game{min-width:0}
+#skillgames .skill-controls{align-items:end}
+#skillgames .skill-controls button{min-height:36px}
+#skillgames .skill-strings{margin:12px 0 0;padding:8px 12px 10px;min-width:0;border:1px solid var(--border);border-radius:7px}
+#skillgames .skill-strings legend{padding:0 4px;color:var(--text);font-weight:700}
+#skillgames .skill-string-options{display:flex;flex-wrap:wrap;gap:4px 16px}
+#skillgames .skill-string-options label{display:flex;align-items:center;gap:6px;min-height:24px;color:var(--text)}
+#skillgames .skill-string-options input{width:16px;height:16px;margin:0;accent-color:var(--primary)}
+#skillgames .skill-strings p{margin:6px 0 0;color:var(--text-muted);font-size:12px}
+#skillgames .skill-scoreboard{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+#skillgames .skill-scoreboard div{display:grid;gap:4px;min-width:92px;padding:8px 12px;border:1px solid var(--border);border-radius:7px;background:var(--surface-muted)}
+#skillgames .skill-scoreboard [hidden]{display:none}
+#skillgames .skill-scoreboard span{color:var(--text-muted);font-size:12px}
+#skillgames .skill-scoreboard strong{color:var(--text);font:700 16px var(--mono)}
+#skillgames .skill-strike-icons{display:flex;align-items:center;gap:6px}
+#skillgames .skill-strike-icons svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+#skillgames .skill-strike-icons .taken{color:var(--danger);fill:currentColor}
+#skillgames .skill-strike-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#skillgames .skill-prompt{color:var(--text);font-weight:700}
+#skillgames .skill-board{max-width:100%;overflow-x:auto;padding:3px 3px 9px}
+#skillgames .skill-board table{width:100%;min-width:860px;border-collapse:collapse;table-layout:fixed}
+#skillgames .skill-board :is(th,td){padding:3px;border-bottom:1px solid var(--border-strong);text-align:center}
+#skillgames .skill-board th{color:var(--text-muted);font:700 10px var(--mono)}
+#skillgames .skill-board thead th{height:23px;vertical-align:top}
+#skillgames .skill-board[hidden],#skillgames .skill-ear[hidden]{display:none}
+#skillgames .skill-ear-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#skillgames .skill-ear h2{font-size:16px;margin:16px 0 0}
+#skillgames .skill-ear .ear-answer{min-height:40px;text-align:left;font-weight:600}
+#skillgames .skill-ear .ear-answer.previewing{background:var(--accent)!important;color:var(--on-accent)!important;border-color:var(--focus)!important;box-shadow:inset 0 0 0 1px var(--focus)}
+#skillgames .skill-inlay{display:flex;justify-content:center;gap:3px;margin-top:3px}
+#skillgames .skill-inlay i{width:5px;height:5px;border-radius:50%;background:currentColor}
+#skillgames .skill-board th:first-child{width:56px;text-align:left}
+#skillgames .skill-board .skill-open{border-right:4px solid var(--border-strong)}
+#skillgames .skill-board button{display:grid;place-items:center;width:100%;height:28px;min-width:24px;padding:0;border:1px solid var(--border);border-radius:4px;background:var(--surface-muted);color:var(--text);cursor:pointer}
+#skillgames .skill-board button:disabled{opacity:1;cursor:default}
+#skillgames .skill-board button:not(:disabled):hover{border-color:var(--primary)}
+#skillgames .skill-board button:is(.skill-target,.skill-found,.skill-wrong){font-size:16px;font-weight:700}
+#skillgames .skill-board button.skill-target{background:var(--accent);color:var(--on-accent);border-color:var(--on-accent)}
+#skillgames .skill-board button.skill-found{background:var(--success-bg);color:var(--success);border-color:var(--success)}
+#skillgames .skill-board button.skill-wrong{background:var(--danger-bg);color:var(--danger);border-color:var(--danger)}
+#skillgames :is(button,.skill-board):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#skillgames .skill-answers{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+#skillgames .skill-answers[hidden]{display:none}
+#skillgames .skill-status{min-height:1.5em;margin-bottom:0;color:var(--text)}
+#skillgames .skill-records h2{margin:0 0 10px}
+#skillgames .skill-records dl{display:grid;grid-template-columns:1fr;gap:8px;margin:0}
+#skillgames .skill-records dl div{display:flex;gap:8px;justify-content:space-between;padding:8px;border:1px solid var(--border);border-radius:5px;background:var(--surface-muted)}
+#skillgames .skill-records dd{margin:0;font-weight:700}
+#skillgames #skillClearRecords{margin-top:12px}
+#skillgames :is(.skill-celebration,.skill-game-over){box-sizing:border-box;width:min(420px,calc(100% - 32px));padding:0;border:1px solid var(--success);border-radius:16px;background:var(--success-bg);color:var(--text)}
+#skillgames .skill-game-over{border-color:var(--danger);background:var(--danger-bg)}
+#skillgames .skill-game-over h2{font-family:var(--mono);text-transform:uppercase}
+#skillgames .skill-arcade{display:flex;gap:12px;align-items:center;justify-content:center;height:52px;color:var(--danger)}
+#skillgames .skill-arcade svg{width:34px;fill:currentColor}
+#skillgames .skill-game-over[open] .skill-arcade{animation:skill-arcade-march .85s steps(6,end) both}
+@keyframes skill-arcade-march{0%{transform:translate(-24px,-18px)}38%{transform:translate(20px,-18px)}70%{transform:translate(20px,-5px)}100%{transform:translate(0,0)}}
+#skillgames :is(.skill-celebration,.skill-game-over)::backdrop{background:rgb(0 0 0 / 65%)}
+#skillgames .skill-celebration-content{display:grid;justify-items:center;gap:12px;padding:28px 20px;text-align:center}
+#skillgames .skill-celebration-content h2{margin:0;font-size:clamp(24px,6vw,36px)}
+#skillgames .skill-celebration-content strong{font-size:18px}
+#skillgames .skill-celebration-content form{margin-top:6px}
+#skillgames :is(.skill-celebration,.skill-game-over)[open]{animation:skill-dialog-in .3s ease-out both}
+#skillgames .skill-celebration span{display:inline-block;font-size:72px;line-height:1;color:var(--success);animation:skill-pop .75s ease-out both}
+@keyframes skill-dialog-in{from{opacity:0;transform:translateY(16px) scale(.92)}to{opacity:1;transform:none}}
+#skillgames .skill-celebration[data-level="novice"] span{animation-name:skill-spin}
+#skillgames .skill-celebration[data-level="intermediate"] span{animation-name:skill-hop}
+#skillgames .skill-celebration[data-level="advanced"] span{animation-name:skill-shake}
+#skillgames .skill-celebration[data-level="god"] span{animation-name:skill-crown}
+@keyframes skill-pop{0%{transform:scale(.5)}65%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes skill-spin{0%{transform:rotate(-150deg) scale(.55)}100%{transform:rotate(0) scale(1)}}
+@keyframes skill-hop{0%,100%{transform:translateY(0)}48%{transform:translateY(-8px)}}
+@keyframes skill-shake{0%,100%{transform:rotate(0)}28%{transform:rotate(-20deg)}65%{transform:rotate(18deg)}}
+@keyframes skill-crown{0%{transform:translateY(-10px) scale(.75)}70%{transform:translateY(2px) scale(1.2)}100%{transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){#skillgames :is(.skill-celebration,.skill-game-over)[open],#skillgames .skill-celebration span,#skillgames .skill-game-over[open] .skill-arcade{animation:none}}
