@@ -23,7 +23,7 @@
   var storageKey='gainly.skillGames.best.v1',bests=readBests(),run=null;
   var positions=[],buttons=[],fretCount=25,marked=[],selectedCell=0;
   var inlayFrets=new Set([3,5,7,9,12,15,17,19,21]);
-  var countdownAudio;
+  var gameAudio;
   renderBoard();
   answerPanel.innerHTML=notes.map(function(note,pitch){
     return '<button type="button" class="btn" data-note-answer="'+pitch+'">'+note+'</button>';
@@ -159,7 +159,7 @@
     selectedCell=0;
     score.textContent='0';
     status.textContent='';
-    prepareCountdownAudio();
+    prepareGameAudio();
     setControls(true);
     nextRound();
     if(game==='finder')moveFocus(0);
@@ -186,30 +186,39 @@
     run.lastSecond=null;
     showCountdown(seconds);
   }
-  function prepareCountdownAudio(){
+  function prepareGameAudio(){
     try{
       var AudioContext=window.AudioContext||window.webkitAudioContext;
       if(!AudioContext)return;
-      if(!countdownAudio)countdownAudio=new AudioContext();
-      if(countdownAudio.state!=='running')countdownAudio.resume().catch(function(){});
+      if(!gameAudio)gameAudio=new AudioContext();
+      if(gameAudio.state!=='running')gameAudio.resume().catch(function(){});
     }catch(error){}
   }
   function showCountdown(seconds){
     if(run.lastSecond===seconds)return;
     run.lastSecond=seconds;
     timer.textContent=seconds+' s';
-    if(!seconds||!countdownAudio||countdownAudio.state!=='running')return;
-    var now=countdownAudio.currentTime;
-    var tone=countdownAudio.createOscillator();
-    var volume=countdownAudio.createGain();
-    tone.frequency.setValueAtTime(seconds<=5?880:520,now);
-    volume.gain.setValueAtTime(0.0001,now);
-    volume.gain.exponentialRampToValueAtTime(0.12,now+0.004);
-    volume.gain.exponentialRampToValueAtTime(0.0001,now+0.06);
+    if(seconds)playTone(seconds<=5?880:520,0,0.06,0.12);
+  }
+  function playTone(frequency,delay,duration,peak){
+    if(!gameAudio||gameAudio.state!=='running')return;
+    var start=gameAudio.currentTime+delay;
+    var tone=gameAudio.createOscillator();
+    var volume=gameAudio.createGain();
+    tone.frequency.setValueAtTime(frequency,start);
+    volume.gain.setValueAtTime(0.0001,start);
+    volume.gain.exponentialRampToValueAtTime(peak,start+0.004);
+    volume.gain.exponentialRampToValueAtTime(0.0001,start+duration);
     tone.connect(volume);
-    volume.connect(countdownAudio.destination);
-    tone.start(now);
-    tone.stop(now+0.06);
+    volume.connect(gameAudio.destination);
+    tone.start(start);
+    tone.stop(start+duration);
+  }
+  function playCelebration(){
+    // C5, E5, G5, then C6.
+    [523.25,659.25,783.99,1046.50].forEach(function(frequency,index){
+      playTone(frequency,0.07+index*0.12,index===3?0.3:0.14,0.13);
+    });
   }
   function showFinderGoal(){
     prompt.textContent='Find '+notes[run.target]+' · '+run.found.size+' of '+run.goal;
@@ -279,6 +288,7 @@
         celebration.querySelector('[aria-hidden]').textContent=levels[completed.level].celebration;
         celebration.querySelector('strong').textContent='New '+levels[completed.level].name+' best: '+completed.score;
         celebration.showModal();
+        playCelebration();
       }
     }
   }
