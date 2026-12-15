@@ -68,6 +68,28 @@
     clickMarkers[0].classList.add('hit');
   }
   function format(value){return new Intl.NumberFormat(undefined,{maximumFractionDigits:2}).format(value)}
+  function explainMeter(note,groups){
+    var count=+top.value;
+    var beatCounts={2:'duple',3:'triple',4:'quadruple'};
+    var type,detail;
+    if(count>=2&&count<=4){
+      type='Simple '+beatCounts[count]+'.';
+      detail='Feel '+count+' '+note+' beats per bar. Each beat divides naturally into two equal parts.';
+    }else if(groups.length>1&&groups.every(function(size){return size===3})){
+      type=beatCounts[groups.length]?'Compound '+beatCounts[groups.length]+'.':'Compound meter.';
+      var dottedBeatNames={2:'whole note',4:'half note',8:'quarter note',16:'eighth note'};
+      detail='Feel '+groups.length+' larger beats per bar. Each is a dotted '+dottedBeatNames[unit.value]+
+        ' spanning three '+note+'s. BPM here counts the individual '+note+'s.';
+    }else if(new Set(groups).size>1){
+      type='Additive grouping.';
+      detail='Feel the accents as groups of unequal length. Count '+groups.map(function(size){return Array.from({length:size},function(_,i){return i+1}).join(' ')}).join(' | ')+'.';
+    }else{
+      type='Accent pattern.';
+      detail='These accents show one way to count the bar. Simple beats divide into two equal parts, and compound beats divide into three.';
+    }
+    find('metroMeterType').textContent=type;
+    find('metroMeterDetail').textContent=detail;
+  }
   function updateLesson(){
     var bpmNote=beatNames[unit.value],note=bpmNote.toLowerCase();
     var signature=top.value+'/'+unit.value;
@@ -77,6 +99,7 @@
     find('bpmUnit').textContent=bpmNote+' beats per minute';
     find('metroMeterInfo').textContent=signature+' has '+top.value+' '+note+'s per bar. '+
       (grouping.value.includes('+')?'Count them in groups of '+grouping.value.split('+').join(' + ')+'.':'Count them in one group.');
+    explainMeter(note,grouping.value.split('+').map(Number));
     find('metroTempoInfo').textContent='At '+bpm+' BPM, one '+bpmNote.toLowerCase()+' lasts '+format(60/bpm)+
       ' s. Each bar lasts '+format(seconds)+' s.';
     find('pulseInfo').textContent=pulses+' subdivision '+(pulses===1?'pulse':'pulses')+' per bar. A beat and subdivision that coincide share one click.';
