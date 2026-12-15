@@ -7,12 +7,12 @@
   var grouping=find('metroGrouping'),beatRow=find('beatrow'),groupRow=find('metroGroups');
   var tempo=find('tempo'),play=find('play');
   var durations={whole:4,half:2,quarter:1,quarterTriplet:2/3,eighth:.5,sixteenth:.25,eighthTriplet:1/3,sixteenthTriplet:1/6};
-  var beatNames={2:'Half note',4:'Quarter note',8:'Eighth note'};
+  var beatNames={2:'Half note',4:'Quarter note',8:'Eighth note',16:'Sixteenth note'};
   var additive={5:['2+3','3+2'],7:['2+2+3','2+3+2','3+2+2'],8:['3+3+2','3+2+3','2+3+3'],
     10:['3+3+2+2','2+2+3+3'],11:['3+3+3+2','2+3+3+3']};
   var bpm=80,timer=null,gridStep=0,clickSteps=12,beatSteps=12,barSteps=48,pulses=4;
   var clickMarkers=[],meterMarkers=[],accentStarts=new Set(),meterKey='';
-  for(var i=2;i<=12;i++)top.add(new Option(i,i));
+  for(var i=1;i<=16;i++)top.add(new Option(i,i));
   top.value='4';
 
   function stepMilliseconds(){return 60000/bpm/beatSteps}
@@ -29,7 +29,7 @@
     if(size%2===0&&size>2)choices.push(Array(size/2).fill(2).join('+'));
     if(size%3===0&&size>3){
       var compound=Array(size/3).fill(3).join('+');
-      if(+unit.value===8)choices.unshift(compound);
+      if(+unit.value>=8)choices.unshift(compound);
       else choices.push(compound);
     }
     if(!choices.length||size===4)choices.unshift(String(size));
@@ -124,15 +124,18 @@
     updateLesson();
     reschedule();
   }
-  function configure(){
+  function configure(preservePatternTiming){
     barSteps=+top.value*48/+unit.value;
     beatSteps=48/+unit.value;
     var previous=durations[click.value];
     var valid=Array.from(click.options).filter(function(option){
-      option.disabled=barSteps%Math.round(durations[option.value]*12)!==0;
-      return !option.disabled;
+      var steps=Math.round(durations[option.value]*12);
+      option.disabled=barSteps%steps!==0;
+      option.hidden=option.disabled||steps>beatSteps;
+      return !option.hidden;
     });
-    if(click.selectedOptions[0].disabled){
+    // A saved strumming pattern can use a pulse longer than the metronome beat.
+    if(click.selectedOptions[0].hidden&&preservePatternTiming!==true){
       valid.sort(function(a,b){
         return Math.abs(Math.log(durations[a.value]/previous))-Math.abs(Math.log(durations[b.value]/previous));
       });
@@ -179,7 +182,7 @@
     top.value=timing.meterTop;
     unit.value=timing.meterUnit;
     click.value=timing.clickDuration;
-    configure();
+    configure(true);
     return true;
   };
   window.getMetronomeState=state;

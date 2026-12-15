@@ -1,4 +1,4 @@
-#metronome .metro-readout{display:flex;align-items:center;justify-content:center;gap:20px}
+#metronome .metro-readout{display:grid;justify-items:center;gap:4px}
 #metronome .metro-readout strong{line-height:1}
 #metronome #metroSignature{font:700 clamp(26px,5vw,44px) var(--mono);color:var(--primary)}
 #metronome .metro-signature{display:flex;align-items:center;gap:6px;min-width:0;margin:0;padding:0;border:0}
@@ -8,11 +8,10 @@
 #metronome .metro-controls label{flex:1 1 130px}
 #metronome .metro-controls select{width:100%;box-sizing:border-box}
 #metronome .beatrow{align-items:center;flex-wrap:wrap;margin:18px 0 8px}
-#metronome :is(.metro-beat-symbol,.metro-subdivision-symbol){display:inline-block;box-sizing:border-box;border:1px solid var(--border-strong)}
-#metronome .metro-beat-symbol{width:12px;height:12px;border-radius:2px}
-#metronome .metro-subdivision-symbol{width:8px;height:8px;border-radius:50%}
-#metronome .metro-beat-symbol.hit{background:var(--primary);border-color:var(--primary)}
-#metronome .metro-subdivision-symbol.hit{background:var(--accent);border-color:var(--focus)}
+#metronome :is(.metro-beat-symbol,.metro-subdivision-symbol){display:inline-block;box-sizing:border-box;border:1px solid currentColor;background:currentColor}
+#metronome .metro-beat-symbol{width:12px;height:12px;border-radius:2px;color:var(--primary)}
+#metronome .metro-subdivision-symbol{width:8px;height:8px;border-radius:50%;color:var(--focus)}
+#metronome .beatrow .hit{outline:2px solid currentColor;outline-offset:2px}
 #metronome .metro-legend{display:flex;align-items:center;justify-content:center;gap:7px;margin:8px 0 0;font-size:13px}
 #metronome .metro-legend .metro-subdivision-symbol{margin-left:8px}
 #metronome #pulseInfo{margin:0;text-align:center;font-size:13px}
