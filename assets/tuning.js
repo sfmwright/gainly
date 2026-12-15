@@ -11,7 +11,7 @@
     dadgad:{name:'DADGAD',notes:[38,45,50,55,57,62],purpose:'The open strings give a D suspended sound. The tuning suits ringing drones and fingerstyle arrangements.'},
     openG:{name:'Open G',notes:[38,43,50,55,59,62],purpose:'The open strings form a G major chord. A straight barre or slide moves that major chord up the neck.'},
     openD:{name:'Open D',notes:[38,45,50,54,57,62],purpose:'The open strings form a D major chord, giving slide and fingerstyle playing a low D foundation.'},
-    openD5:{name:'Open D5',notes:[38,45,50,50,57,62],purpose:'The open strings play only D and A, with the middle two strings tuned to the same D. The open chord can work with either major or minor melodies.'}
+    openD5:{name:'Open D5',notes:[38,45,50,57,62,62],purpose:'The open strings play only D and A, with the two highest strings tuned to the same D. The open chord can work with either major or minor melodies.'}
   };
   var sharps=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
   var flats=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
