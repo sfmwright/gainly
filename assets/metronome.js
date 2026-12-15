@@ -3,11 +3,11 @@
   var page=document.getElementById('metronome');
   if(!page)return;
   function find(id){return page.querySelector('#'+id)}
-  var top=find('sigTop'),unit=find('sigUnit'),click=find('clickDuration'),tempoUnit=find('tempoUnit');
+  var top=find('sigTop'),unit=find('sigUnit'),click=find('clickDuration');
   var grouping=find('metroGrouping'),beatRow=find('beatrow'),groupRow=find('metroGroups');
   var tempo=find('tempo'),play=find('play');
   var durations={whole:4,half:2,quarter:1,quarterTriplet:2/3,eighth:.5,sixteenth:.25,eighthTriplet:1/3,sixteenthTriplet:1/6};
-  var tempoDurations={whole:4,dottedHalf:3,half:2,dottedQuarter:1.5,quarter:1,dottedEighth:.75,eighth:.5,sixteenth:.25};
+  var beatNames={2:'Half note',4:'Quarter note',8:'Eighth note'};
   var additive={5:['2+3','3+2'],7:['2+2+3','2+3+2','3+2+2'],8:['3+3+2','3+2+3','2+3+3'],
     10:['3+3+2+2','2+2+3+3'],11:['3+3+3+2','2+3+3+3']};
   var bpm=80,timer=null,gridStep=0,clickSteps=12,beatSteps=12,barSteps=48,pulses=4;
@@ -15,10 +15,10 @@
   for(var i=2;i<=12;i++)top.add(new Option(i,i));
   top.value='4';
 
-  function stepMilliseconds(){return 60000/bpm/tempoDurations[tempoUnit.value]/12}
+  function stepMilliseconds(){return 60000/bpm/beatSteps}
   function state(){
-    return {pulses:pulses,meterTop:+top.value,meterUnit:+unit.value,bpm:bpm,tempoUnit:tempoUnit.value,
-      tempoUnitLabel:tempoUnit.selectedOptions[0].text,clickDuration:click.value,clickLabel:click.selectedOptions[0].text};
+    return {pulses:pulses,meterTop:+top.value,meterUnit:+unit.value,bpm:bpm,
+      tempoUnitLabel:beatNames[unit.value],clickDuration:click.value,clickLabel:click.selectedOptions[0].text};
   }
   function notifyStrumming(){if(window.strummingOnConfig)window.strummingOnConfig(state())}
   function groupingOptions(){
@@ -55,26 +55,31 @@
     accentStarts=new Set(meterMarkers.flatMap(function(marker,index){return marker.className?[index*beatSteps]:[]}));
   }
   function renderClicks(){
-    beatRow.replaceChildren(...Array.from({length:Math.min(pulses,24)},function(){
+    var markers=[];
+    for(var step=0;step<barSteps;step++){
+      var isBeat=step%beatSteps===0,isSubdivision=step%clickSteps===0;
+      if(!isBeat&&!isSubdivision)continue;
       var marker=document.createElement('i');
-      marker.className='beat';
-      return marker;
-    }));
-    clickMarkers=Array.from(beatRow.children);
+      marker.className=isBeat?'metro-beat-symbol':'metro-subdivision-symbol';
+      markers[step]=marker;
+    }
+    beatRow.replaceChildren(...markers.filter(Boolean));
+    clickMarkers=markers;
     clickMarkers[0].classList.add('hit');
   }
   function format(value){return new Intl.NumberFormat(undefined,{maximumFractionDigits:2}).format(value)}
   function updateLesson(){
-    var note=unit.selectedOptions[0].text.toLowerCase();
-    var bpmNote=tempoUnit.selectedOptions[0].text;
-    var barTempoBeats=barSteps/12/tempoDurations[tempoUnit.value];
-    var seconds=barSteps*stepMilliseconds()/1000;
+    var bpmNote=beatNames[unit.value],note=bpmNote.toLowerCase();
+    var signature=top.value+'/'+unit.value;
+    find('metroSignature').textContent=signature;
+    find('metroSignature').setAttribute('aria-label','Time signature '+signature);
+    var seconds=60/bpm*+top.value;
     find('bpmUnit').textContent=bpmNote+' beats per minute';
-    find('metroMeterInfo').textContent=top.value+'/'+unit.value+' has '+top.value+' '+note+'s per bar. '+
+    find('metroMeterInfo').textContent=signature+' has '+top.value+' '+note+'s per bar. '+
       (grouping.value.includes('+')?'Count them in groups of '+grouping.value.split('+').join(' + ')+'.':'Count them in one group.');
     find('metroTempoInfo').textContent='At '+bpm+' BPM, one '+bpmNote.toLowerCase()+' lasts '+format(60/bpm)+
-      ' s. Each bar contains '+format(barTempoBeats)+' of these tempo beats and lasts '+format(seconds)+' s.';
-    find('pulseInfo').textContent=String(pulses)+' '+'click'+(pulses===1?'':'s')+' per bar at the selected click duration.';
+      ' s. Each bar lasts '+format(seconds)+' s.';
+    find('pulseInfo').textContent=pulses+' subdivision '+(pulses===1?'pulse':'pulses')+' per bar. A beat and subdivision that coincide share one click.';
   }
   function sound(hz,volume,length){
     try{
@@ -98,11 +103,11 @@
     var step=gridStep,isClick=step%clickSteps===0,isBeat=step%beatSteps===0;
     var pulse=step/clickSteps;
     if(isBeat)highlight(meterMarkers,step/beatSteps);
-    if(isClick)highlight(clickMarkers,Math.floor(pulse*clickMarkers.length/pulses));
+    if(isBeat||isClick)highlight(clickMarkers,step);
     if(step===0)sound(1000,.19,.06);
     else if(accentStarts.has(step))sound(840,.17,.055);
-    else if(isClick)sound(700,.15,.05);
-    else if(isBeat)sound(520,.09,.035);
+    else if(isBeat)sound(700,.15,.05);
+    else if(isClick)sound(520,.09,.035);
     gridStep=(step+1)%barSteps;
     if(isClick&&window.strummingOnPulse)window.strummingOnPulse(pulse,pulses);
   }
@@ -147,7 +152,6 @@
   unit.addEventListener('change',configure);
   click.addEventListener('change',configure);
   grouping.addEventListener('change',function(){renderGroups();updateLesson()});
-  tempoUnit.addEventListener('change',function(){updateLesson();notifyStrumming();reschedule()});
   tempo.addEventListener('input',function(){changeTempo(+tempo.value)});
   find('minus').addEventListener('click',function(){changeTempo(bpm-5)});
   find('plus').addEventListener('click',function(){changeTempo(bpm+5)});
