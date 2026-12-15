@@ -4,6 +4,6 @@
 .landing-lockup{position:relative;container-type:inline-size;width:min(100%,760px)}
 .landing h1{margin:0}
 .landing p{position:absolute;inset:auto auto 1.835% 45.263%;margin:0;color:var(--text-muted);font:500 4.123cqw/1 var(--sans);white-space:nowrap}
-.landing-typing{display:inline-block;animation:landing-type 1.8s steps(27,end) .25s both}
-@keyframes landing-type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.landing-typing{display:inline-block;animation:landing-type 1.8s steps(27,end) .25s backwards}
+@keyframes landing-type{from{clip-path:inset(-25% 100% -25% 0)}to{clip-path:inset(-25% 0 -25% 0)}}
 @media(prefers-reduced-motion:reduce){.landing-typing{animation:none}}
