@@ -15,5 +15,5 @@
   <rect x="360" y="518" width="36" height="74" rx="18" fill="#ffffff"/>
   <rect x="422" y="480" width="36" height="112" rx="18" fill="#ffffff"/>
   <rect x="484" y="440" width="36" height="152" rx="18" fill="#ffffff"/>
-  <text x="730" y="488" font-family="Inter, Arial, sans-serif" font-size="198" font-weight="800" letter-spacing="-6"><tspan fill="#fff7ed">gain</tspan><tspan fill="#ff5236">ly</tspan></text>
+  <text x="730" y="572" font-family="Inter, Arial, sans-serif" font-size="198" font-weight="800" letter-spacing="-6"><tspan fill="#fff7ed">gain</tspan><tspan fill="#ff5236">ly</tspan></text>
 </svg>
