@@ -18,12 +18,19 @@ const scaleTransport = (() => {
     controls.innerHTML = `
       <label>Tempo (BPM) <input type="number" min="40" max="220" value="80" required></label>
       <label>Iterations <input type="number" min="1" max="99" value="1" required></label>
+      <label>Subdivision
+        <select>
+          <option value="1">Quarter notes</option>
+          <option value="2" selected>Eighth notes</option>
+          <option value="3">Eighth-note triplets</option>
+          <option value="4">Sixteenth notes</option>
+        </select>
+      </label>
       <label><input type="checkbox"> 4-beat count-in</label>
-      <label><input type="checkbox" checked> Metronome</label>
-      <small>2 notes per beat</small>`;
+      <label><input type="checkbox" checked> Metronome</label>`;
     play.parentElement.before(controls);
-    const inputs = [...controls.querySelectorAll('input'), drone];
-    const [tempo, iterations, countIn, click] = inputs;
+    const inputs = [...controls.querySelectorAll('input, select'), drone];
+    const [tempo, iterations, subdivision, countIn, click] = inputs;
     halt.onclick = () => stop(player);
     play.onclick = () => {
       if (!tempo.reportValidity() || !iterations.reportValidity()) return;
@@ -37,11 +44,14 @@ const scaleTransport = (() => {
       // Each descent lands on the next pass's first note.
       const cycle = sequence.length - 1;
       const total = cycle * iterations.valueAsNumber + 1;
-      const eighth = 30 / tempo.valueAsNumber;
-      let step = countIn.checked ? -8 : 0;
-      const start = audio.currentTime + 0.05 - step * eighth;
+      const perBeat = Number(subdivision.value);
+      const bar = 4 * perBeat;
+      const interval = 60 / tempo.valueAsNumber / perBeat;
+      let step = countIn.checked ? -bar : 0;
+      const start = audio.currentTime + 0.05 - step * interval;
       const nodes = new Set();
-      let timer, highlightTimer, highlighted;
+      const highlights = new Set();
+      let timer, highlighted;
 
       function busy(value) {
         play.disabled = value;
@@ -52,7 +62,7 @@ const scaleTransport = (() => {
       busy(true);
       active = {player, cancel() {
         clearTimeout(timer);
-        clearTimeout(highlightTimer);
+        highlights.forEach(clearTimeout);
         nodes.forEach(node => node.stop());
         highlighted?.classList.remove('playing');
         busy(false);
@@ -80,33 +90,35 @@ const scaleTransport = (() => {
 
       const hz = midi => 440 * 2 ** ((midi - 69) / 12);
       if (drone.checked) {
-        const duration = total * eighth;
-        // Sustain until the last eighth, then release.
+        const duration = total * interval;
+        // Sustain until the last note, then release.
         tone(hz(octave + Number($(root).value)), start, duration, .07, .04, true);
       }
 
       function schedule() {
-        const when = start + step * eighth;
+        const when = start + step * interval;
         const remaining = when - audio.currentTime;
         if (remaining > .1 || step === total) {
           timer = setTimeout(step === total ? () => stop(player) : schedule,
             Math.max(0, remaining - (step === total ? 0 : .08)) * 1000);
           return;
         }
-        // Count in on quarter notes, then follow the eighth-note subdivision.
-        if (step < 0 ? step % 2 === 0 : click.checked) {
-          track(practiceClick(audio, step % 8 === 0, step % 2 !== 0, when));
+        // Count in on quarter notes, then follow the selected subdivision.
+        if (step < 0 || click.checked) {
+          track(practiceClick(audio, step % bar === 0, step % perBeat !== 0, when));
         }
         if (step >= 0) {
           const note = sequence[step === total - 1 ? cycle : step % cycle];
-          tone(hz(note.midi), when, eighth * .95, .14, .015);
-          highlightTimer = setTimeout(() => {
+          tone(hz(note.midi), when, interval * .95, .14, .015);
+          const highlightTimer = setTimeout(() => {
+            highlights.delete(highlightTimer);
             highlighted?.classList.remove('playing');
             highlighted = $(board + ' [data-midi="' + note.midi + '"][data-string="' + note.string + '"]');
             highlightScaleNote(highlighted);
           }, Math.max(0, remaining * 1000));
+          highlights.add(highlightTimer);
         }
-        step++;
+        step += step < 0 ? perBeat : 1;
         timer = setTimeout(schedule, 25);
       }
       schedule();
