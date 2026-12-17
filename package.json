@@ -4,13 +4,21 @@
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage",
+    "test:coverage": "pnpm coverage:unit && pnpm coverage:browser && pnpm coverage:report",
     "test:e2e": "playwright test",
-    "test:all": "pnpm test && pnpm test:e2e"
+    "test:all": "pnpm test && pnpm test:e2e",
+    "coverage:unit": "vitest run --coverage",
+    "coverage:browser": "cross-env GAINLY_COVERAGE=1 playwright test",
+    "coverage:report": "node scripts/coverage.mjs"
   },
   "devDependencies": {
+    "@bcoe/v8-coverage": "1.0.2",
     "@playwright/test": "^1.66.0",
     "@vitest/coverage-v8": "5.1.2",
+    "@vitest/istanbul-lib-coverage": "2.2.0",
+    "@vitest/istanbul-lib-report": "2.2.0",
+    "ast-v8-to-istanbul": "1.1.1",
+    "cross-env": "^10.1.0",
     "jsdom": "^31.3.0",
     "vitest": "5.1.2"
   },

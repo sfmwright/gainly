@@ -6,7 +6,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['practice.js', 'assets/**/*.js'],
-      reporter: ['text', 'html', 'json-summary']
+      reporter: ['text-summary', ['json', {file: 'unit.json'}]]
     }
   }
 });

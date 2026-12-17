@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   vitest:
-    name: Vitest and coverage
+    name: Vitest tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -23,24 +23,13 @@ jobs:
           node-version: 24
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test:coverage
-      - name: Summarize JavaScript coverage
-        run: |
-          {
-            echo '### Coverage of practice.js and assets/**/*.js'
-            echo '| Metric | Covered | Total | Coverage |'
-            echo '| --- | ---: | ---: | ---: |'
-            jq -r '.total | to_entries[] | select(.value.total > 0) | "| \(.key) | \(.value.covered) | \(.value.total) | \(.value.pct)% |"' coverage/coverage-summary.json
-            echo
-            echo 'Inline scripts in index.html are excluded. Download the coverage artifact for line-by-line results.'
-          } >> "$GITHUB_STEP_SUMMARY"
-      - name: Upload coverage report
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - run: pnpm coverage:unit
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: gainly-coverage
-          path: coverage/
+          name: vitest-input
+          path: coverage/unit.json
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
 
   playwright:
     name: Playwright browser tests
@@ -56,11 +45,60 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
+      - run: pnpm coverage:browser
       - name: Upload browser failure report and traces
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: gainly-browser-failures
           path: playwright-report/
+          retention-days: 14
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-input
+          path: test-results/*/browser-coverage.json
+          if-no-files-found: error
+          retention-days: 1
+
+  coverage:
+    name: Combined coverage
+    needs: [vitest, playwright]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: vitest-input
+          path: coverage
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: playwright-input
+          path: test-results
+      - run: pnpm coverage:report
+      - name: Summarize JavaScript coverage
+        if: always() && hashFiles('coverage/coverage-summary.json') != ''
+        run: |
+          {
+            echo '### Combined Vitest and Playwright coverage'
+            echo '| Metric | Covered | Total | Coverage |'
+            echo '| --- | ---: | ---: | ---: |'
+            jq -r '.total | to_entries[] | select(.value.total > 0) | "| \(.key) | \(.value.covered) | \(.value.total) | \(.value.pct)% |"' coverage/coverage-summary.json
+            echo
+            echo 'Includes inline scripts in index.html. Download the coverage artifact for line-by-line results.'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload coverage report
+        if: always() && hashFiles('coverage/coverage-summary.json') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gainly-coverage
+          path: coverage/
+          if-no-files-found: error
           retention-days: 14
