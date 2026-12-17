@@ -58,6 +58,11 @@ const scaleTransport = (() => {
         busy(false);
       }};
 
+      function track(osc) {
+        nodes.add(osc);
+        osc.onended = () => nodes.delete(osc);
+      }
+
       function tone(hz, when, duration, volume, attack, sustain = false) {
         const osc = audio.createOscillator();
         const gain = audio.createGain();
@@ -68,8 +73,7 @@ const scaleTransport = (() => {
         if (sustain) gain.gain.setValueAtTime(volume, when + duration - .05);
         gain.gain.exponentialRampToValueAtTime(.001, when + duration);
         osc.connect(gain).connect(audio.destination);
-        nodes.add(osc);
-        osc.onended = () => nodes.delete(osc);
+        track(osc);
         osc.start(when);
         osc.stop(when + duration);
       }
@@ -89,8 +93,9 @@ const scaleTransport = (() => {
             Math.max(0, remaining - (step === total ? 0 : .08)) * 1000);
           return;
         }
-        if (step % 2 === 0 && (step < 0 || click.checked)) {
-          tone(1400, when, .045, .08, .002);
+        // Count in on quarter notes, then follow the eighth-note subdivision.
+        if (step < 0 ? step % 2 === 0 : click.checked) {
+          track(practiceClick(audio, step % 8 === 0, step % 2 !== 0, when));
         }
         if (step >= 0) {
           const note = sequence[step === total - 1 ? cycle : step % cycle];
