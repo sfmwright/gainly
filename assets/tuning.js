@@ -1,5 +1,9 @@
 (function(){
   'use strict';
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {hz, detectPitch};
+    return;
+  }
   var page=document.getElementById('tuning');
   if(!page)return;
   function find(id){return document.getElementById(id)}
