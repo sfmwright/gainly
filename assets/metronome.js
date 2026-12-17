@@ -144,6 +144,7 @@
     bpm=Math.max(40,Math.min(220,value));
     find('bpm').textContent=bpm;
     tempo.value=bpm;
+    notifyStrumming();
     updateLesson();
     reschedule();
   }
