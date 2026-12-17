@@ -24,14 +24,14 @@
 #practiceApp .set-controls button{background:#252B2F;border:1px solid var(--line);color:var(--text);border-radius:5px;padding:7px;cursor:pointer}
 #practiceApp .editor-footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
 #practiceApp .routine-player{margin-top:16px}
-#practiceApp .count-in-banner{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;margin:0;padding:24px;background:rgba(7,9,6,.78);border:0;border-radius:0;box-shadow:none}
-#practiceApp .count-in-banner[hidden]{display:none!important}
-#practiceApp .count-in-dialog{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:start;width:min(600px,100%);max-height:calc(100dvh - 48px);overflow:auto;padding:28px;background:linear-gradient(120deg,#26301d,#1b2117);border:1px solid #82985a;border-radius:12px;box-shadow:0 20px 70px #000b}
-#practiceApp .count-in-copy small,#practiceApp .count-in-number small{display:block;color:var(--lime);font:10px var(--mono);letter-spacing:1.5px}
-#practiceApp .count-in-copy strong{display:block;margin-top:4px;color:var(--text);font:24px var(--serif)}
-#practiceApp .count-in-copy p{margin:6px 0 0;color:#c5c9b8;font-size:12px;line-height:1.55;max-width:620px;white-space:pre-wrap;overflow-wrap:anywhere}
-#practiceApp .count-in-number{text-align:center;min-width:100px;padding-left:20px;border-left:1px solid #566143}
-#practiceApp .count-in-number strong{display:block;color:var(--lime);font:54px/.95 var(--serif);margin-top:4px}
+:is(#practiceApp,#scaleCountInHost) .count-in-banner{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;margin:0;padding:24px;background:rgba(7,9,6,.78);border:0;border-radius:0;box-shadow:none}
+:is(#practiceApp,#scaleCountInHost) .count-in-banner[hidden]{display:none!important}
+:is(#practiceApp,#scaleCountInHost) .count-in-dialog{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:start;width:min(600px,100%);max-height:calc(100dvh - 48px);overflow:auto;padding:28px;background:linear-gradient(120deg,#26301d,#1b2117);border:1px solid #82985a;border-radius:12px;box-shadow:0 20px 70px #000b}
+:is(#practiceApp,#scaleCountInHost) .count-in-copy small,:is(#practiceApp,#scaleCountInHost) .count-in-number small{display:block;color:var(--lime);font:10px var(--mono);letter-spacing:1.5px}
+:is(#practiceApp,#scaleCountInHost) .count-in-copy strong{display:block;margin-top:4px;color:var(--text);font:24px var(--serif)}
+:is(#practiceApp,#scaleCountInHost) .count-in-copy p{margin:6px 0 0;color:#c5c9b8;font-size:12px;line-height:1.55;max-width:620px;white-space:pre-wrap;overflow-wrap:anywhere}
+:is(#practiceApp,#scaleCountInHost) .count-in-number{text-align:center;min-width:100px;padding-left:20px;border-left:1px solid #566143}
+:is(#practiceApp,#scaleCountInHost) .count-in-number strong{display:block;color:var(--lime);font:54px/.95 var(--serif);margin-top:4px}
 #practiceApp .player-status{color:var(--muted);font:11px var(--mono);min-height:18px;margin:8px 0 12px}
 #practiceApp .playback-progress{margin:12px 0 14px;padding:12px;background:#161A1D;border:1px solid var(--line);border-radius:8px}
 #practiceApp .progress-summary{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px;font:11px var(--mono);color:#D3D8D8}
