@@ -24,6 +24,7 @@ const scaleTransport = (() => {
           <option value="2" selected>Eighth notes</option>
           <option value="3">Eighth-note triplets</option>
           <option value="4">Sixteenth notes</option>
+          <option value="6">Sixteenth-note triplets</option>
         </select>
       </label>
       <label><input type="checkbox"> 4-beat count-in</label>
