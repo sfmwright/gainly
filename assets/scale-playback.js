@@ -59,9 +59,19 @@ const scaleTransport = (() => {
         inputs.forEach(input => input.disabled = value);
       }
 
+      const popup = countIn.checked ? $('#scaleCountIn') : null;
+      if (popup) {
+        const selected = selector => $(selector).selectedOptions[0].text;
+        const shapeName = player === 'Pent' ? 'Minor pentatonic · ' + selected('#pentPosition')
+          : selected(player === 'Mode' ? '#modeselect' : '#scaleType');
+        $('#scaleCountInExercise').textContent = selected(root) + ' ' + shapeName;
+        $('#scaleCountInGuidance').textContent = tempo.value + ' BPM · ' + subdivision.selectedOptions[0].text;
+      }
+
       busy(true);
       active = {player, cancel() {
         clearTimeout(timer);
+        if (popup) popup.hidden = true;
         highlights.forEach(clearTimeout);
         nodes.forEach(node => node.stop());
         highlighted?.classList.remove('playing');
@@ -107,11 +117,20 @@ const scaleTransport = (() => {
         if (step < 0 || click.checked) {
           track(practiceClick(audio, step % bar === 0, step % perBeat !== 0, when));
         }
-        if (step >= 0) {
+        if (step < 0) {
+          const beats = -step / perBeat;
+          const countdown = setTimeout(() => {
+            highlights.delete(countdown);
+            $('#scaleCountInBeat').textContent = beats;
+            popup.hidden = false;
+          }, Math.max(0, remaining * 1000));
+          highlights.add(countdown);
+        } else {
           const note = sequence[step === total - 1 ? cycle : step % cycle];
           tone(hz(note.midi), when, interval * .95, .14, .015);
           const highlightTimer = setTimeout(() => {
             highlights.delete(highlightTimer);
+            if (popup) popup.hidden = true;
             highlighted?.classList.remove('playing');
             highlighted = $(board + ' [data-midi="' + note.midi + '"][data-string="' + note.string + '"]');
             highlightScaleNote(highlighted);
@@ -138,6 +157,18 @@ const scaleTransport = (() => {
   }
 
   function init() {
+    const host = document.createElement('div');
+    host.id = 'scaleCountInHost';
+    document.body.append(host);
+    // practice.js loads after the fretboards are initialized.
+    document.addEventListener('DOMContentLoaded', () => {
+      host.innerHTML = countInBanner('scaleCountIn', 'scaleCountIn');
+      const popup = $('#scaleCountIn');
+      popup.onclick = event => { if (event.target === popup) stop(); };
+      document.addEventListener('keydown', event => {
+        if (!popup.hidden && event.key === 'Escape') stop();
+      });
+    });
     setup('Scale', '#scaleFret', '#scaleRoot', 48, () => shape('#scaleFret'));
     setup('Mode', '#modefret', '#modekey', 36, () => shape('#modefret'));
     setup('Pent', '#pentFret', '#pentRoot', 48, () => window.pentNotes);
