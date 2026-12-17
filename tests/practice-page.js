@@ -1,3 +1,4 @@
+import { browserScript } from './browser-script.js';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { afterEach, beforeEach, vi } from 'vitest';
@@ -7,7 +8,7 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 // Load the real controls and only the feature scripts under test.
 export function usePracticePage(...features) {
   const scripts = features.map(name =>
-    readFileSync(new URL('../assets/' + name + '.js', import.meta.url), 'utf8'));
+    browserScript('assets/' + name + '.js'));
   let win;
   const errors = [];
   const $ = selector => win.document.querySelector(selector);

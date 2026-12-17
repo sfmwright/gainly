@@ -1,0 +1,43 @@
+name: Gainly tests
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vitest:
+    name: Vitest and coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:coverage
+      - name: Summarize JavaScript coverage
+        run: |
+          {
+            echo '### Coverage of practice.js and assets/**/*.js'
+            echo '| Metric | Covered | Total | Coverage |'
+            echo '| --- | ---: | ---: | ---: |'
+            jq -r '.total | to_entries[] | select(.value.total > 0) | "| \(.key) | \(.value.covered) | \(.value.total) | \(.value.pct)% |"' coverage/coverage-summary.json
+            echo
+            echo 'Inline scripts in index.html are excluded. Download the coverage artifact for line-by-line results.'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload coverage report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gainly-coverage
+          path: coverage/
+          if-no-files-found: error
+          retention-days: 14

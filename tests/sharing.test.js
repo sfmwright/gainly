@@ -1,8 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { browserScript } from './browser-script.js';
 import { JSDOM } from 'jsdom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-const script = readFileSync(new URL('../practice.js', import.meta.url), 'utf8');
+const script = browserScript('practice.js');
 const keys = {
   exercises: 'fretwise.customExercises.v1',
   folders: 'fretwise.exerciseFolders.v1',

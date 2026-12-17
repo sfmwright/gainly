@@ -3,10 +3,13 @@
   "private": true,
   "scripts": {
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {
+    "@vitest/coverage-v8": "5.1.2",
     "jsdom": "^31.3.0",
-    "vitest": "^5.1.2"
-  }
+    "vitest": "5.1.2"
+  },
+  "packageManager": "pnpm@11.25.0"
 }
