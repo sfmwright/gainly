@@ -1,3 +1,23 @@
+function scalePlaybackPlan(ascending, bpm, perBeat, iterations, countIn) {
+  const sequence = ascending.concat(ascending.slice(0, -1).reverse());
+  // Each descent lands on the next pass's first note.
+  const cycle = sequence.length - 1;
+  const total = cycle * iterations + 1;
+  const bar = 4 * perBeat;
+  return {
+    total,
+    bar,
+    interval: 60 / bpm / perBeat,
+    firstStep: countIn ? -bar : 0,
+    noteAt(step) {
+      return sequence[step === total - 1 ? cycle : step % cycle];
+    }
+  };
+}
+
+// Keep the script directly loadable from index.html and consumable by Node.
+if (typeof module !== 'undefined') module.exports = {scalePlaybackPlan};
+
 // One transport keeps the three fretboards from playing over one another.
 const scaleTransport = (() => {
   let audio, active;
@@ -90,14 +110,11 @@ const scaleTransport = (() => {
       stop();
       audio ||= new Context();
       audio.resume();
-      const sequence = ascending.concat(ascending.slice(0, -1).reverse());
-      // Each descent lands on the next pass's first note.
-      const cycle = sequence.length - 1;
-      const total = cycle * iterations.valueAsNumber + 1;
       const perBeat = Number(subdivision.value);
-      const bar = 4 * perBeat;
-      const interval = 60 / tempo.valueAsNumber / perBeat;
-      let step = countIn.checked ? -bar : 0;
+      const {total, interval, bar, noteAt, firstStep} = scalePlaybackPlan(
+        ascending, tempo.valueAsNumber, perBeat, iterations.valueAsNumber, countIn.checked
+      );
+      let step = firstStep;
       const start = audio.currentTime + 0.05 - step * interval;
       const nodes = new Set();
       const highlights = new Set();
@@ -176,7 +193,7 @@ const scaleTransport = (() => {
           }, Math.max(0, remaining * 1000));
           highlights.add(countdown);
         } else {
-          const note = sequence[step === total - 1 ? cycle : step % cycle];
+          const note = noteAt(step);
           tone(hz(note.midi), when, interval * .95, .14, .015);
           const highlightTimer = setTimeout(() => {
             highlights.delete(highlightTimer);
