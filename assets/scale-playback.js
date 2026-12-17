@@ -9,6 +9,47 @@ const scaleTransport = (() => {
     }
   }
 
+  const saveSettings = new Map();
+
+  // Position buttons and mode cards also change selections programmatically.
+  function boardChanged(player) {
+    stop(player);
+    saveSettings.get(player)?.();
+  }
+
+  function remember(player, root, fields) {
+    const key = 'gainly.scaleSettings.v1.' + player;
+    let saved = {};
+    try {
+      const data = JSON.parse(localStorage.getItem(key));
+      if (data && typeof data === 'object' && !Array.isArray(data)) saved = data;
+    } catch { /* Storage may be unavailable or contain invalid JSON. */ }
+
+    function save() {
+      for (const [name, field] of Object.entries(fields)) {
+        if (field.type === 'checkbox') saved[name] = field.checked;
+        else if (field.validity.valid) saved[name] = field.value;
+      }
+      try {
+        localStorage.setItem(key, JSON.stringify(saved));
+      } catch { /* Keep the controls usable without persistent storage. */ }
+    }
+
+    for (const [name, field] of Object.entries(fields)) {
+      const value = saved[name];
+      if (field.type === 'checkbox') {
+        if (typeof value === 'boolean') field.checked = value;
+      } else if (typeof value === 'string') {
+        const fallback = field.value;
+        field.value = value;
+        if (!field.value || !field.validity.valid) field.value = fallback;
+      }
+      field.addEventListener(field.type === 'number' ? 'input' : 'change', save);
+    }
+    if (Object.keys(saved).length) $(root).onchange();
+    saveSettings.set(player, save);
+  }
+
   function setup(player, board, root, octave, getNotes) {
     const play = $('#play' + player);
     const halt = $('#stop' + player);
@@ -32,6 +73,14 @@ const scaleTransport = (() => {
     play.parentElement.before(controls);
     const inputs = [...controls.querySelectorAll('input, select'), drone];
     const [tempo, iterations, subdivision, countIn, click] = inputs;
+    const boardFields = {
+      Scale: ['scaleType', 'scaleDisplay'],
+      Mode: ['modeselect', 'modeDisplay'],
+      Pent: ['pentPosition', 'pentDisplay', 'pentBlues', 'pentNinth']
+    };
+    const fields = {tempo, iterations, subdivision, countIn, click, drone, root: $(root)};
+    for (const id of boardFields[player]) fields[id] = $('#' + id);
+    remember(player, root, fields);
     halt.onclick = () => stop(player);
     play.onclick = () => {
       if (!tempo.reportValidity() || !iterations.reportValidity()) return;
@@ -174,5 +223,5 @@ const scaleTransport = (() => {
     setup('Mode', '#modefret', '#modekey', 36, () => shape('#modefret'));
     setup('Pent', '#pentFret', '#pentRoot', 48, () => window.pentNotes);
   }
-  return {init, stop};
+  return {init, stop, boardChanged};
 })();
