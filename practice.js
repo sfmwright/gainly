@@ -72,16 +72,24 @@ function practiceClick(ac, accent, subdivision, when, preview = false) {
     return {id:String(source.id||''),name:ex.name,description:ex.description||'',guidance:ex.guidance||'',folderPath:ex.folderPath||'',
       timeSignature:ex.timeSignature,defaultSubdivision:ex.defaultSubdivision,notes:ex.notes.map(serializedStep)};
   }
+  // Preserve numeric strings from older files without coercing booleans, null or arrays.
+  function sharedInteger(value, min, max) {
+    if (typeof value === 'string' && value.trim()) value = Number(value);
+    return Number.isInteger(value) && value >= min && value <= max;
+  }
   function validateSharedTone(tone){
     if(!tone||!shareStrings.includes(tone.string)||!Number.isInteger(tone.fret)||tone.fret<0||tone.fret>24||
       (tone.technique&&!shareTechniques.includes(tone.technique))||
-      (tone.finger!=null&&(!Number.isInteger(+tone.finger)||+tone.finger<1||+tone.finger>4)))return null;
+      (tone.finger!=null&&!sharedInteger(tone.finger,1,4)))return null;
     return {string:tone.string,fret:tone.fret,technique:tone.technique||'',finger:tone.finger==null?null:+tone.finger};
   }
   function validateSharedStep(step){
     if(!step||!shareDurations.includes(step.duration)||typeof(step.message||'')!=='string'||(step.message||'').length>100)return null;
     var result={type:step.type,duration:step.duration,message:step.message||''};
-    if(step.type==='rest')return Object.assign(result,{letRing:!!step.letRing});
+    if(step.type==='rest'){
+      if(step.letRing!=null && typeof step.letRing!=='boolean')return null;
+      return Object.assign(result,{letRing:!!step.letRing});
+    }
     if(step.type==='chord'){
       if(!Array.isArray(step.tones)||step.tones.length<2||step.tones.length>6||(step.strum!=null&&typeof step.strum!=='boolean'))return null;
       var tones=step.tones.map(validateSharedTone);
@@ -93,6 +101,7 @@ function practiceClick(ac, accent, subdivision, when, preview = false) {
   }
   function validateSharedExercise(value){
     if(!value||typeof value.id!=='string'||!value.id||value.id.length>120||typeof value.name!=='string'||!value.name.trim()||
+      (value.folderPath!=null&&typeof value.folderPath!=='string')||
       value.name.length>60||typeof value.description!=='string'||value.description.length>240||
       typeof value.guidance!=='string'||value.guidance.length>exerciseGuidanceLimit||value.timeSignature!=='4/4'||
       !shareSubdivisions.includes(value.defaultSubdivision)||!Array.isArray(value.notes)||!value.notes.length||value.notes.length>1000)return null;
@@ -101,7 +110,22 @@ function practiceClick(ac, accent, subdivision, when, preview = false) {
     return {id:value.id,name:value.name.trim(),description:value.description,guidance:value.guidance,folderPath:cleanFolderPath(value.folderPath),
       timeSignature:'4/4',defaultSubdivision:value.defaultSubdivision,notes:notes};
   }
-  function validateSharedRoutine(value){if(!value||typeof value!=='object'||Array.isArray(value)||typeof value.name!=='string'||!value.name.trim()||value.name.length>60||!Array.isArray(value.sets)||!value.sets.length||value.sets.length>100)return null;var sets=[];for(var i=0;i<value.sets.length;i++){var s=value.sets[i];if(!s||typeof s.exerciseId!=='string'||!s.exerciseId||!Number.isInteger(+s.reps)||+s.reps<1||+s.reps>50||!Number.isInteger(+s.tempo)||+s.tempo<40||+s.tempo>220||!Number.isInteger(+s.countIn)||+s.countIn<0||+s.countIn>30||typeof s.countInBetweenReps!=='boolean'||shareSubdivisions.indexOf(s.subdivision)<0)return null;sets.push({exerciseId:s.exerciseId,reps:+s.reps,tempo:+s.tempo,countIn:+s.countIn,countInBetweenReps:s.countInBetweenReps,subdivision:s.subdivision})}return{name:value.name.trim(),sets:sets}}
+  function validateSharedRoutine(value) {
+    if (!value || typeof value.name !== 'string' || !value.name.trim() || value.name.length > 60 ||
+        !Array.isArray(value.sets) || !value.sets.length || value.sets.length > 100) return null;
+    const sets = [];
+    for (const set of value.sets) {
+      if (!set || typeof set.exerciseId !== 'string' || !set.exerciseId ||
+          !sharedInteger(set.reps, 1, 50) || !sharedInteger(set.tempo, 40, 220) ||
+          !sharedInteger(set.countIn, 0, 30) || typeof set.countInBetweenReps !== 'boolean' ||
+          !shareSubdivisions.includes(set.subdivision)) return null;
+      sets.push({
+        exerciseId: set.exerciseId, reps: +set.reps, tempo: +set.tempo, countIn: +set.countIn,
+        countInBetweenReps: set.countInBetweenReps, subdivision: set.subdivision
+      });
+    }
+    return {name: value.name.trim(), sets};
+  }
   function newSharePackage(kind,value){return Object.assign({format:shareFormat,version:shareVersion,kind:kind},value)}
   function downloadShareFile(name,payload){try{var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=safeFilename(name)+'.json';document.body.appendChild(link);link.click();link.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000);return true}catch(e){return false}}
   function exportExercise(id){var ex=customExercises.find(function(item){return item.id===id});if(!ex||!downloadShareFile('gainly-exercise-'+ex.name,newSharePackage('exercise',{exercise:sharedExerciseData(ex)})))setShareStatus('exercise','Could not export this exercise.');else setShareStatus('exercise','Exercise exported as a JSON file.')}
