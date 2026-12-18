@@ -8,7 +8,7 @@ for (const width of [1280, 390]) {
     if (await page.locator('#menu').isVisible()) await page.click('#menu');
     const placeholders = side.locator('.nav-placeholder');
     await expect(placeholders).toHaveCount(2);
-    for (const [index, label] of ['Learning Pathways', 'Essential Music Theory'].entries()) {
+    for (const [index, label] of ['Essential Music Theory', 'Learning Pathways'].entries()) {
       const item = placeholders.nth(index);
       await expect(item).toContainText(label);
       await expect(item).toContainText('COMING SOON');
@@ -17,14 +17,17 @@ for (const width of [1280, 390]) {
       await expect(page.locator('#anatomy')).toBeVisible();
       await expect(side).toBeVisible();
     }
-    const group = side.getByRole('group', {name: 'Foundation'});
-    await expect(group.getByRole('button', {name: 'Anatomy'})).toBeVisible();
-    await expect(group.locator('.nav-placeholder')).toContainText('Essential Music Theory');
-    await expect(side.locator('.menu-heading + .nav-placeholder')).toContainText('Learning Pathways');
-    await expect(group.locator('button + .nav-placeholder')).toHaveCount(1);
+    await expect(side.locator(':scope > .menu-heading')).toHaveText([
+      'Gain Foundations', 'Gain Knowledge', 'Gain Skill', 'Gain Momentum', 'Gain Focus'
+    ]);
+    await expect(side.locator('.menu-heading + [data-view="anatomy"] + .nav-placeholder'))
+      .toContainText('Essential Music Theory');
+    await expect(side.locator('.nav-placeholder + .menu-heading + .nav-placeholder'))
+      .toContainText('Learning Pathways');
+    await expect(page.locator('#anatomy > .eyebrow')).toHaveText('GAIN FOUNDATIONS - ANATOMY');
+    await expect(page.locator('#crumb')).toHaveText('GAIN FOUNDATIONS - ANATOMY');
     await expect(side.locator('[data-view="anatomy"]')).toHaveCount(1);
     await expect(side.locator('[data-view="tuning"]')).toHaveCount(1);
-    await expect(side.locator('.nav-placeholder + [role="group"]')).toHaveCount(1);
     await expect(side.getByRole('button', {name: 'Guitar Tuner'})).toHaveAttribute('data-view', 'tuning');
     await openView(page, 'tuning');
     await expect(page.locator('#guitarTuning')).toBeVisible();
