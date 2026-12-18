@@ -7,7 +7,7 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
 // Load the real controls and only the feature scripts under test.
 export function usePracticePage(...features) {
-  const scripts = features.map(name =>
+  const scripts = ['storage', ...features].map(name =>
     browserScript('assets/' + name + '.js'));
   let win;
   const errors = [];

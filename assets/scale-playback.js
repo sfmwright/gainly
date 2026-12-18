@@ -38,21 +38,15 @@ const scaleTransport = (() => {
   }
 
   function remember(player, root, fields) {
-    const key = 'gainly.scaleSettings.v1.' + player;
-    let saved = {};
-    try {
-      const data = JSON.parse(localStorage.getItem(key));
-      if (data && typeof data === 'object' && !Array.isArray(data)) saved = data;
-    } catch { /* Storage may be unavailable or contain invalid JSON. */ }
+    const settings = GainlyStorage.scaleSettings(player);
+    const saved = settings.load();
 
     function save() {
       for (const [name, field] of Object.entries(fields)) {
         if (field.type === 'checkbox') saved[name] = field.checked;
         else if (field.validity.valid) saved[name] = field.value;
       }
-      try {
-        localStorage.setItem(key, JSON.stringify(saved));
-      } catch { /* Keep the controls usable without persistent storage. */ }
+      settings.save(saved);
     }
 
     for (const [name, field] of Object.entries(fields)) {

@@ -100,7 +100,6 @@
   function updateCurrentChord(){var chord=chords[currentChordIndex]||chords[0],root=document.getElementById('strumCurrentChord'),name=document.getElementById('strumCurrentChordName'),headerRoot=document.getElementById('strumHeaderRoot'),headerQuality=document.getElementById('strumHeaderQuality'),voicingHost=document.getElementById('strumCurrentChordVoicing');if(!chord)return;if(root)root.textContent=chord.root;if(name)name.textContent=chordName(chord);if(headerRoot)headerRoot.textContent=chord.root;if(headerQuality)headerQuality.textContent=chordName(chord);if(voicingHost){var voicing=chordVoicing(chord);voicingHost.innerHTML='<span>LOW E</span>'+voicing.map(function(note){return'<b>'+note.fret+'</b>'}).join('')+'<span>HIGH e</span>'}sequenceHost.querySelectorAll('.strum-chord-step').forEach(function(row,index){var current=index===currentChordIndex;row.classList.toggle('current-chord',current);if(current)row.setAttribute('aria-current','step');else row.removeAttribute('aria-current')})}
   function renderChordSequence(){sequenceHost.innerHTML=chords.map(function(chord,index){return'<div class="strum-chord-step" data-chord-step="'+index+'"><span class="strum-chord-number">'+(index+1)+'</span><div class="strum-chord-selection"><select data-chord-index="'+index+'" aria-label="Chord '+(index+1)+'" aria-describedby="strumChordKeyStatus'+index+'"></select><small class="strum-chord-key-status" id="strumChordKeyStatus'+index+'" hidden></small><label class="strum-chord-percussion"><input type="checkbox" data-percussion-chord="'+index+'" aria-label="Chord '+(index+1)+' percussive"'+(chord.percussive?' checked':'')+'> Percussive</label></div><div class="strum-chord-order"><button type="button" data-move-chord="-1" data-index="'+index+'" aria-label="Move chord '+(index+1)+' earlier" '+(index===0?'disabled':'')+'>↑</button><button type="button" data-move-chord="1" data-index="'+index+'" aria-label="Move chord '+(index+1)+' later" '+(index===chords.length-1?'disabled':'')+'>↓</button><button type="button" data-remove-chord="'+index+'" aria-label="Remove chord '+(index+1)+'" '+(chords.length===1?'disabled':'')+'>×</button></div></div>'}).join('');sequenceHost.querySelectorAll('[data-chord-index]').forEach(function(select){var index=+select.dataset.chordIndex,row=select.closest('.strum-chord-step');renderChordChoices(select,chordValue(chords[index]));updateChordKeyStatus(row,chords[index]);select.addEventListener('change',function(){Object.assign(chords[index],selectedChord(select));updateChordKeyStatus(row,chords[index]);updateCurrentChord()})});sequenceHost.querySelectorAll('[data-move-chord]').forEach(function(button){button.addEventListener('click',function(){var index=+button.dataset.index,target=index+(+button.dataset.moveChord);if(target<0||target>=chords.length)return;var current=chords[currentChordIndex],swap=chords[index];chords[index]=chords[target];chords[target]=swap;currentChordIndex=chords.indexOf(current);renderChordSequence()})});sequenceHost.querySelectorAll('[data-remove-chord]').forEach(function(button){button.addEventListener('click',function(){if(chords.length<=1)return;var index=+button.dataset.removeChord,current=chords[currentChordIndex];chords.splice(index,1);var found=chords.indexOf(current);currentChordIndex=found>=0?found:Math.min(index,chords.length-1);renderChordSequence()})});updateCurrentChord()}
 
-  var patternStoreKey='gainly.strummingPatterns.v1';
   var meterControls=[
     {control:document.getElementById('strumMeterTop'),source:document.getElementById('sigTop'),key:'meterTop'},
     {control:document.getElementById('strumMeterUnit'),source:document.getElementById('sigUnit'),key:'meterUnit'}
@@ -129,15 +128,12 @@
       })};
   });
   function readSavedPatterns(){
-    try{
-      var entries=JSON.parse(localStorage.getItem(patternStoreKey)||'[]');
-      return Array.isArray(entries)?entries.filter(function(entry){
-        return entry&&typeof entry.name==='string'&&entry.name.trim()&&entry.name.length<=48&&
-          Array.isArray(entry.steps)&&entry.steps.length>0&&entry.steps.every(function(step){
-            return step&&['down','up','rest'].includes(step.direction)&&typeof step.percussive==='boolean';
-          });
-      }):[];
-    }catch(error){return []}
+    return GainlyStorage.patterns.load().filter(function(entry){
+      return entry&&typeof entry.name==='string'&&entry.name.trim()&&entry.name.length<=48&&
+        Array.isArray(entry.steps)&&entry.steps.length>0&&entry.steps.every(function(step){
+          return step&&['down','up','rest'].includes(step.direction)&&typeof step.percussive==='boolean';
+        });
+    });
   }
   function renderPatternChoices(selected){
     patternChoice.replaceChildren(new Option('Custom pattern',''));
@@ -162,8 +158,7 @@
     var timing=window.getMetronomeState();
     entries.push({name:name,meterTop:timing.meterTop,meterUnit:timing.meterUnit,
       clickDuration:timing.clickDuration,steps:pattern});
-    try{localStorage.setItem(patternStoreKey,JSON.stringify(entries))}
-    catch(error){patternStatus.textContent='Could not save this pattern in the browser.';return}
+    if(!GainlyStorage.patterns.save(entries)){patternStatus.textContent='Could not save this pattern in the browser.';return}
     renderPatternChoices('saved|'+(entries.length-1));
     event.currentTarget.reset();
     patternStatus.textContent='Saved '+name+'.';
