@@ -85,6 +85,33 @@ test.describe('skill games', () => {
     await expect(page.locator('#skillRecords')).toContainText('60');
   });
 
+  test('fretboard positions and octave inlays stay aligned on a narrow screen', async ({page}) => {
+    await page.setViewportSize({width:390, height:844});
+    const board = page.locator('#skillBoard');
+    const fret = index => board.locator('[data-fret-position="' + index + '"]');
+    await page.click('#skillStart');
+    await expect(fret(0)).toHaveClass(/skill-target/);
+    await expect(fret(0)).toHaveAccessibleName(/High E string, open/);
+    await expect(board.locator('button')).toHaveCount(150);
+    const inlays = await board.locator('.skill-inlay').evaluateAll(dots =>
+      dots.map(dot => dot.parentElement.cellIndex - 1).sort((a,b) => a-b));
+    expect(inlays).toEqual([3,5,7,9,12,12,15,17,19,21,24,24]);
+    const first = await fret(1).boundingBox();
+    const last = await fret(24).boundingBox();
+    expect(first.width).toBeGreaterThan(last.width);
+    expect(last.width).toBeGreaterThanOrEqual(28);
+    await page.click('#skillStop');
+    await page.selectOption('#skillGame', 'finder');
+    await page.click('#skillStart');
+    await fret(23).press('ArrowRight');
+    await expect(fret(24)).toBeFocused();
+    await expect(fret(24)).toBeInViewport({ratio:0.95});
+    await page.keyboard.press('Enter');
+    await expect(fret(24)).toHaveClass(/skill-wrong/);
+    await fret(8).click();
+    await expect(fret(8)).toHaveClass(/skill-found/);
+  });
+
   test('finder counts distinct frets only', async ({page}) => {
     await page.selectOption('#skillGame', 'finder');
     await page.click('#skillStart');

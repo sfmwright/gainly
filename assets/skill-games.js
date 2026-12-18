@@ -38,7 +38,7 @@
   };
   var bests=GainlyStorage.bests.load(),run=null;
   var positions=[],buttons=[],fretCount=25,marked=[],selectedCell=0;
-  var inlayFrets=new Set([3,5,7,9,12,15,17,19,21]);
+  var inlayFrets=new Set([3,5,7,9,12,15,17,19,21,24]);
   var gameAudio;
   find('.skill-string-options').innerHTML=strings.map(function(string,index){
     return '<label><input type="checkbox" value="'+index+'" checked> '+string+'</label>';
@@ -54,19 +54,20 @@
 
   function renderBoard(){
     var header='<th scope="col">String</th>'+Array.from({length:fretCount},function(_,fret){
-      if(inlayFrets.has(fret)){
-        var dots='<i></i>';
-        if(fret===12)dots+=dots;
-        return '<th scope="col" aria-label="Fret '+fret+', inlay">'+fret+
-          '<span class="skill-inlay" aria-hidden="true">'+dots+'</span></th>';
-      }
-      return '<th scope="col"'+(fret===0?' class="skill-open" title="Open string. The nut is to the right."':'')+'>'+fret+'</th>';
+      if(!fret)return '<th scope="col" class="skill-open" title="Open string. The nut is to the right.">0</th>';
+      // Share 90% of the board across 24 frets, tapering without tiny hit areas.
+      var width=3.75+(12.5-fret)*0.055;
+      return '<th scope="col" style="width:'+width+'%" aria-label="Fret '+fret+
+        (inlayFrets.has(fret)?', inlay':'')+'">'+fret+'</th>';
     }).join('');
     var rows=strings.map(function(string,row){
       var cells=Array.from({length:fretCount},function(_,fret){
         var index=positions.length,label=string+' string, '+(fret===0?'open':'fret '+fret);
         positions.push({index:index,row:row,pitch:(tuning[row]+fret)%12,label:label});
-        return '<td'+(fret===0?' class="skill-open"':'')+'><button type="button" data-fret-position="'+index+
+        // Anchor dots between strings, doubled at the octaves.
+        var inlay=inlayFrets.has(fret)&&(fret%12===0?row===1||row===3:row===2);
+        return '<td'+(fret===0?' class="skill-open"':'')+'>'+(inlay?'<i class="skill-inlay" aria-hidden="true"></i>':'')+
+          '<button type="button" data-fret-position="'+index+
           '" aria-label="'+label+'" tabindex="-1" disabled><span aria-hidden="true"></span></button></td>';
       }).join('');
       return '<tr><th scope="row">'+string+'</th>'+cells+'</tr>';

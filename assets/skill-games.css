@@ -19,27 +19,87 @@
 #skillgames .skill-strike-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #skillgames .skill-prompt{color:var(--text);font-weight:700}
 #skillgames .skill-board{max-width:100%;overflow-x:auto;padding:3px 3px 9px}
-#skillgames .skill-board table{width:100%;min-width:860px;border-collapse:collapse;table-layout:fixed}
-#skillgames .skill-board :is(th,td){padding:3px;border-bottom:1px solid var(--border-strong);text-align:center}
-#skillgames .skill-board th{color:var(--text-muted);font:700 10px var(--mono)}
-#skillgames .skill-board thead th{height:23px;vertical-align:top}
+#skillgames .skill-board table{
+  width:100%;min-width:940px;table-layout:fixed;border-collapse:separate;border-spacing:0;
+}
+#skillgames .skill-board :is(th,td){padding:0;border:0;text-align:center}
+#skillgames .skill-board th{color:var(--text-muted);font:700 11px var(--mono)}
+#skillgames .skill-board thead th{height:26px}
+#skillgames .skill-board th:first-child{width:6%}
+#skillgames .skill-board thead .skill-open{width:4%}
+#skillgames .skill-board tbody{
+  background:
+    linear-gradient(#160a0699,transparent 8%,transparent 90%,#100706a6),
+    url("rosewood.svg") center/640px 100%,
+    linear-gradient(175deg,#70402b,#48271c 32%,#623420 58%,#351c16);
+}
+#skillgames .skill-board tbody th{
+  background:linear-gradient(90deg,#221614,#39241b);color:#f1debf;text-align:center;
+}
+#skillgames .skill-board tr:first-child th[scope=row]{border-radius:7px 0 0 0}
+#skillgames .skill-board tr:last-child th[scope=row]{border-radius:0 0 0 7px}
+#skillgames .skill-board td{position:relative}
+#skillgames .skill-board td.skill-open{background:#25171199}
+/* Frets, nut and shell inlays sit below the strings. */
+#skillgames .skill-board td::before{
+  content:"";position:absolute;inset:0 0 0 auto;width:4px;pointer-events:none;
+  background:linear-gradient(90deg,#554e46,#fffae8 41%,#aba296 70%,#504c47);
+  box-shadow:1px 0 2px #130801bb;
+}
+#skillgames .skill-board td.skill-open::before{
+  width:7px;background:linear-gradient(90deg,#897456,#fff7df 25%,#e9d8b5 75%,#978464);
+}
+#skillgames .skill-inlay{
+  position:absolute;left:calc(50% - 2px);bottom:0;transform:translate(-50%,50%);
+  width:13px;height:13px;border-radius:50%;pointer-events:none;
+  background:linear-gradient(135deg,#acb5a9,#f3eadb 35%,#c7cabc 58%,#ece0cf);
+  box-shadow:0 0 0 1px #211511,0 1px 1px #ffedc566;
+}
+#skillgames .skill-board tr:nth-child(1){--gauge:1px}
+#skillgames .skill-board tr:nth-child(2){--gauge:1.5px}
+#skillgames .skill-board tr:nth-child(3){--gauge:2px}
+#skillgames .skill-board tr:nth-child(4){--gauge:3px}
+#skillgames .skill-board tr:nth-child(5){--gauge:4px}
+#skillgames .skill-board tr:nth-child(6){--gauge:5px}
+#skillgames .skill-board td::after{
+  content:"";pointer-events:none;position:absolute;top:50%;left:0;right:0;
+  height:var(--gauge);transform:translateY(-50%);
+  background:linear-gradient(#acaaa2,#fffdf3 35%,#aca99e 70%,#666158);
+  box-shadow:0 1px 2px #120803;
+}
+#skillgames .skill-board tr:nth-child(n+4) td::after{
+  background:repeating-linear-gradient(105deg,#33200d66 0 1px,transparent 1px 2px),
+    linear-gradient(#b99a6b,#fff2c9 35%,#c5a476 65%,#78654c);
+}
+#skillgames .skill-board button{
+  display:grid;place-items:center;width:100%;height:36px;padding:0 4px 0 0;border:none;
+  border-radius:0;background:transparent;cursor:pointer;
+}
+#skillgames .skill-board button:disabled{opacity:1;cursor:default}
+#skillgames .skill-board button span{
+  position:relative;z-index:1;display:grid;place-items:center;width:24px;height:24px;
+  border-radius:50%;font:800 17px/1 var(--sans);pointer-events:none;
+}
+#skillgames .skill-board button:enabled:is(:hover,:focus-visible) span:empty{
+  background:#ffffff35;box-shadow:inset 0 0 0 2px #fff;
+}
+#skillgames .skill-board button:is(.skill-target,.skill-found,.skill-wrong) span{
+  background:var(--marker);color:#171311;box-shadow:0 0 0 2px #fff,0 2px 6px #000;
+}
+#skillgames .skill-board button.skill-target{--marker:#ffad36}
+#skillgames .skill-board button.skill-found{--marker:#6ae7a2}
+#skillgames .skill-board button.skill-wrong{--marker:#ff786f}
+@media(pointer:coarse){
+  #skillgames .skill-board table{min-width:1100px}
+  #skillgames .skill-board button{height:44px}
+}
 #skillgames .skill-board[hidden],#skillgames .skill-ear[hidden]{display:none}
 #skillgames .skill-ear-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 #skillgames .skill-ear h2{font-size:16px;margin:16px 0 0}
 #skillgames .skill-ear .ear-answer{min-height:40px;text-align:left;font-weight:600}
 #skillgames .skill-ear .ear-answer.previewing{background:var(--accent)!important;color:var(--on-accent)!important;border-color:var(--focus)!important;box-shadow:inset 0 0 0 1px var(--focus)}
-#skillgames .skill-inlay{display:flex;justify-content:center;gap:3px;margin-top:3px}
-#skillgames .skill-inlay i{width:5px;height:5px;border-radius:50%;background:currentColor}
-#skillgames .skill-board th:first-child{width:56px;text-align:left}
-#skillgames .skill-board .skill-open{border-right:4px solid var(--border-strong)}
-#skillgames .skill-board button{display:grid;place-items:center;width:100%;height:28px;min-width:24px;padding:0;border:1px solid var(--border);border-radius:4px;background:var(--surface-muted);color:var(--text);cursor:pointer}
-#skillgames .skill-board button:disabled{opacity:1;cursor:default}
-#skillgames .skill-board button:not(:disabled):hover{border-color:var(--primary)}
-#skillgames .skill-board button:is(.skill-target,.skill-found,.skill-wrong){font-size:16px;font-weight:700}
-#skillgames .skill-board button.skill-target{background:var(--accent);color:var(--on-accent);border-color:var(--on-accent)}
-#skillgames .skill-board button.skill-found{background:var(--success-bg);color:var(--success);border-color:var(--success)}
-#skillgames .skill-board button.skill-wrong{background:var(--danger-bg);color:var(--danger);border-color:var(--danger)}
 #skillgames :is(button,.skill-board):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#skillgames .skill-board button:focus-visible{outline:2px solid white;outline-offset:-3px}
 #skillgames .skill-answers{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 #skillgames .skill-answers[hidden]{display:none}
 #skillgames .skill-status{min-height:1.5em;margin-bottom:0;color:var(--text)}
