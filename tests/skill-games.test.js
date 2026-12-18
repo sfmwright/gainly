@@ -155,3 +155,37 @@ describe('Ear Trainer', () => {
     expect(score()).toBe(0);
   });
 });
+
+describe('timed audio feedback', () => {
+  it('raises the countdown pitch in the last five seconds', () => {
+    const schedule = vi.fn();
+    page.window.AudioContext = class {
+      state = 'running';
+      currentTime = 0;
+      createOscillator() {
+        return {frequency:{setValueAtTime:schedule}, connect:vi.fn(), start:vi.fn(), stop:vi.fn()};
+      }
+      createGain() {
+        return {gain:{setValueAtTime:vi.fn(), exponentialRampToValueAtTime:vi.fn()}, connect:vi.fn()};
+      }
+    };
+    start('name', 'intermediate');
+    expect(schedule).toHaveBeenCalledWith(520,0);
+    vi.advanceTimersByTime(5100);
+    expect($('#skillTime').textContent).toBe('5 s');
+    expect(schedule).toHaveBeenLastCalledWith(880,0);
+    $('#skillStop').click();
+    schedule.mockClear();
+    vi.advanceTimersByTime(6000);
+    expect(schedule).not.toHaveBeenCalled();
+  });
+
+  it('keeps scoring when the browser blocks audio creation', () => {
+    page.window.AudioContext = class {
+      constructor() { throw new Error('Unavailable'); }
+    };
+    start('name');
+    answer(4);
+    expect(score()).toBe(60);
+  });
+});

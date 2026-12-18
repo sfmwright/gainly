@@ -140,3 +140,27 @@ describe('chord sequences', () => {
     expect(page.window.isMetronomePlaying()).toBe(true);
   });
 });
+
+describe('generated patterns', () => {
+  it.each([[0,'↓↑↓↑↓↑↓—'], [0.99,'↓———————']])('produces a different pattern with random sample %s', (sample, expected) => {
+    set('#strumPatternChoice', 'preset|1');
+    page.window.Math.random = () => sample;
+    $('#strumGeneratePattern').click();
+    expect(directions()).toBe(expected);
+    expect($('#strumPatternChoice').value).toBe('');
+    expect($('#strumMeter').textContent).toBe('4/4 BAR');
+  });
+
+  it('retains the generated pattern after a failed save and allows retry', () => {
+    $('#strumGeneratePattern').click();
+    const pattern = directions();
+    vi.spyOn(page.window.Storage.prototype, 'setItem').mockImplementationOnce(() => {
+      throw new Error('Quota exceeded');
+    });
+    save('Warm up');
+    expect($('#strumPatternStatus').textContent).toContain('Could not save');
+    expect(directions()).toBe(pattern);
+    save('Warm up');
+    expect(JSON.parse(page.window.localStorage.getItem(store))).toHaveLength(1);
+  });
+});
