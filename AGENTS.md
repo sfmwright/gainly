@@ -12,7 +12,7 @@
 - Use Node.js 24 and the pnpm version specified in `package.json`. Run `pnpm test:coverage` to run both suites, merge their V8 data and check minimums. Open `coverage/index.html` for line-by-line results or read `coverage/coverage-summary.json` for totals.
 - Coverage includes `practice.js`, JavaScript under `assets/` and inline scripts in `index.html`. Use `tests/browser-script.js` for jsdom scripts and the shared `e2e/gainly.mjs` fixture for browser tests. Keep the original URLs so both suites map to the same files.
 - GitHub Actions runs Vitest and Playwright on pull requests and pushes to `master`. The Combined coverage job checks the merged report and uploads `gainly-coverage` for 14 days. Browser failures upload `gainly-browser-failures` with screenshots and traces.
-- Minimums in `scripts/check-coverage.mjs` are 75% lines, 59% branches, 70% statements and 73% functions. Music theory requires 100% on all four metrics. Raise the minimums as coverage improves toward 80% lines and 70% branches.
+- Minimums in `scripts/check-coverage.mjs` are 80% lines, 70% branches, 70% statements and 73% functions. Music theory requires 100% on all four metrics.
 
 ## Browser checks
 
