@@ -12,24 +12,38 @@ const interval = n => $('[data-ear-interval="' + n + '"]').click();
 beforeEach(() => {
   // Pick the first eligible target (open high E, C, or unison).
   page.window.Math.random = () => 0;
+  page.window.Element.prototype.scrollIntoView = vi.fn();
+  page.window.Element.prototype.getAnimations = () => [];
 });
 
 function start(game, level = 'beginner') {
-  set('#skillGame', game);
+  $('#skillGames [data-game="' + game + '"]').click();
   set('#skillLevel', level);
   $('#skillStart').click();
+  if (game !== 'ear') vi.advanceTimersByTime(3000);
 }
 
 describe('Name That Note', () => {
-  it.each([[0, 60], [1, 30], [2, 12]])('after %i mistakes awards %i points across six strings', (misses, points) => {
+  it.each([[0, 30], [10000, 26], [19000, 20]])('awards %i ms responses the correct speed bonus', (delay, points) => {
     start('name');
-    for (let i = 0; i < misses; i++) answer(i);
+    vi.advanceTimersByTime(delay);
     answer(4);
     expect(score()).toBe(points);
     expect(bests()['name-beginner']).toBe(points);
     expect($('#skillPrompt').textContent).toContain('fret 1');
     answer(5);
-    expect(score()).toBe(points + 60);
+    expect(score()).toBe(points + 30);
+  });
+
+  it('moves past a miss and keeps the strike after a correct answer', () => {
+    start('name');
+    answer(0);
+    answer(4);
+    expect(score()).toBe(0);
+    vi.advanceTimersByTime(720);
+    answer(5);
+    expect(score()).toBe(30);
+    expect(all('#skillStrikeIcons .taken')).toHaveLength(1);
   });
 
   it('requires a string and multiplies by only the enabled strings', () => {
@@ -37,14 +51,14 @@ describe('Name That Note', () => {
     strings.forEach(input => input.click());
     expect($('#skillStart').disabled).toBe(true);
     strings[1].click();
-    $('#skillStart').click();
+    start('name');
     expect($('#skillPrompt').textContent).toContain('B string');
     answer(11);
-    expect(score()).toBe(10);
+    expect(score()).toBe(15);
   });
 
-  it.each([['beginner', 20], ['novice', 15], ['intermediate', 10], ['advanced', 5], ['god', 5]])(
-    'ends %s after %i seconds', (level, seconds) => {
+  it.each([['beginner', 20], ['novice', 15], ['intermediate', 10], ['advanced', 7], ['god', 5]])(
+    'charges a strike on %s timeout after %i seconds', (level, seconds) => {
       start('name', level);
       vi.advanceTimersByTime(seconds * 1000 - 100);
       expect($('#skillTime').textContent).toBe('1 s');
@@ -52,17 +66,21 @@ describe('Name That Note', () => {
       expect($('#skillStatus').textContent).toContain('Time’s up');
       answer(4);
       expect(score()).toBe(0);
+      vi.advanceTimersByTime(720);
+      expect($('#skillStart').disabled).toBe(level !== 'god');
+      if (level !== 'god') expect($('#skillPrompt').textContent).toContain('fret 1');
     }
   );
 
-  it.each([['beginner', 3], ['god', 1]])('ends %s after %i incorrect answers', (level, limit) => {
+  it.each([['beginner', 5], ['novice', 4], ['intermediate', 3], ['advanced', 2], ['god', 1]])('ends %s after %i incorrect answers', (level, limit) => {
     start('name', level);
     for (let i = 0; i < limit; i++) {
       expect($('#skillStart').disabled).toBe(true);
-      answer(i);
+      answer(0);
+      vi.advanceTimersByTime(720);
     }
     expect($('#skillStart').disabled).toBe(false);
-    expect($('#skillStatus').textContent).toContain('The note was E');
+    expect($('#skillStatus').textContent).toContain('The note was');
   });
 
   it('clears only the selected game after confirmation', () => {
@@ -74,41 +92,62 @@ describe('Name That Note', () => {
     $('#skillStop').click();
     page.window.confirm = () => false;
     $('#skillClearRecords').click();
-    expect(bests()).toEqual({'name-beginner': 60, 'ear-beginner': 1});
+    expect(bests()).toEqual({'name-beginner': 30, 'ear-beginner': 10});
     page.window.confirm = () => true;
     $('#skillClearRecords').click();
-    expect(bests()).toEqual({'name-beginner': 60});
+    expect(bests()).toEqual({'name-beginner': 30});
   });
 });
 
 describe('Fretboard Finder', () => {
-  it.each([['beginner', 2], ['novice', 5], ['intermediate', 10], ['god', 12]])(
+  it.each([['beginner', 2], ['novice', 4], ['intermediate', 6], ['advanced', 10], ['god', 12]])(
     '%s asks for %i distinct C positions', (level, count) => {
       start('finder', level);
-      expect($('#skillPrompt').textContent).toContain('Find C · 0 of ' + count);
+      expect($('#skillFinderNote').textContent).toBe('C');
+      expect(all('#skillFinderProgress i')).toHaveLength(count);
       const positions = [8, 20, 26, 38, 55, 67, 85, 97, 103, 115, 133, 145];
       fret(8);
       fret(8);
-      expect($('#skillPrompt').textContent).toContain('1 of');
+      expect($('#skillFinderCount').textContent).toContain('1 of');
+      expect(score()).toBe(10);
+      vi.advanceTimersByTime(1500);
       for (const index of positions.slice(1, count)) fret(index);
-      expect(score()).toBe(1);
+      const remaining = {beginner:18, novice:18, intermediate:18, advanced:23, god:22};
+      expect(score()).toBe(count * 10 + 25 + remaining[level]);
       fret(0);
       expect($('#skillStatus').textContent).toContain('Round complete');
       vi.advanceTimersByTime(450);
-      expect($('#skillPrompt').textContent).toContain('Find C♯');
+      expect($('#skillFinderNote').textContent).toContain('C♯');
     }
   );
 
-  it('carries wrong guesses across rounds', () => {
+  it('ignores duplicate misses and carries strikes across rounds', () => {
     start('finder');
     fret(0);
-    fret(1);
+    fret(0);
+    expect(all('#skillStrikeIcons .taken')).toHaveLength(1);
     fret(8);
     fret(20);
     vi.advanceTimersByTime(450);
     fret(0);
-    expect($('#skillStart').disabled).toBe(false);
-    expect(score()).toBe(1);
+    expect(all('#skillStrikeIcons .taken')).toHaveLength(2);
+    expect(score()).toBe(65);
+  });
+
+  it('keeps partial points after timeout and starts a fresh round', () => {
+    start('finder');
+    fret(8);
+    vi.advanceTimersByTime(20720);
+    expect(score()).toBe(10);
+    expect($('#skillFinderCount').textContent).toBe('0 of 2 found');
+    expect(all('#skillStrikeIcons .taken')).toHaveLength(1);
+  });
+
+  it('gives 28 seconds for all 14 E positions', () => {
+    page.window.Math.random = () => 0.35;
+    start('finder', 'god');
+    expect($('#skillTime').textContent).toBe('28 s');
+    expect(all('#skillFinderProgress i')).toHaveLength(14);
   });
 
   it('cancels the pending question on stop', () => {
@@ -117,14 +156,15 @@ describe('Fretboard Finder', () => {
     fret(20);
     $('#skillStop').click();
     vi.advanceTimersByTime(21000);
-    expect($('#skillStatus').textContent).toContain('Run ended');
+    expect($('#skillStatus').textContent).toContain('Game ended');
   });
 });
 
 describe('Ear Trainer', () => {
   it.each([
-    ['beginner', [0, 4, 7]], ['novice', [0, 3, 4, 5, 7, 11]],
-    ['intermediate', [0, 2, 3, 4, 5, 7, 9, 10, 11]],
+    ['beginner', [0, 4, 7]], ['novice', [0, 2, 3, 4, 5, 7]],
+    ['intermediate', [0, 1, 2, 3, 4, 5, 7, 9, 10]],
+    ['advanced', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]],
     ['god', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]]
   ])('offers the expected intervals for %s', (level, expected) => {
     start('ear', level);
@@ -140,16 +180,43 @@ describe('Ear Trainer', () => {
     expect(replay.disabled).toBe(true);
     interval(0);
     interval(0);
-    expect(score()).toBe(1);
+    expect(score()).toBe(5);
     vi.advanceTimersByTime(1000);
     expect(replay.disabled).toBe(false);
-    interval(4);
-    expect(score()).toBe(2);
+    interval(0); // Repeated intervals are possible.
+    expect(score()).toBe(15);
+    vi.advanceTimersByTime(1000);
+    replay.click();
+    interval(0);
+    expect(score()).toBe(22);
   });
 
-  it('reveals the correct interval after a miss and ends god mode immediately', () => {
+  it('requires an audible random root and restores settings after God mode', () => {
+    $('#skillGames [data-game=ear]').click();
+    set('#skillEarPlayback','target');
+    set('#skillEarRoot','random');
+    expect($('#skillEarPlayback').value).toBe('both');
+    expect($('#skillEarPlayback').disabled).toBe(true);
+    set('#skillEarRoot','2');
+    set('#skillEarPlayback','target');
+    set('#skillLevel','god');
+    expect($('#skillEarRoot').value).toBe('random');
+    expect($('#skillEarOctave').value).toBe('random');
+    expect($('#skillEarPlayback').value).toBe('both');
+    set('#skillLevel','advanced');
+    expect($('#skillEarRoot').value).toBe('2');
+    expect($('#skillEarPlayback').value).toBe('target');
+    $('#skillStart').click();
+    $('#skillEarReplay').click();
+    expect($('#skillEarReplay').disabled).toBe(true);
+  });
+
+  it('shows the strike before ending God mode on a miss', () => {
     start('ear', 'god');
+    expect($('#skillEarReplay').disabled).toBe(true);
     interval(7);
+    expect($('#skillStrike').hidden).toBe(false);
+    vi.advanceTimersByTime(720);
     expect($('#skillStatus').textContent).toContain('Unison');
     expect($('#skillStart').disabled).toBe(false);
     expect(score()).toBe(0);
@@ -158,6 +225,7 @@ describe('Ear Trainer', () => {
 
 describe('timed audio feedback', () => {
   it('raises the countdown pitch in the last five seconds', () => {
+    page.window.practiceClick = vi.fn();
     const schedule = vi.fn();
     page.window.AudioContext = class {
       state = 'running';
@@ -186,6 +254,6 @@ describe('timed audio feedback', () => {
     };
     start('name');
     answer(4);
-    expect(score()).toBe(60);
+    expect(score()).toBe(30);
   });
 });
