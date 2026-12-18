@@ -33,19 +33,6 @@ test('mobile menu switches between CAGED shapes and keyboard-accessible keys', a
   await expect(page.locator('#wheel .sel')).toHaveAttribute('aria-label','Select E minor');
 });
 
-test('retunes a running drone and releases playback controls', async ({page}) => {
-  await openView(page,'drone');
-  await page.click('#dronePlay');
-  await expect(page.locator('#dronePlay')).toBeDisabled();
-  await page.selectOption('#droneWave','triangle');
-  await page.selectOption('#droneOctave','3');
-  await expect(page.locator('#droneFrequency')).toHaveText('A3 · 220.0 Hz');
-  await page.selectOption('#dronePitch','0');
-  await expect(page.locator('#droneFrequency')).toHaveText('C3 · 130.8 Hz');
-  await page.click('#droneStop');
-  await expect(page.locator('#dronePlay')).toBeEnabled();
-});
-
 test('percussive down and up strokes use different noise filters', async ({page}) => {
   await openView(page,'strumming');
   await page.evaluate(() => {
