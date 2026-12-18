@@ -6,6 +6,8 @@ for (const width of [1280, 390]) {
     await openView(page, 'anatomy');
     const side = page.locator('#side');
     if (await page.locator('#menu').isVisible()) await page.click('#menu');
+    await expect(side.locator('[data-view="drone"]')).toHaveCount(0);
+    await expect(page.locator('#drone')).toHaveCount(0);
     const placeholders = side.locator('.nav-placeholder');
     await expect(placeholders).toHaveCount(2);
     for (const [index, label] of ['Essential Music Theory', 'Learning Pathways'].entries()) {
@@ -18,7 +20,7 @@ for (const width of [1280, 390]) {
       await expect(side).toBeVisible();
     }
     await expect(side.locator(':scope > .menu-heading')).toHaveText([
-      'Gain Foundations', 'Gain Knowledge', 'Gain Skill', 'Gain Momentum', 'Gain Focus'
+      'Gain Foundations', 'Gain Knowledge', 'Gain Skill', 'Gain Momentum'
     ]);
     await expect(side.locator('.menu-heading + [data-view="anatomy"] + .nav-placeholder'))
       .toContainText('Essential Music Theory');
