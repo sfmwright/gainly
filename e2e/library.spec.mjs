@@ -69,13 +69,48 @@ test('an imported routine counts in before both repetitions and finishes', async
     }]}
   });
   await expect(page.locator('#routineShareStatus')).toContainText('imported');
+  await page.evaluate(() => {
+    const warning = document.querySelector('#lastIterationWarning');
+    const popup = document.querySelector('#routineCountIn');
+    window.stages = [];
+    window.chimes = [];
+    for (const element of [warning, popup]) {
+      new MutationObserver(() => {
+        if (!element.hidden) window.stages.push({id:element.id, at:performance.now()});
+      }).observe(element, {attributes:true, attributeFilter:['hidden']});
+    }
+    const stop = OscillatorNode.prototype.stop;
+    OscillatorNode.prototype.stop = function(when) {
+      if (!warning.hidden && this.frequency.value === 1320) window.chimes.at(-1).end = when;
+      return stop.call(this, when);
+    };
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function(when) {
+      if (!warning.hidden) window.chimes.push({hz:this.frequency.value, when});
+      return start.call(this, when);
+    };
+  });
   await action(page, 'play-routine').click();
   const popup = page.locator('#routineCountIn');
-  for (let i = 0; i < 2; i++) {
-    await expect(popup).toBeVisible();
-    await expect(popup).toContainText(exercise.name);
-    await expect(popup).toBeHidden();
-  }
-  await expect(page.locator('#routineStatus')).toContainText('Routine complete');
+  await expect(popup).toBeVisible();
+  await expect(popup).toContainText(exercise.name);
+  const warning = page.locator('#lastIterationWarning');
+  await expect(warning).toBeVisible();
+  await expect(warning).toContainText('Last iteration');
+  await expect(warning).toContainText(exercise.name);
+  await expect(popup).toBeHidden();
+  await expect(page.locator('#routineStatus')).toContainText('Routine complete', {timeout:8000});
   await expect(page.locator('#routineStop')).toBeDisabled();
+  const {stages, chimes} = await page.evaluate(() => ({stages:window.stages, chimes:window.chimes}));
+  expect(stages.map(stage => stage.id)).toEqual(['routineCountIn', 'lastIterationWarning', 'routineCountIn']);
+  expect(stages[2].at - stages[1].at).toBeGreaterThanOrEqual(2450);
+  expect(stages[2].at - stages[1].at).toBeLessThan(3200);
+  expect(chimes).toHaveLength(5);
+  for (const [index, tone] of chimes.entries()) {
+    expect(tone.hz).toBe(1320);
+    expect(tone.when - chimes[0].when).toBeCloseTo(index * 0.45);
+    expect(tone.end - tone.when).toBeCloseTo(0.2);
+  }
+  const quietMs = stages[2].at - stages[1].at - (chimes.at(-1).end - chimes[0].when) * 1000;
+  expect(quietMs).toBeGreaterThanOrEqual(450);
 });

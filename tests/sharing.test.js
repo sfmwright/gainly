@@ -110,6 +110,14 @@ describe('sharing round trips', () => {
     expect(library().exercises[1]).toMatchObject({folderPath: '', notes: [{letRing: false}]});
   });
 
+  it('round trips each set’s warning choice', async () => {
+    const sets = ['always','off','countIn'].map(lastWarning => ({...set, lastWarning}));
+    expect(await importFile({...bundle, routine:{...routine, sets}}, 'routine')).toMatch(/imported/);
+    const imported = library().routines[1];
+    const file = await exportFile('routine', '[data-id="' + imported.id + '"]');
+    expect(file.routine.sets.map(s => s.lastWarning)).toEqual(['always','off','countIn']);
+  });
+
   it('exports repeated dependencies once and remaps every set to the new exercise', async () => {
     const file = await exportFile('routine');
     expect(file).toEqual(bundle);
@@ -194,7 +202,7 @@ describe('invalid files leave existing data untouched', () => {
 
   it.each([
     ['tempo', 39], ['tempo', 221], ['reps', 0], ['reps', 51], ['reps', true],
-    ['tempo', [90]], ['countIn', null], ['countIn', ''], ['countIn', -1], ['countIn', 31], ['countInBetweenReps', 'false'], ['subdivision', 'unknown']
+    ['lastWarning', 'unknown'], ['lastWarning', ['always']], ['tempo', [90]], ['countIn', null], ['countIn', ''], ['countIn', -1], ['countIn', 31], ['countInBetweenReps', 'false'], ['subdivision', 'unknown']
   ])('rejects set field %s = %j', async (name, value) => {
     const sets = [set, {...set, [name]: value}];
     expect(await importFile({...bundle, routine: {...routine, sets}}, 'routine')).toMatch(/invalid/);

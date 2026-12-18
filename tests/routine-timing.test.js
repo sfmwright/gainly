@@ -35,13 +35,26 @@ describe('routine estimates in milliseconds', () => {
     expect(duration({...base, reps: 3, countIn: 4})).toBe(10000);
   });
 
-  it('counts in before each repetition without a trailing count-in', () => {
-    expect(duration({...base, reps: 3, countIn: 4, countInBetweenReps: true})).toBe(18000);
+  it('adds one pulse sequence and silent gap before the final repeat count-in', () => {
+    expect(duration({...base, reps: 3, countIn: 4, countInBetweenReps: true})).toBe(20500);
+  });
+
+  it('skips the warning for single iterations and zero-beat count-ins', () => {
+    expect(duration({...base, reps: 2, countInBetweenReps: true})).toBe(4000);
+    expect(duration({...base, countIn: 2, countInBetweenReps: true})).toBe(4000);
+  });
+
+  it('honours each warning setting separately from the count-in', () => {
+    const repeated = {...base, reps: 3};
+    expect(duration({...repeated, lastWarning:'always'})).toBe(8500);
+    expect(duration({...repeated, lastWarning:'off', countIn:4, countInBetweenReps:true})).toBe(18000);
+    expect(duration({...base, lastWarning:'always'})).toBe(2000);
+    expect(duration({...repeated, lastWarning:'always'}, {...repeated, lastWarning:'always'})).toBe(17000);
   });
 
   it('inherits the previous count-in in beats at the new tempo', () => {
     expect(duration({...base, countIn: 4}, {...base, tempo: 120, reps: 2, countInBetweenReps: true}))
-      .toBe(12000);
+      .toBe(14500);
   });
 
   it('uses the latest explicit count-in and resets inheritance for a new routine', () => {
@@ -71,6 +84,12 @@ describe('scheduled exercise events in seconds', () => {
     expect(events.map(e => e.when)).toEqual([10, 10.75, 11, 11.75, 12, 12.75]);
     const last = events.at(-1);
     expect(last.when + last.duration - 10).toBe(duration(set) / 1000);
+  });
+
+  it('does not schedule notes across an always-on warning in a continuous set', () => {
+    const warned = {...set, lastWarning:'always'};
+    expect(repetitionEvents(phrase, warned, 0, 0, 10).map(e => e.when)).toEqual([10,10.75,11,11.75]);
+    expect(repetitionEvents(phrase, warned, 2, 0, 14).map(e => e.when)).toEqual([14,14.75]);
   });
 
   it('limits the scheduling window to one repetition when a new count-in is needed', () => {
