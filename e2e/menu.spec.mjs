@@ -34,4 +34,18 @@ for (const width of [1280, 390]) {
     await openView(page, 'tuning');
     await expect(page.locator('#guitarTuning')).toBeVisible();
   });
+
+  test('metronome follows the tuner under Gain Skill at ' + width + 'px', async ({page}) => {
+    await page.setViewportSize({width, height: 800});
+    const side = page.locator('#side');
+    const skill = side.locator('.menu-heading', {hasText: 'Gain Skill'});
+    const momentum = side.locator('.menu-heading', {hasText: 'Gain Momentum'});
+    await expect(side.locator('[data-view="metronome"]')).toHaveCount(1);
+    await expect(skill.locator('xpath=following-sibling::button[position() <= 3]'))
+      .toHaveText([/Guitar Tuner/, /Metronome/, /Skill games/]);
+    await expect(momentum.locator('xpath=following-sibling::*[1]')).toContainText('Practice routines');
+    await openView(page, 'metronome');
+    await expect(page.locator('#crumb')).toHaveText('GAIN SKILL - METRONOME');
+    await expect(page.locator('#metronome > .eyebrow')).toHaveText('GAIN SKILL - METRONOME');
+  });
 }
