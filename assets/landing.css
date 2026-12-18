@@ -7,3 +7,16 @@
 .landing-typing{display:inline-block;animation:landing-type 1.8s steps(27,end) .25s backwards}
 @keyframes landing-type{from{clip-path:inset(-25% 100% -25% 0)}to{clip-path:inset(-25% 0 -25% 0)}}
 @media(prefers-reduced-motion:reduce){.landing-typing{animation:none}}
+.landing-watermark{
+  position:fixed;
+  right:max(16px,env(safe-area-inset-right));
+  bottom:max(12px,env(safe-area-inset-bottom));
+  width:clamp(120px,13vw,180px);
+  opacity:.6;
+  pointer-events:none;
+}
+@media(max-height:520px){
+  .landing{min-height:calc(100svh - 170px)}
+  .landing-lockup{max-width:calc((100svh - 170px) * 1140 / 436)}
+  .landing-watermark{width:120px}
+}
