@@ -1,9 +1,42 @@
+function countInBanner(id, prefix) {
+  return `<div class="count-in-banner" id="${id}" hidden role="dialog" aria-modal="true" aria-labelledby="${prefix}Exercise" aria-describedby="${prefix}Guidance"><div class="count-in-dialog"><div class="count-in-copy"><small>UP NEXT</small><strong id="${prefix}Exercise"></strong><p id="${prefix}Guidance"></p></div><div class="count-in-number"><small>COUNT IN</small><strong id="${prefix}Beat">—</strong></div></div></div>`;
+}
+
+// Exercise previews keep their slightly quieter mix.
+function practiceClick(ac, accent, subdivision, when, preview = false) {
+  const start = when == null ? ac.currentTime : Math.max(ac.currentTime, when);
+  const duration = subdivision ? .045 : .065;
+  const volume = preview
+    ? (subdivision ? .05 : accent ? .15 : .09)
+    : (subdivision ? .055 : accent ? .17 : .10);
+  const osc = ac.createOscillator();
+  const gain = ac.createGain();
+  osc.type = 'sine';
+  osc.frequency.value = subdivision ? 460 : accent ? 1000 : 680;
+  gain.gain.setValueAtTime(.001, start);
+  gain.gain.linearRampToValueAtTime(volume, start + .004);
+  gain.gain.exponentialRampToValueAtTime(.001, start + duration);
+  osc.connect(gain);
+  gain.connect(ac.destination);
+  osc.start(start);
+  osc.stop(start + duration + .005);
+  return osc;
+}
+
 (function(){
   'use strict';
   var openMidi=[64,59,55,50,45,40], stringNames=['e','B','G','D','A','E'], fretLimit=24;
+  var noteDurationOptions=[['whole','Whole'],['dotted-whole','Dotted whole'],['whole-triplet','Whole triplet'],['half','Half'],['dotted-half','Dotted half'],['half-triplet','Half-note triplet'],['quarter','Quarter'],['dotted-quarter','Dotted quarter'],['quarter-triplet','Quarter-note triplet'],['eighth','Eighth'],['dotted-eighth','Dotted eighth'],['eighth-triplet','Eighth-note triplet'],['sixteenth','Sixteenth'],['dotted-sixteenth','Dotted sixteenth'],['sixteenth-triplet','Sixteenth-note triplet']];
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+      noteDurationBeats, exerciseSoundEvents, timeSignatureBeats, alignTabBarBoundary,
+      exerciseBars, restsToFillExerciseBar, editBar, routineDuration, formatTime,
+      countInBeats, repetitionEvents
+    };
+    return;
+  }
   var storeKey='fretwise.practiceRoutines.v1', customExerciseStoreKey='fretwise.customExercises.v1', exerciseFolderStoreKey='fretwise.exerciseFolders.v1', playNotesKey='fretwise.playNotes.v1';
   var exerciseGuidanceLimit=10000;
-  var noteDurationOptions=[['whole','Whole'],['dotted-whole','Dotted whole'],['whole-triplet','Whole triplet'],['half','Half'],['dotted-half','Dotted half'],['half-triplet','Half-note triplet'],['quarter','Quarter'],['dotted-quarter','Dotted quarter'],['quarter-triplet','Quarter-note triplet'],['eighth','Eighth'],['dotted-eighth','Dotted eighth'],['eighth-triplet','Eighth-note triplet'],['sixteenth','Sixteenth'],['dotted-sixteenth','Dotted sixteenth'],['sixteenth-triplet','Sixteenth-note triplet']];
   var app=document.getElementById('practiceApp'), exerciseApp=document.getElementById('exerciseApp'), routines=loadRoutines(), exercises=[], customExercises=[], exerciseFolders=loadExerciseFolders(), expandedExerciseFolders=Object.create(null), editingId=null, draft=null, exerciseDraft=null, editingExerciseId=null;
   var exercisePreview={playing:false,paused:false,index:-1,timer:null,due:0,oscillators:[],clicks:[],audio:null,tempo:80,feedback:null,feedbackTimer:null,addNoteDuration:'eighth',currentMessage:'',selectedBar:0,undoBar:null};
   var runner={playing:false,paused:false,routine:null,setIndex:0,rep:0,noteIndex:0,totalIterations:0,completedIterations:0,lastCountInBeats:0,currentMessage:'',sequence:[],seekSelected:false,metronomeTimer:null,metronomeIndex:0,metronomeSubdivisionCount:1,metronomeBeatMs:0,metronomeNextAt:0,noteAudioAt:0,noteDuePerformance:0,noteOscillators:[],clickOscillators:[],noteScheduleEvents:[],noteScheduleIndex:0,noteScheduleTimer:null,audioStateHandler:null,audioResumePromise:null,stageTimer:null,stageDue:0,stageRemaining:0,stageCallback:null,stagePhase:'',countInBeatsRemaining:0,countInBeatsTotal:0,countdownEndAt:0,countdownRemaining:0,countdownTimer:null,audio:null};
@@ -39,16 +72,24 @@
     return {id:String(source.id||''),name:ex.name,description:ex.description||'',guidance:ex.guidance||'',folderPath:ex.folderPath||'',
       timeSignature:ex.timeSignature,defaultSubdivision:ex.defaultSubdivision,notes:ex.notes.map(serializedStep)};
   }
+  // Preserve numeric strings from older files without coercing booleans, null or arrays.
+  function sharedInteger(value, min, max) {
+    if (typeof value === 'string' && value.trim()) value = Number(value);
+    return Number.isInteger(value) && value >= min && value <= max;
+  }
   function validateSharedTone(tone){
     if(!tone||!shareStrings.includes(tone.string)||!Number.isInteger(tone.fret)||tone.fret<0||tone.fret>24||
       (tone.technique&&!shareTechniques.includes(tone.technique))||
-      (tone.finger!=null&&(!Number.isInteger(+tone.finger)||+tone.finger<1||+tone.finger>4)))return null;
+      (tone.finger!=null&&!sharedInteger(tone.finger,1,4)))return null;
     return {string:tone.string,fret:tone.fret,technique:tone.technique||'',finger:tone.finger==null?null:+tone.finger};
   }
   function validateSharedStep(step){
     if(!step||!shareDurations.includes(step.duration)||typeof(step.message||'')!=='string'||(step.message||'').length>100)return null;
     var result={type:step.type,duration:step.duration,message:step.message||''};
-    if(step.type==='rest')return Object.assign(result,{letRing:!!step.letRing});
+    if(step.type==='rest'){
+      if(step.letRing!=null && typeof step.letRing!=='boolean')return null;
+      return Object.assign(result,{letRing:!!step.letRing});
+    }
     if(step.type==='chord'){
       if(!Array.isArray(step.tones)||step.tones.length<2||step.tones.length>6||(step.strum!=null&&typeof step.strum!=='boolean'))return null;
       var tones=step.tones.map(validateSharedTone);
@@ -60,6 +101,7 @@
   }
   function validateSharedExercise(value){
     if(!value||typeof value.id!=='string'||!value.id||value.id.length>120||typeof value.name!=='string'||!value.name.trim()||
+      (value.folderPath!=null&&typeof value.folderPath!=='string')||
       value.name.length>60||typeof value.description!=='string'||value.description.length>240||
       typeof value.guidance!=='string'||value.guidance.length>exerciseGuidanceLimit||value.timeSignature!=='4/4'||
       !shareSubdivisions.includes(value.defaultSubdivision)||!Array.isArray(value.notes)||!value.notes.length||value.notes.length>1000)return null;
@@ -68,7 +110,22 @@
     return {id:value.id,name:value.name.trim(),description:value.description,guidance:value.guidance,folderPath:cleanFolderPath(value.folderPath),
       timeSignature:'4/4',defaultSubdivision:value.defaultSubdivision,notes:notes};
   }
-  function validateSharedRoutine(value){if(!value||typeof value!=='object'||Array.isArray(value)||typeof value.name!=='string'||!value.name.trim()||value.name.length>60||!Array.isArray(value.sets)||!value.sets.length||value.sets.length>100)return null;var sets=[];for(var i=0;i<value.sets.length;i++){var s=value.sets[i];if(!s||typeof s.exerciseId!=='string'||!s.exerciseId||!Number.isInteger(+s.reps)||+s.reps<1||+s.reps>50||!Number.isInteger(+s.tempo)||+s.tempo<40||+s.tempo>220||!Number.isInteger(+s.countIn)||+s.countIn<0||+s.countIn>30||typeof s.countInBetweenReps!=='boolean'||shareSubdivisions.indexOf(s.subdivision)<0)return null;sets.push({exerciseId:s.exerciseId,reps:+s.reps,tempo:+s.tempo,countIn:+s.countIn,countInBetweenReps:s.countInBetweenReps,subdivision:s.subdivision})}return{name:value.name.trim(),sets:sets}}
+  function validateSharedRoutine(value) {
+    if (!value || typeof value.name !== 'string' || !value.name.trim() || value.name.length > 60 ||
+        !Array.isArray(value.sets) || !value.sets.length || value.sets.length > 100) return null;
+    const sets = [];
+    for (const set of value.sets) {
+      if (!set || typeof set.exerciseId !== 'string' || !set.exerciseId ||
+          !sharedInteger(set.reps, 1, 50) || !sharedInteger(set.tempo, 40, 220) ||
+          !sharedInteger(set.countIn, 0, 30) || typeof set.countInBetweenReps !== 'boolean' ||
+          !shareSubdivisions.includes(set.subdivision)) return null;
+      sets.push({
+        exerciseId: set.exerciseId, reps: +set.reps, tempo: +set.tempo, countIn: +set.countIn,
+        countInBetweenReps: set.countInBetweenReps, subdivision: set.subdivision
+      });
+    }
+    return {name: value.name.trim(), sets};
+  }
   function newSharePackage(kind,value){return Object.assign({format:shareFormat,version:shareVersion,kind:kind},value)}
   function downloadShareFile(name,payload){try{var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=safeFilename(name)+'.json';document.body.appendChild(link);link.click();link.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000);return true}catch(e){return false}}
   function exportExercise(id){var ex=customExercises.find(function(item){return item.id===id});if(!ex||!downloadShareFile('gainly-exercise-'+ex.name,newSharePackage('exercise',{exercise:sharedExerciseData(ex)})))setShareStatus('exercise','Could not export this exercise.');else setShareStatus('exercise','Exercise exported as a JSON file.')}
@@ -147,8 +204,23 @@
   function seekIteration(direction){if(!runner.paused||runner.stagePhase!=='note')return;var starts=iterationStarts(),position=iterationPosition(),target=starts[position+direction];if(!target)return;runner.setIndex=target.note.setIndex;runner.rep=target.note.repIndex;runner.noteIndex=0;runner.stageCallback=null;runner.stageRemaining=0;runner.seekSelected=true;var s=runner.routine.sets[runner.setIndex],ex=exercise(s.exerciseId),note=ex.notes[0];showRoutineNoteMessage(stepMessage(note));drawFretboard(note,ex,'routineFret',routineNextFret());updateProgress(ex.name+' · Paused · Iteration '+(runner.rep+1)+' of '+s.reps);updateNavigation()}
   function formatTime(ms){var s=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(s/60);return String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
   function noteDurationBeats(note){var base={whole:4,half:2,quarter:1,eighth:.5,sixteenth:.25},duration=note.duration||'eighth',parts=duration.match(/^(dotted|whole-triplet|half-triplet|quarter-triplet|eighth-triplet|sixteenth-triplet)-(whole|half|quarter|eighth|sixteenth)$/);if(parts)return base[parts[2]]*(parts[1]==='dotted'?1.5:2/3);var triplet=duration.match(/^(whole|half|quarter|eighth|sixteenth)-triplet$/);if(triplet)return base[triplet[1]]*2/3;return base[duration]||.5}
-  function setDuration(s,countIn){var ex=exercise(s.exerciseId);if(!ex)return 0;var noteBeats=ex.notes.reduce(function(total,note){return total+noteDurationBeats(note)},0);return(countIn+noteBeats*(+s.reps||1))*60000/(+s.tempo||80)}
-  function routineDuration(r){var inherited=0;return(r.sets||[]).reduce(function(sum,s){var configured=Math.max(0,Math.min(30,Math.round(+s.countIn||0)));inherited=configured||inherited;var reps=Math.max(1,+s.reps||1),extra=s.countInBetweenReps?inherited*Math.max(0,reps-1)*60000/(+s.tempo||80):0;return sum+setDuration(s,inherited)+extra},0)}
+
+  function countInBeats(set, inherited) {
+    return Math.max(0, Math.min(30, Math.round(+set.countIn || 0))) || inherited;
+  }
+
+  function routineDuration(routine, lookup = exercise) {
+    var inherited = 0;
+    return (routine.sets || []).reduce(function(total, set) {
+      var ex = lookup(set.exerciseId);
+      if (!ex) return total;
+      inherited = countInBeats(set, inherited);
+      var reps = Math.max(1, +set.reps || 1);
+      var beats = ex.notes.reduce((sum, note) => sum + noteDurationBeats(note), 0);
+      var leadIn = inherited * (set.countInBetweenReps ? reps : 1);
+      return total + (leadIn + beats * reps) * 60000 / (+set.tempo || 80);
+    }, 0);
+  }
   function updateProgress(message){var r=runner.routine,sets=r&&r.sets||[],count=sets.length,done=runner.completedIterations,total=runner.totalIterations,setIndex=Math.min(runner.setIndex,Math.max(0,count-1)),s=sets[setIndex],ex=s&&exercise(s.exerciseId),setLabel=document.getElementById('routineSetProgress'),exerciseLabel=document.getElementById('routineExercise'),iterationLabel=document.getElementById('routineIterationProgress'),tempoLabel=document.getElementById('routineTempo'),fill=document.getElementById('routineProgressFill'),track=document.getElementById('routineProgressTrack'),text=document.getElementById('routineProgressText');if(exerciseLabel)exerciseLabel.textContent=ex?'Exercise: '+ex.name:'Exercise: —';if(setLabel)setLabel.textContent=count?'Set '+(Math.min(runner.setIndex+1,count))+' of '+count:'Set — of —';if(iterationLabel)iterationLabel.textContent=s?'Iteration '+Math.min(runner.rep+1,+s.reps)+' of '+s.reps:'Iteration — of —';if(tempoLabel)tempoLabel.textContent=s?(+s.tempo||80)+' BPM':'— BPM';if(fill)fill.style.width=(total?Math.min(100,done/total*100):0)+'%';if(track)track.setAttribute('aria-valuenow',String(done));if(track)track.setAttribute('aria-valuemax',String(total));if(text)text.textContent=done+' / '+total+' total iterations completed';if(message)setStatus(message)}
   function stopTabScroll(host){if(host._tabScrollFrame)cancelAnimationFrame(host._tabScrollFrame);host._tabScrollFrame=0;host._tabScrollLastTime=0}
   function startTabScroll(host,speed){host._tabScrollSpeed=speed;if(host._tabScrollFrame)return;function step(time){var active=host.id==='exercisePreviewTab'?exercisePreview.playing:runner.playing&&!runner.paused;if(!active){host._tabScrollFrame=0;host._tabScrollLastTime=0;return}var elapsed=host._tabScrollLastTime?Math.max(0,(time-host._tabScrollLastTime)/1000):0;host._tabScrollLastTime=time;var maxScroll=Math.max(0,host.scrollWidth-host.clientWidth);host.scrollLeft=Math.min(maxScroll,host.scrollLeft+host._tabScrollSpeed*elapsed);if(host.scrollLeft>=maxScroll){host._tabScrollFrame=0;host._tabScrollLastTime=0;return}host._tabScrollFrame=requestAnimationFrame(step)}host._tabScrollFrame=requestAnimationFrame(step)}
@@ -158,7 +230,6 @@
   function timeSignatureBeats(ex){var match=String(ex&&ex.timeSignature||'4/4').match(/^(\d+)\/(\d+)$/),numerator=match?+match[1]:4,denominator=match?+match[2]:4;return numerator*4/denominator}
   function alignTabBarBoundary(beats,beatsPerBar){var boundary=Math.round(beats/beatsPerBar)*beatsPerBar;return Math.abs(beats-boundary)<1e-7?boundary:beats}
   function exerciseBars(notes,includeTrailingBars){var beat=0,per=4,bars=[];(notes||[]).forEach(function(note,index){var bar=Math.floor((beat+1e-7)/per);while(bars.length<=bar)bars.push({start:index,end:index,beats:0,endBeat:beat});var duration=noteDurationBeats(note);beat+=duration;bars[bar].end=index+1;bars[bar].beats+=duration;bars[bar].endBeat=beat});if(includeTrailingBars){while(beat>bars.length*per+1e-7)bars.push({start:notes.length,end:notes.length,beats:0,endBeat:beat})}return bars.length?bars:[{start:0,end:0,beats:0,endBeat:0}]}
-  function padBarToFourBeats(notes,beats){var remainder=4-beats;if(remainder<=1e-7)return notes;var options=noteDurationOptions.map(function(option){return{duration:option[0],beats:noteDurationBeats({duration:option[0]})}}).sort(function(a,b){return b.beats-a.beats});while(remainder>1e-7){var option=options.find(function(candidate){return candidate.beats<=remainder+1e-7});if(!option)break;notes.push({type:'rest',duration:option.duration,letRing:false,message:''});remainder-=option.beats}return notes}
   function restsToFillExerciseBar(bar,index){
     if(!bar)return [];
     // Straight, dotted and triplet durations are all exact in 24 ticks per beat.
@@ -192,9 +263,53 @@
     renderExerciseBuilder();
   }
 
-  function bindExerciseBarMoveButtons(root){if(!root)return;root.querySelectorAll('[data-action="move-exercise-bar-up"],[data-action="move-exercise-bar-down"]').forEach(function(button){button.addEventListener('click',function(event){event.preventDefault();event.stopPropagation();moveExerciseBar(+button.dataset.index,button.dataset.action==='move-exercise-bar-up'?-1:1)})})}
-  function moveExerciseBar(index,direction){if(!exerciseDraft)return;var notes=exerciseDraft.notes,bars=exerciseBars(notes),bar=bars[index],target=index+direction;if(!bar||target<0||target>=bars.length)return;if(exercisePreview.playing||exercisePreview.paused)stopPreviewAudio();var moving=notes.slice(bar.start,bar.end),movedBeats=bar.beats;if(direction<0){notes.splice(bar.start,moving.length);var previous=exerciseBars(notes)[index-1];if(!previous)return;var at=previous.start;if(target<bars.length-1&&movedBeats<4-1e-7)moving=padBarToFourBeats(moving,movedBeats);notes.splice(at,0,...moving)}else{notes.splice(bar.start,moving.length);var remainingBars=exerciseBars(notes),nextBar=remainingBars[index],at=nextBar.end;if(nextBar.beats<4-1e-7){var padding=padBarToFourBeats([],nextBar.beats);notes.splice(at,0,...padding);at+=padding.length}notes.splice(at,0,...moving)}setExerciseSelection([],-1);exercisePreview.selectedBar=target;exercisePreview.undoBar=null;renderExerciseBuilder()}
-  function changeExerciseBar(action,index){if(!exerciseDraft)return;var bars=exerciseBars(exerciseDraft.notes),bar=bars[index];if(!bar)return;if(exercisePreview.playing||exercisePreview.paused)stopPreviewAudio();if(action==='undo'){if(!exercisePreview.undoBar)return;var undo=exercisePreview.undoBar;exerciseDraft.notes.splice(undo.at,0,...undo.notes);exercisePreview.undoBar=null;selectExerciseBar(undo.bar);return}if(action==='delete'){var removed=exerciseDraft.notes.splice(bar.start,bar.end-bar.start);exercisePreview.undoBar={at:bar.start,notes:removed,bar:index};selectExerciseBar(Math.max(0,Math.min(index,bars.length-2)));return}if(action==='duplicate'){exerciseDraft.notes.splice(bar.end,0,...exerciseDraft.notes.slice(bar.start,bar.end).map(cloneExerciseStep));exercisePreview.selectedBar=exerciseBars(exerciseDraft.notes).findIndex(function(copyBar){return copyBar.start<=bar.end&&bar.end<copyBar.end})}else{var target=index+(action==='up'?-1:1);if(target<0||target>=bars.length)return;var first=Math.min(index,target),a=bars[first],b=bars[first+1],before=exerciseDraft.notes.slice(0,a.start),left=exerciseDraft.notes.slice(a.start,a.end),right=exerciseDraft.notes.slice(b.start,b.end),after=exerciseDraft.notes.slice(b.end),ordered=action==='up'?[right,left]:[left,right],result=before.slice();ordered.forEach(function(notes,i){var sourceBar=action==='up'?(i===0?b:a):(i===0?a:b),destinationBar=first+i;if(destinationBar<bars.length-1&&sourceBar.beats<4-1e-7)notes=padBarToFourBeats(notes.slice(),sourceBar.beats);result=result.concat(notes)});exerciseDraft.notes=result.concat(after);exercisePreview.selectedBar=target}exercisePreview.undoBar=null;setExerciseSelection([],-1);renderExerciseBuilder();if(action==='duplicate')revealExerciseTabSteps(bar.end,bar.end+(bar.end-bar.start)-1)}
+  function bindExerciseBarMoveButtons(root){if(!root)return;root.querySelectorAll('[data-action="move-exercise-bar-up"],[data-action="move-exercise-bar-down"]').forEach(function(button){button.addEventListener('click',function(event){event.preventDefault();event.stopPropagation();changeExerciseBar(button.dataset.action==='move-exercise-bar-up'?'up':'down',+button.dataset.index)})})}
+
+  function editBar(notes, action, index, undo) {
+    if (action === 'undo') {
+      if (!undo) return null;
+      notes.splice(undo.at, 0, ...undo.notes);
+      return {selected: undo.bar};
+    }
+    var bars = exerciseBars(notes);
+    var bar = bars[index];
+    if (!bar || bar.start === bar.end) return null;
+    var length = bar.end - bar.start;
+    if (action === 'delete') {
+      var removed = notes.splice(bar.start, length);
+      return {
+        selected: Math.max(0, Math.min(index, bars.length - 2)),
+        undo: {at: bar.start, notes: removed, bar: index}
+      };
+    }
+    if (action === 'duplicate') {
+      var copy = notes.slice(bar.start, bar.end).map(cloneExerciseStep);
+      notes.splice(bar.end, 0, ...copy);
+      var selected = exerciseBars(notes).findIndex(b => b.start <= bar.end && bar.end < b.end);
+      return {selected, reveal: [bar.end, bar.end + length - 1]};
+    }
+    if (action !== 'up' && action !== 'down') return null;
+    var target = index + (action === 'up' ? -1 : 1);
+    if (!bars[target] || bars[target].start === bars[target].end) return null;
+    // In either direction the later bar moves before its neighbour.
+    var first = Math.min(index, target);
+    var left = bars[first], right = bars[first + 1];
+    var earlier = notes.slice(left.start, left.end);
+    var later = notes.slice(right.start, right.end);
+    var padding = restsToFillExerciseBar(right, first + 1);
+    notes.splice(left.start, right.end - left.start, ...later, ...padding, ...earlier);
+    return {selected: target};
+  }
+
+  function changeExerciseBar(action, index) {
+    if (!exerciseDraft) return;
+    if (exercisePreview.playing || exercisePreview.paused) stopPreviewAudio();
+    var result = editBar(exerciseDraft.notes, action, index, exercisePreview.undoBar);
+    if (!result) return;
+    exercisePreview.undoBar = result.undo || null;
+    selectExerciseBar(result.selected);
+    if (result.reveal) revealExerciseTabSteps(...result.reveal);
+  }
   function drawTab(ex,targetId,index){
     var host=document.getElementById(targetId);if(!host)return;
     var notes=ex&&ex.notes||[];
@@ -287,8 +402,7 @@
   function stopPreviewAudio(){silencePreview();exercisePreview.playing=false;exercisePreview.paused=false;exercisePreview.index=-1;showExercisePreviewMessage('');document.querySelectorAll('#exerciseBuilder .exercise-note-row').forEach(function(row){row.classList.remove('preview-current-note')});refreshExercisePreview();updatePreviewControls()}
   function pauseExercisePreview(){if(!exercisePreview.playing)return;silencePreview();exercisePreview.playing=false;exercisePreview.paused=true;refreshExercisePreview();var status=document.getElementById('exercisePreviewStatus');if(status)status.textContent='Paused · note '+(exercisePreview.index+1)+' of '+exerciseDraft.notes.length;updatePreviewControls()}
   function navigateExercisePreview(direction){if(!exercisePreview.paused)return;var target=exercisePreview.index+direction;if(target<0||target>=exerciseDraft.notes.length)return;exercisePreview.index=target;var ex=previewExerciseData();showExercisePreviewMessage(stepMessage(ex.notes[target]));refreshExercisePreview();var status=document.getElementById('exercisePreviewStatus');if(status)status.textContent='Paused · '+(ex.notes[target].type==='rest'?(ex.notes[target].letRing?'let ring':'rest'):'note')+' '+(target+1)+' of '+exerciseDraft.notes.length;updatePreviewControls()}
-  function previewTone(ac,frequency,volume,length,when,collection,type){var o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=frequency;g.gain.setValueAtTime(.001,when);g.gain.linearRampToValueAtTime(volume,when+.004);g.gain.exponentialRampToValueAtTime(.001,when+length);o.connect(g);g.connect(ac.destination);collection.push(o);o.onended=function(){var i=collection.indexOf(o);if(i>=0)collection.splice(i,1)};o.start(when);o.stop(when+length+.005)}
-  function playExercisePreview(){var ex=previewExerciseData();if(!ex||!ex.notes.length)return;var resuming=exercisePreview.paused,startIndex=resuming?exercisePreview.index:0;if(!resuming)showExercisePreviewMessage('');silencePreview();var ac=audioContext();if(!ac)return;exercisePreview.audio=ac;exercisePreview.playing=true;exercisePreview.paused=false;var tempo=exercisePreview.tempo||80,quarter=60/tempo,counts={quarter:1,eighth:2,triplet:3,sixteenth:4},subdivisions=counts[ex.defaultSubdivision]||1,start=ac.currentTime+.07,offset=0,totalBeats=0;for(var i=startIndex;i<ex.notes.length;i++){var note=ex.notes[i],duration=noteDurationBeats(note);exerciseSoundEvents(ex.notes,i,quarter,start+offset*quarter,i===startIndex).forEach(function(event){exerciseNoteTone(ac,event,exercisePreview.oscillators)});offset+=duration}totalBeats=offset;for(var beat=0;beat<totalBeats-1e-6;beat+=1/subdivisions){var mainBeat=Math.abs(beat-Math.round(beat))<1e-6,barBeat=mainBeat&&Math.round(beat)%4===0;previewTone(ac,barBeat?1000:mainBeat?680:460,barBeat?.15:mainBeat?.09:.05,mainBeat?.065:.045,start+beat*quarter,exercisePreview.clicks,'sine')}exercisePreview.due=performance.now()+70;var status=document.getElementById('exercisePreviewStatus');function showNote(index){if(!exercisePreview.playing)return;if(index>=ex.notes.length){stopPreviewAudio();if(status)status.textContent='Preview complete';return}exercisePreview.index=index;var message=stepMessage(ex.notes[index]);if(message)showExercisePreviewMessage(message);else showExercisePreviewMessage('');refreshExercisePreview();if(status)status.textContent='Playing '+(ex.notes[index].type==='rest'?(ex.notes[index].letRing?'let ring':'rest'):ex.notes[index].type==='chord'?'chord':'note')+' '+(index+1)+' of '+ex.notes.length+' · '+tempo+' BPM';exercisePreview.due+=noteDurationBeats(ex.notes[index])*quarter*1000;exercisePreview.timer=setTimeout(function(){showNote(index+1)},Math.max(0,exercisePreview.due-performance.now()))}showNote(startIndex);updatePreviewControls()}
+  function playExercisePreview(){var ex=previewExerciseData();if(!ex||!ex.notes.length)return;var resuming=exercisePreview.paused,startIndex=resuming?exercisePreview.index:0;if(!resuming)showExercisePreviewMessage('');silencePreview();var ac=audioContext();if(!ac)return;exercisePreview.audio=ac;exercisePreview.playing=true;exercisePreview.paused=false;var tempo=exercisePreview.tempo||80,quarter=60/tempo,counts={quarter:1,eighth:2,triplet:3,sixteenth:4},subdivisions=counts[ex.defaultSubdivision]||1,start=ac.currentTime+.07,offset=0,totalBeats=0;for(var i=startIndex;i<ex.notes.length;i++){var note=ex.notes[i],duration=noteDurationBeats(note);exerciseSoundEvents(ex.notes,i,quarter,start+offset*quarter,i===startIndex).forEach(function(event){exerciseNoteTone(ac,event,exercisePreview.oscillators)});offset+=duration}totalBeats=offset;for(var beat=0;beat<totalBeats-1e-6;beat+=1/subdivisions){var mainBeat=Math.abs(beat-Math.round(beat))<1e-6,barBeat=mainBeat&&Math.round(beat)%4===0;trackOscillator(exercisePreview.clicks,practiceClick(ac,barBeat,!mainBeat,start+beat*quarter,true))}exercisePreview.due=performance.now()+70;var status=document.getElementById('exercisePreviewStatus');function showNote(index){if(!exercisePreview.playing)return;if(index>=ex.notes.length){stopPreviewAudio();if(status)status.textContent='Preview complete';return}exercisePreview.index=index;var message=stepMessage(ex.notes[index]);if(message)showExercisePreviewMessage(message);else showExercisePreviewMessage('');refreshExercisePreview();if(status)status.textContent='Playing '+(ex.notes[index].type==='rest'?(ex.notes[index].letRing?'let ring':'rest'):ex.notes[index].type==='chord'?'chord':'note')+' '+(index+1)+' of '+ex.notes.length+' · '+tempo+' BPM';exercisePreview.due+=noteDurationBeats(ex.notes[index])*quarter*1000;exercisePreview.timer=setTimeout(function(){showNote(index+1)},Math.max(0,exercisePreview.due-performance.now()))}showNote(startIndex);updatePreviewControls()}
   window.stopExercisePreview=stopPreviewAudio;
 
   var singlePlayback=null;
@@ -760,7 +874,7 @@
   function render(){
     refreshExercises();
     var listHtml=routines.length?routines.map(function(r){return'<div class="routine-card"><div><h3>'+esc(r.name)+'</h3><p>'+(r.sets||[]).length+' sets · '+estimatedDuration(r)+' estimated</p></div><div class="routine-actions"><button class="btn" data-action="play-routine" data-id="'+esc(r.id)+'">▶ Play</button><button class="btn" data-action="edit-routine" data-id="'+esc(r.id)+'">Edit</button><button class="btn" data-action="export-routine" data-id="'+esc(r.id)+'">Export</button><button class="btn" data-action="delete-routine" data-id="'+esc(r.id)+'">Delete</button></div></div>'}).join(''):'<div class="practice-empty">No saved routines yet. Create one or import a shared routine.</div>';
-    app.innerHTML='<div class="eyebrow">GAIN MOMENTUM - PRACTICE ROUTINES</div><h1 class="title">Build a steady practice.</h1><p class="lede practice-intro">Create routines from your exercises, or import a shared routine file. Routine files include the exercises they need, and imports are added as copies.</p><div class="routine-tools-link"><span>Create or import exercises for your sets. Shared routine files include their exercises.</span><button class="btn" data-action="navigate-exercises">Manage exercises →</button></div><div class="practice-columns"><article class="box"><div class="section" style="margin-top:0"><h2>Your routines</h2><div class="routine-actions"><button class="btn" data-action="import-routine">Import routine</button><button class="primary" data-action="new-routine">＋ New routine</button></div></div><p class="share-status" id="routineShareStatus" aria-live="polite"></p><div class="routine-list">'+listHtml+'</div><div class="routine-editor" id="routineEditor"></div><div class="routine-player box" id="routinePlayer"><div class="count-in-banner" id="routineCountIn" hidden role="dialog" aria-modal="true" aria-labelledby="countInExercise" aria-describedby="countInGuidance"><div class="count-in-dialog"><div class="count-in-copy"><small>UP NEXT</small><strong id="countInExercise"></strong><p id="countInGuidance"></p></div><div class="count-in-number"><small>COUNT IN</small><strong id="countInBeat">—</strong></div></div></div><h2>Practice player</h2><div class="exercise-property-actions"><button type="button" class="btn" id="routineReplayExercise" data-action="replay-single-exercise" hidden>Play again</button><button type="button" class="btn" id="routineReturnToExercise" data-action="return-to-exercise" hidden>Back to exercises</button></div><div class="player-status" id="routineStatus" aria-live="polite">Choose a saved routine to begin.</div><div class="practice-actions"><button class="btn" id="routinePreviousIteration" disabled aria-label="Previous iteration">← Previous iteration</button><button class="btn" id="routinePreviousNote" disabled aria-label="Previous note">← Previous note</button><button class="btn" id="routineNextNote" disabled aria-label="Next note">Next note →</button><button class="btn" id="routineNextIteration" disabled aria-label="Next iteration">Next iteration →</button><button class="primary" id="routinePause" disabled>Ⅱ Pause</button><button class="btn" id="routineStop" disabled>■ Stop</button><label class="play-notes-label"><input id="routinePlayNotes" type="checkbox"> Play Notes</label></div><div class="routine-fret fret" id="routineFret"></div><section class="tab-panel"><h3>Guitar tab</h3><div class="exercise-tab" id="routineTab"></div></section><div class="exercise-note-message routine-note-message" id="routineNoteMessage" hidden></div><div class="playback-progress"><div class="progress-summary"><span id="routineExercise">Exercise: —</span><span id="routineSetProgress">Set — of —</span></div><div class="progress-summary"><span id="routineIterationProgress">Iteration — of —</span><strong id="routineTempo">— BPM</strong></div><div class="progress-track" id="routineProgressTrack" role="progressbar" aria-label="Routine iteration progress" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div id="routineProgressFill"></div></div><small class="progress-caption" id="routineProgressText">0 / 0 total iterations completed</small></div></div></article></div>';
+    app.innerHTML='<div class="eyebrow">GAIN MOMENTUM - PRACTICE ROUTINES</div><h1 class="title">Build a steady practice.</h1><p class="lede practice-intro">Create routines from your exercises, or import a shared routine file. Routine files include the exercises they need, and imports are added as copies.</p><div class="routine-tools-link"><span>Create or import exercises for your sets. Shared routine files include their exercises.</span><button class="btn" data-action="navigate-exercises">Manage exercises →</button></div><div class="practice-columns"><article class="box"><div class="section" style="margin-top:0"><h2>Your routines</h2><div class="routine-actions"><button class="btn" data-action="import-routine">Import routine</button><button class="primary" data-action="new-routine">＋ New routine</button></div></div><p class="share-status" id="routineShareStatus" aria-live="polite"></p><div class="routine-list">'+listHtml+'</div><div class="routine-editor" id="routineEditor"></div><div class="routine-player box" id="routinePlayer">'+countInBanner("routineCountIn","countIn")+'<h2>Practice player</h2><div class="exercise-property-actions"><button type="button" class="btn" id="routineReplayExercise" data-action="replay-single-exercise" hidden>Play again</button><button type="button" class="btn" id="routineReturnToExercise" data-action="return-to-exercise" hidden>Back to exercises</button></div><div class="player-status" id="routineStatus" aria-live="polite">Choose a saved routine to begin.</div><div class="practice-actions"><button class="btn" id="routinePreviousIteration" disabled aria-label="Previous iteration">← Previous iteration</button><button class="btn" id="routinePreviousNote" disabled aria-label="Previous note">← Previous note</button><button class="btn" id="routineNextNote" disabled aria-label="Next note">Next note →</button><button class="btn" id="routineNextIteration" disabled aria-label="Next iteration">Next iteration →</button><button class="primary" id="routinePause" disabled>Ⅱ Pause</button><button class="btn" id="routineStop" disabled>■ Stop</button><label class="play-notes-label"><input id="routinePlayNotes" type="checkbox"> Play Notes</label></div><div class="routine-fret fret" id="routineFret"></div><section class="tab-panel"><h3>Guitar tab</h3><div class="exercise-tab" id="routineTab"></div></section><div class="exercise-note-message routine-note-message" id="routineNoteMessage" hidden></div><div class="playback-progress"><div class="progress-summary"><span id="routineExercise">Exercise: —</span><span id="routineSetProgress">Set — of —</span></div><div class="progress-summary"><span id="routineIterationProgress">Iteration — of —</span><strong id="routineTempo">— BPM</strong></div><div class="progress-track" id="routineProgressTrack" role="progressbar" aria-label="Routine iteration progress" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div id="routineProgressFill"></div></div><small class="progress-caption" id="routineProgressText">0 / 0 total iterations completed</small></div></div></article></div>';
     exerciseApp.innerHTML='<div class="eyebrow">GAIN SKILL - EXERCISES</div><h1 class="title">Your exercises.</h1><p class="lede">Create exercises for your routines, or import a shared exercise or group. Imported exercises are added as copies.</p><div class="exercise-page-layout"><aside class="aside exercise-page-panel"><div class="custom-exercise-section"><div class="section"><h3>My exercises</h3><div class="routine-actions"><button class="btn" data-action="import-exercise">Import file</button><button class="btn" data-action="export-exercise-group" '+(customExercises.length||exerciseFolders.some(Boolean)?'':'disabled')+'>Export library</button><button class="btn" data-action="new-exercise">＋ New exercise</button></div></div><p class="share-status" id="exerciseShareStatus" aria-live="polite"></p><div id="customExerciseList"></div></div></aside><div id="exerciseBuilder"></div></div><dialog id="singleExerciseDialog" aria-labelledby="singleExerciseTitle"><form><h2 id="singleExerciseTitle">Play exercise</h2><strong></strong><label>Tempo (BPM)<input type="number" min="40" max="220" required name="tempo"></label><label><input type="checkbox" name="countIn"> Four-beat count-in</label><div class="exercise-property-actions"><button type="button" class="btn" data-action="cancel-single-exercise">Cancel</button><button type="submit" class="primary">Play</button></div></form></dialog>';
     try{document.getElementById('routinePlayNotes').checked=localStorage.getItem(playNotesKey)==='true'}catch(e){}drawFretboard(null);renderCustomExerciseList();if(draft)renderEditor();if(exerciseDraft)renderExerciseBuilder();bindPlayer();
   }
@@ -775,7 +889,9 @@
   function stopRoutine(message){clearTimers();stopNoteSound();stopClickSounds();runner.playing=false;runner.paused=false;runner.routine=null;runner.sequence=[];runner.seekSelected=false;runner.totalIterations=0;runner.completedIterations=0;runner.lastCountInBeats=0;runner.countdownEndAt=0;runner.countdownRemaining=0;showRoutineNoteMessage('');updateCountdown();showCountIn(null);clearHighlight();updateProgress(message||'Playback stopped.');var pause=document.getElementById('routinePause'),stop=document.getElementById('routineStop');if(pause){pause.disabled=true;pause.textContent='Ⅱ Pause'}if(stop)stop.disabled=true;updateNavigation()}
   function resumeRoutineAudio(ac){if(!ac||!runner.playing||runner.paused||runner.audioResumePromise)return;var state=ac.state;if(state==='suspended'||state==='interrupted'){try{runner.audioResumePromise=Promise.resolve(ac.resume()).then(function(){runner.audioResumePromise=null;if(ac.state==='running'){var status=document.getElementById('routineStatus');if(status&&status.textContent.indexOf('Audio ')===0)setStatus('Playback audio restored.')}}).catch(function(){runner.audioResumePromise=null;setStatus('Audio is paused by the browser or audio device. Press Resume to try again.')})}catch(e){runner.audioResumePromise=null;setStatus('Audio could not resume. Check the browser audio output and press Resume to try again.')}}}
   function audioContext(){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;if(!runner.audio||runner.audio.state==='closed'){runner.audio=new C();runner.audioStateHandler=null}if(!runner.audioStateHandler){runner.audioStateHandler=function(){if(!runner.playing||runner.paused)return;if(runner.audio.state==='running'){var status=document.getElementById('routineStatus');if(status&&status.textContent.indexOf('Audio ')===0)setStatus('Playback audio restored.')}else resumeRoutineAudio(runner.audio)};runner.audio.addEventListener('statechange',runner.audioStateHandler)}resumeRoutineAudio(runner.audio);return runner.audio}
-  function clickSound(ac,accent,subdivision,when){if(!ac)return;var o=ac.createOscillator(),g=ac.createGain(),now=when==null?ac.currentTime:Math.max(ac.currentTime,when);o.type='sine';o.frequency.value=subdivision?460:accent?1000:680;g.gain.setValueAtTime(.001,now);g.gain.linearRampToValueAtTime(subdivision?.055:accent?.17:.10,now+.004);g.gain.exponentialRampToValueAtTime(.001,now+(subdivision?.045:.065));o.connect(g);g.connect(ac.destination);trackOscillator(runner.clickOscillators,o);o.start(now);o.stop(now+(subdivision?.05:.07))}
+  function clickSound(ac,accent,subdivision,when){
+    if(ac)trackOscillator(runner.clickOscillators,practiceClick(ac,accent,subdivision,when))
+  }
   function stopMetronome(){clearTimeout(runner.metronomeTimer);runner.metronomeTimer=null}
   function scheduleMetronomeTick(){stopMetronome();var ac=audioContext(),delay=Math.max(0,(runner.metronomeNextAt-ac.currentTime-.10)*1000);runner.metronomeTimer=setTimeout(function(){runner.metronomeTimer=null;metronomeTick()},delay)}
   function metronomeTick(){if(!runner.playing||runner.paused)return;var ac=audioContext(),beatIndex=Math.floor(runner.metronomeIndex/runner.metronomeSubdivisionCount),onBeat=runner.metronomeIndex%runner.metronomeSubdivisionCount===0;clickSound(ac,onBeat&&beatIndex%4===0,!onBeat,runner.metronomeNextAt);runner.metronomeIndex++;runner.metronomeNextAt+=runner.metronomeBeatMs/1000/runner.metronomeSubdivisionCount;scheduleMetronomeTick()}
@@ -790,8 +906,32 @@
   function updateCountdown(value){var el=document.getElementById('routineCountdown');if(!el)return;el.textContent=value?value+' '+(value===1?'beat':'beats'):'—'}
   function showCountIn(ex,beats){var banner=document.getElementById('routineCountIn');if(!banner)return;if(!ex){banner.hidden=true;return}banner.hidden=false;document.getElementById('countInExercise').textContent=ex.name;document.getElementById('countInGuidance').textContent=ex.guidance;document.getElementById('countInBeat').textContent=beats}
   function countInBeat(){var s=runner.routine.sets[runner.setIndex],interval=60000/(+s.tempo||80);clickSound(audioContext(),runner.countInBeatsRemaining===runner.countInBeatsTotal);updateCountdown(runner.countInBeatsRemaining);showCountIn(exercise(s.exerciseId),runner.countInBeatsRemaining);if(runner.countInBeatsRemaining>1){runner.countInBeatsRemaining--;schedule(interval,countInBeat,'countin')}else{runner.countInBeatsRemaining=0;schedule(interval,function(){updateCountdown(0);showCountIn(null);if(runner.resumeAtCurrentNote){runner.resumeAtCurrentNote=false;beginPlaybackAtCurrentNote()}else beginSetPlayback()},'countinTransition')}}
-  function startCountIn(preserveRepetition,preserveNote){stopMetronome();stopNoteSound();stopClickSounds();runner.stagePhase='countin';var s=runner.routine.sets[runner.setIndex],ex=exercise(s.exerciseId),configured=Math.max(0,Math.min(30,Math.round(+s.countIn||0))),beats=configured||runner.lastCountInBeats;if(!preserveRepetition)runner.rep=0;if(!preserveNote)runner.noteIndex=0;drawFretboard(null,ex);updateProgress(ex.name+' · Count-in');if(beats>0){runner.lastCountInBeats=beats;runner.countInBeatsTotal=beats;runner.countInBeatsRemaining=beats;updateCountdown(beats);showCountIn(ex,beats);countInBeat()}else{updateCountdown(0);showCountIn(null);if(runner.resumeAtCurrentNote){runner.resumeAtCurrentNote=false;beginPlaybackAtCurrentNote()}else beginSetPlayback()}}
-  function scheduleRemainingNoteSounds(){clearInterval(runner.noteScheduleTimer);runner.noteScheduleTimer=null;runner.noteScheduleEvents=[];runner.noteScheduleIndex=0;stopNoteSound();if(!runner.routine.singleExercise&&!document.getElementById('routinePlayNotes').checked)return;var s=runner.routine.sets[runner.setIndex],ex=exercise(s.exerciseId),quarterSec=60/(+s.tempo||80),at=runner.noteAudioAt,lastRep=s.countInBetweenReps?runner.rep:+s.reps-1;for(var rep=runner.rep;rep<=lastRep;rep++){var first=rep===runner.rep?runner.noteIndex:0;for(var i=first;i<ex.notes.length;i++){var note=ex.notes[i],duration=quarterSec*noteDurationBeats(note);runner.noteScheduleEvents.push(...exerciseSoundEvents(ex.notes,i,quarterSec,at,i===first));at+=duration}}function fillNoteAudioWindow(){if(!runner.playing||runner.paused)return;var ac=audioContext();if(!ac||ac.state!=='running')return;var horizon=ac.currentTime+.18;while(runner.noteScheduleIndex<runner.noteScheduleEvents.length&&runner.noteScheduleEvents[runner.noteScheduleIndex].when<=horizon){var event=runner.noteScheduleEvents[runner.noteScheduleIndex++];exerciseNoteTone(ac,event,runner.noteOscillators)}if(runner.noteScheduleIndex>=runner.noteScheduleEvents.length){clearInterval(runner.noteScheduleTimer);runner.noteScheduleTimer=null}}fillNoteAudioWindow();if(runner.noteScheduleIndex<runner.noteScheduleEvents.length)runner.noteScheduleTimer=setInterval(fillNoteAudioWindow,25)}
+  function startCountIn(preserveRepetition,preserveNote){stopMetronome();stopNoteSound();stopClickSounds();runner.stagePhase='countin';var s=runner.routine.sets[runner.setIndex],ex=exercise(s.exerciseId),beats=countInBeats(s,runner.lastCountInBeats);if(!preserveRepetition)runner.rep=0;if(!preserveNote)runner.noteIndex=0;drawFretboard(null,ex);updateProgress(ex.name+' · Count-in');if(beats>0){runner.lastCountInBeats=beats;runner.countInBeatsTotal=beats;runner.countInBeatsRemaining=beats;updateCountdown(beats);showCountIn(ex,beats);countInBeat()}else{updateCountdown(0);showCountIn(null);if(runner.resumeAtCurrentNote){runner.resumeAtCurrentNote=false;beginPlaybackAtCurrentNote()}else beginSetPlayback()}}
+  // A fresh count-in starts a new scheduling window between repetitions.
+  function repetitionEvents(notes, set, rep, noteIndex, at) {
+    var quarter = 60 / (+set.tempo || 80);
+    var end = set.countInBetweenReps ? rep + 1 : +set.reps;
+    var events = [];
+    for (var current = rep; current < end; current++) {
+      var first = current === rep ? noteIndex : 0;
+      for (var i = first; i < notes.length; i++) {
+        events.push(...exerciseSoundEvents(notes, i, quarter, at, i === first));
+        at += quarter * noteDurationBeats(notes[i]);
+      }
+    }
+    return events;
+  }
+
+  function scheduleRemainingNoteSounds() {
+    clearInterval(runner.noteScheduleTimer);
+    runner.noteScheduleTimer = null;
+    runner.noteScheduleEvents = [];
+    runner.noteScheduleIndex = 0;
+    stopNoteSound();
+    if (!runner.routine.singleExercise && !document.getElementById('routinePlayNotes').checked) return;
+    var s = runner.routine.sets[runner.setIndex], ex = exercise(s.exerciseId);
+    runner.noteScheduleEvents = repetitionEvents(ex.notes, s, runner.rep, runner.noteIndex, runner.noteAudioAt);
+    function fillNoteAudioWindow(){if(!runner.playing||runner.paused)return;var ac=audioContext();if(!ac||ac.state!=='running')return;var horizon=ac.currentTime+.18;while(runner.noteScheduleIndex<runner.noteScheduleEvents.length&&runner.noteScheduleEvents[runner.noteScheduleIndex].when<=horizon){var event=runner.noteScheduleEvents[runner.noteScheduleIndex++];exerciseNoteTone(ac,event,runner.noteOscillators)}if(runner.noteScheduleIndex>=runner.noteScheduleEvents.length){clearInterval(runner.noteScheduleTimer);runner.noteScheduleTimer=null}}fillNoteAudioWindow();if(runner.noteScheduleIndex<runner.noteScheduleEvents.length)runner.noteScheduleTimer=setInterval(fillNoteAudioWindow,25)}
   function beginSetPlayback(){startMetronomeForSet();scheduleRemainingNoteSounds();startRepetition()}
   function beginPlaybackAtCurrentNote(){var s=runner.routine.sets[runner.setIndex],ex=exercise(s.exerciseId);startMetronomeForSet();scheduleRemainingNoteSounds();showRoutineNoteMessage(latestNoteMessage(ex,runner.noteIndex));updateProgress(ex.name+' · Playing');playCurrentNote()}
   function startRepetition(){var s=runner.routine.sets[runner.setIndex],ex=exercise(s.exerciseId);runner.noteIndex=0;showRoutineNoteMessage('');updateProgress(ex.name+' · Playing');playCurrentNote()}

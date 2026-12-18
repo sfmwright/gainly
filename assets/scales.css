@@ -25,3 +25,9 @@
 #modes .mode-choice[aria-pressed=true]{background:var(--success-bg);border-color:var(--success);box-shadow:inset 3px 0 var(--success)}
 #modes .mode-choice:hover{border-color:var(--primary)}
 #modes .mode-choice:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+.scale-timing{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;margin:16px 0}
+.scale-timing label{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.scale-timing input[type=number]{width:5em;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px}
+.scale-timing input[type=checkbox]{accent-color:var(--lime)}
+.scale-timing small{color:var(--muted)}
