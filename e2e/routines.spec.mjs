@@ -58,8 +58,11 @@ test('seeks notes and iterations while paused and stops after resuming', async (
   await expect(page.locator('#routinePreviousNote')).toBeDisabled();
   await page.click('#routineNextNote');
   await expect(status).toContainText('Rest 2 of 2');
+  const neck = page.locator('#routineFret .rosewood-neck');
+  await expect(neck.locator('.active-fret')).toHaveCount(0);
   await page.click('#routinePreviousNote');
   await expect(status).toContainText('Note 1 of 2');
+  await expect(neck.locator('.active-fret')).toHaveCount(1);
   await page.click('#routineNextIteration');
   await expect(status).toContainText('Iteration 2 of 2');
   await page.click('#routinePreviousIteration');
@@ -75,6 +78,7 @@ test('completes a single exercise with count-in, replays and returns', async ({p
   await page.fill('#singleExerciseDialog [name=tempo]', '220');
   await page.check('#singleExerciseDialog [name=countIn]');
   await page.click('#singleExerciseDialog [type=submit]');
+  await expect(page.locator('#routineFret .rosewood-neck .planned-fret')).toHaveCount(1);
   await expect(page.locator('#routineStatus')).toContainText('Exercise complete');
   await page.click('#routineReplayExercise');
   await expect(page.locator('#routineStop')).toBeEnabled();

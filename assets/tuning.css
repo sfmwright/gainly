@@ -1,17 +1,25 @@
 #tuning .tuning-layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(260px,2fr);gap:16px;align-items:start}
 #tuning .tuning-reference,#tuning .tuning-mic{min-width:0}
 #tuning .tuning-mic h2{margin-top:0}
-#tuning .tuning-fret-row{display:grid;grid-template-columns:3rem repeat(12,minmax(0,1fr));width:100%;align-items:stretch}
+#tuning .tuning-fret-row{
+  display:grid;width:100%;align-items:stretch;
+  grid-template-columns:3.3rem 1.22fr 1.18fr 1.14fr 1.10fr 1.06fr 1.02fr .98fr .94fr .90fr .86fr .82fr .78fr;
+}
 #tuning .tuning-fret-header{font:700 clamp(9px,1.7vw,12px)/1.4 var(--mono);color:var(--text-muted)}
-#tuning .tuning-fret-header span{text-align:center;padding-bottom:5px}
-#tuning .tuning-string{box-sizing:border-box;padding:0;min-height:35px;border:0;background:var(--surface-muted);color:var(--text);cursor:pointer}
-#tuning .tuning-string:nth-child(odd){background:var(--bg-elevated)}
-#tuning .tuning-string:hover,#tuning .tuning-string:focus-visible{background:var(--warning-bg)}
-#tuning .tuning-string:focus-visible,#tuning button:focus-visible{outline:2px solid var(--focus);outline-offset:2px;position:relative;z-index:1}
-#tuning .tuning-string span{position:relative;border-right:1px solid var(--border-strong)}
-#tuning .tuning-string .tuning-open-note{display:grid;place-items:center;border-right:3px solid var(--border-strong);font:700 12px var(--mono)}
-#tuning .tuning-string span:not(.tuning-open-note)::before{content:'';position:absolute;top:50%;left:0;right:0;border-top:1px solid var(--border-strong)}
-#tuning .tuning-inlay::after{content:'';position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;transform:translate(-50%,-50%);background:var(--primary)}
+#tuning .tuning-fret-header span{text-align:center;padding:0 4px 5px 0}
+#tuning .tuning-string{
+  box-sizing:border-box;padding:0;min-height:38px;border:0;border-radius:0;
+  background:transparent;cursor:pointer;
+}
+#tuning .tuning-open-note{
+  display:grid;place-items:center;padding-right:7px;font:700 12px var(--mono);
+  background:linear-gradient(90deg,#221614,#39241b);color:#f1debf;
+}
+#tuning .tuning-string:is(:hover,:focus-visible,:active){background:#ffcf7333}
+#tuning .tuning-string:is(:hover,:focus-visible,:active) .tuning-open-note{background:#ffcf73;color:#211511}
+#tuning button:focus-visible{outline:2px solid var(--focus);outline-offset:2px;position:relative;z-index:1}
+#tuning .tuning-string:focus-visible{outline:2px solid white;outline-offset:-3px}
+@media(pointer:coarse){#tuning .tuning-string{min-height:44px}}
 #tuning .tuner-readout{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0;color:var(--text)}
 #tuning .tuner-readout span{display:block;color:var(--text-muted);font-size:12px;margin-bottom:4px}
 #tuning .tuner-meter{height:16px;position:relative;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-muted);margin:0 5px}

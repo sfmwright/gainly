@@ -41,13 +41,7 @@
 #practiceApp .progress-caption{display:block;margin-top:6px;color:var(--muted);font:9px var(--mono);text-align:right}
 #practiceApp .play-notes-label{display:flex;align-items:center;gap:8px;color:var(--muted);font:10px var(--mono)}
 #practiceApp .play-notes-label input{accent-color:var(--lime)}
-#practiceApp .routine-fret{overflow:hidden;margin-top:12px}
-#practiceApp .routine-fret table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;font:10px var(--mono)}
-#practiceApp .routine-fret th{font-weight:400;color:var(--muted);height:24px}
-#practiceApp .routine-fret td{height:34px;text-align:center;border-bottom:2px solid #64685b;position:relative}
-#practiceApp .routine-fret td:first-child{width:44px;text-align:left;border-right:4px solid #aaa994;color:var(--lime)}
-#practiceApp .routine-fret th:not(:first-child),#practiceApp .routine-fret td:not(:first-child){border-right:1px solid #41473b}
-#practiceApp .routine-fret .active-fret,#practiceApp .routine-fret .planned-fret{position:absolute;left:50%;top:100%;transform:translate(-50%,-50%);pointer-events:none}
+#routineFret{margin-top:12px}
 #practiceApp .routine-fret .active-fret{display:inline-grid;place-items:center;width:22px;height:22px;background:var(--lime);color:#111;border-radius:50%;font-weight:bold;box-shadow:0 0 0 4px #62C7B755,0 0 18px var(--lime);z-index:2}
 #practiceApp .routine-fret .planned-fret{display:inline-grid;place-items:center;width:20px;height:20px;background:#454a3e;color:#AAB2B5;border:1px solid #666c5d;border-radius:50%;font:9px var(--mono);opacity:.65;z-index:1}
 #practiceApp .countdown-readout{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:8px;margin:4px 0 10px}
@@ -113,17 +107,23 @@
 #exerciseApp #exercisePreviewPlay:disabled,#exerciseApp #exercisePreviewStop:disabled{opacity:.45;cursor:not-allowed}
 #exerciseApp #exercisePreviewPrevious:disabled,#exerciseApp #exercisePreviewNext:disabled{background:#171914;color:#666b5e;border-color:#292d25;opacity:.6;cursor:not-allowed}
 #exerciseApp #exercisePreviewPause:disabled,#exerciseApp #exercisePreviewStop:disabled{background:#171914;color:#666b5e;border:1px solid #292d25;opacity:.6;cursor:not-allowed}
-#exerciseApp .exercise-preview-fret{overflow:hidden;margin-top:8px;background:var(--surface)}
-#exerciseApp .exercise-preview-fret table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;font:9px var(--mono)}
-#exerciseApp .exercise-preview-fret th{height:19px;font-weight:400;color:var(--muted)}
-#exerciseApp .exercise-preview-fret td{height:27px;text-align:center;border-bottom:2px solid #64685b;position:relative}
-#exerciseApp .exercise-preview-fret td[data-string]{cursor:crosshair}
-#exerciseApp .exercise-preview-fret td:first-child{width:36px;text-align:left;border-right:4px solid #aaa994;color:var(--lime)}
-#exerciseApp .exercise-preview-fret th:not(:first-child),#exerciseApp .exercise-preview-fret td:not(:first-child){border-right:1px solid #41473b}
-#exerciseApp .exercise-preview-fret .active-fret,#exerciseApp .exercise-preview-fret .planned-fret{position:absolute;left:50%;top:100%;transform:translate(-50%,-50%);pointer-events:none}
-#exerciseApp .exercise-preview-fret .active-fret{display:inline-grid;place-items:center;width:20px;height:20px;background:var(--lime);color:#111;border-radius:50%;font-weight:bold;box-shadow:0 0 0 3px #62C7B755,0 0 14px var(--lime);z-index:2}
-#exerciseApp .exercise-preview-fret .planned-fret{display:inline-grid;place-items:center;width:18px;height:18px;background:#454a3e;color:#AAB2B5;border:1px solid #666c5d;border-radius:50%;font:8px var(--mono);opacity:.65;z-index:1}
-#exerciseApp .exercise-preview-fret .planned-fret.added-fret{opacity:1;background:var(--lime);color:#111;border-color:var(--lime);transform:translate(-50%,-50%) scale(1.28);box-shadow:0 0 0 5px #62C7B744,0 0 18px var(--lime);z-index:4}
+#exercisePreviewFret{margin-top:8px}
+#exercisePreviewFret td[data-string]{cursor:crosshair}
+#exercisePreviewFret td[data-string]:hover{background-color:#ffdb8340}
+:is(#exerciseApp,#practiceApp) :is(#exercisePreviewFret,#routineFret) :is(.active-fret,.planned-fret){
+  display:grid;place-items:center;position:absolute;left:calc(50% - 2px);top:50%;
+  transform:translate(-50%,-50%);pointer-events:none;border-radius:50%;z-index:2;
+  width:clamp(16px,2.3cqw,22px);aspect-ratio:1;font:700 clamp(9px,1.2cqw,11px) var(--mono);
+}
+:is(#exerciseApp,#practiceApp) :is(#exercisePreviewFret,#routineFret) .neck-nut :is(.active-fret,.planned-fret){left:calc(50% - 3.5px)}
+:is(#exerciseApp,#practiceApp) .routine-fret .planned-fret,.exercise-fret-key span:first-child::before{background:#38312e;color:#fff8e6;border:1px solid #dbc5a1}
+.exercise-fret-key{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.exercise-fret-key span{display:flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid var(--border);border-radius:999px;background:var(--surface-muted);font:700 11px var(--sans)}
+.exercise-fret-key span::before{content:"";width:13px;height:13px;border-radius:50%}
+.exercise-fret-key span:nth-child(2)::before{background:var(--success-bg);border:1px solid var(--success)}
+.exercise-fret-key span:nth-child(3)::before{background:var(--playback-highlight)}
+.exercise-fret-key span:last-child::before{border:2px solid #ff5b5b}
+#exerciseApp #exercisePreviewFret .planned-fret.added-fret{opacity:1;background:var(--lime);color:#111;border-color:var(--lime);transform:translate(-50%,-50%) scale(1.28);box-shadow:0 0 0 5px #62C7B744,0 0 18px var(--lime);z-index:4}
 #practiceApp .routine-fret .next-fret,#exerciseApp .exercise-preview-fret .next-fret{border:2px solid #ff5b5b!important;outline:2px solid #ff5b5b;outline-offset:1px;opacity:1;z-index:3}
 #exerciseApp .exercise-builder-form .builder-actions{grid-column:1;justify-content:flex-end;padding-top:12px;border-top:1px solid var(--line)}
 #exerciseApp .exercise-builder-form .exercise-note-row{grid-template-columns:25px minmax(75px,.8fr) minmax(55px,.45fr) minmax(82px,.58fr) minmax(95px,.8fr) minmax(115px,1fr) minmax(105px,.9fr) auto;gap:8px;padding:10px}
