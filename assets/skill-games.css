@@ -133,3 +133,52 @@
 @keyframes skill-shake{0%,100%{transform:rotate(0)}28%{transform:rotate(-20deg)}65%{transform:rotate(18deg)}}
 @keyframes skill-crown{0%{transform:translateY(-10px) scale(.75)}70%{transform:translateY(2px) scale(1.2)}100%{transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){#skillgames :is(.skill-celebration,.skill-game-over)[open],#skillgames .skill-celebration span,#skillgames .skill-game-over[open] .skill-arcade{animation:none}}
+
+/* The game selector also controls the stage artwork. */
+#skillgames .skill-stage{
+  container-type:inline-size;margin:10px 0 18px;
+  --stage:#46105d;--spot:#9d2786;--lit:#ffda59;--edge:#bd452b;
+}
+#skillgames .skill-stage[data-game="finder"]{
+  --stage:#042e44;--spot:#087b83;--lit:#8efad2;--edge:#047884;
+}
+#skillgames .skill-stage[data-game="ear"]{
+  --stage:#19195d;--spot:#5146ad;--lit:#ff97df;--edge:#aa3481;
+}
+#skillgames .skill-marquee{
+  position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;
+  justify-content:center;gap:3cqw;height:clamp(90px,14cqw,148px);margin:0;
+  border-radius:16px;border:3px solid var(--stage);
+  background:repeating-conic-gradient(from 3deg at 50% 90%,#fff1 0deg 7deg,transparent 7deg 16deg),
+    radial-gradient(ellipse at 50% 100%,var(--spot) 0%,var(--stage) 90%);
+  box-shadow:inset 0 0 0 2px var(--lit),inset 0 0 24px #090415a6,0 4px 0 var(--stage);
+}
+#skillgames .skill-marquee::before,#skillgames .skill-marquee::after{
+  content:"";position:absolute;inset:5px 12px auto;height:9px;
+  background:radial-gradient(circle,#fffce3 0 2px,#ffcd69 2.4px,transparent 3.5px) center/18px 9px repeat-x;
+  filter:drop-shadow(0 0 3px #ffc63e);
+}
+#skillgames .skill-marquee::after{top:auto;bottom:5px}
+#skillgames .skill-logo{
+  display:inline-block;color:#fff9df;font:1000 5.8cqw/1 "Arial Black",Arial,sans-serif;letter-spacing:-.055em;
+  text-transform:uppercase;white-space:nowrap;transform:skew(-9deg) rotate(-2deg);
+  -webkit-text-stroke:.055em #190d32;paint-order:stroke fill;
+  text-shadow:0 .045em var(--edge),0 .09em var(--edge),0 .14em #190d32,0 .18em .12em #150825aa;
+}
+#skillgames .skill-logo b{font:inherit;color:var(--lit)}
+#skillgames .skill-emblem{
+  width:7cqw;height:7cqw;color:var(--lit);filter:drop-shadow(0 3px 0 #150c36);
+}
+#skillgames .skill-emblem:last-child{transform:scaleX(-1)}
+@container (max-width:520px){
+  #skillgames .skill-marquee{gap:2cqw}
+  #skillgames .skill-logo{font-size:6.8cqw}
+  #skillgames .skill-emblem{width:8cqw;height:10cqw}
+}
+@media(prefers-reduced-motion:no-preference){
+  #skillgames .skill-logo{animation:skill-entrance .36s ease-out}
+  @keyframes skill-entrance{
+    from{transform:translateY(14px) scale(.85) skew(-9deg);opacity:0}
+    70%{transform:scale(1.04) skew(-9deg) rotate(-3deg)}
+  }
+}

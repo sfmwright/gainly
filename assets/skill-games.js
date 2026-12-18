@@ -106,6 +106,18 @@
   }
   function updateSettings(){
     var game=gameInput.value,previous=levelInput.value;
+    var stage=find('#skillStage');
+    if(stage.dataset.game!==game){
+      stage.dataset.game=game;
+      find('#skillIcon').setAttribute('href','#skill-icon-'+game);
+      var words=modes[game].title.split(' ');
+      var accent=document.createElement('b');
+      accent.textContent=words.pop();
+      var logo=document.createElement('span');
+      logo.className='skill-logo';
+      logo.append(words.join(' ')+' ',accent);
+      find('#skillTitle').replaceChildren(logo);
+    }
     levelInput.replaceChildren(...modes[game].levels.map(function(key){
       return new Option(levels[key].name,key);
     }));

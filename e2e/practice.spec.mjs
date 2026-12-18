@@ -72,6 +72,26 @@ test.describe('skill games', () => {
     await page.evaluate(() => { Math.random = () => 0; });
   });
 
+  test('each game has a matching title and artwork at desktop and phone widths', async ({page}) => {
+    await page.emulateMedia({reducedMotion:'reduce'});
+    const heading = page.locator('#skillgames h1');
+    for (const width of [1280, 360]) {
+      await page.setViewportSize({width, height:800});
+      for (const game of ['name','finder','ear']) {
+        await page.selectOption('#skillGame', game);
+        const title = await page.locator('#skillGame option:checked').textContent();
+        await expect(heading).toHaveText(title);
+        await expect(page.locator('#skillIcon')).toHaveAttribute('href', '#skill-icon-' + game);
+        const bounds = await heading.boundingBox();
+        for (const item of await heading.locator('.skill-logo, .skill-emblem').all()) {
+          const box = await item.boundingBox();
+          expect(box.x).toBeGreaterThanOrEqual(bounds.x);
+          expect(box.x + box.width).toBeLessThanOrEqual(bounds.x + bounds.width);
+        }
+      }
+    }
+  });
+
   test('a high score opens a native dialog and persists', async ({page}) => {
     await page.click('#skillStart');
     await page.click('[data-note-answer="4"]');
