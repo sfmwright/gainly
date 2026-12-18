@@ -36,7 +36,7 @@
     finder:{title:'Fretboard Finder',levels:['beginner','novice','intermediate','god']},
     ear:{title:'Ear Trainer',levels:Object.keys(earIntervals)}
   };
-  var storageKey='gainly.skillGames.best.v1',bests=readBests(),run=null;
+  var bests=GainlyStorage.bests.load(),run=null;
   var positions=[],buttons=[],fretCount=25,marked=[],selectedCell=0;
   var inlayFrets=new Set([3,5,7,9,12,15,17,19,21]);
   var gameAudio;
@@ -75,12 +75,6 @@
       '</tr></thead><tbody>'+rows+'</tbody></table>';
     buttons=Array.from(board.querySelectorAll('[data-fret-position]'));
   }
-  function readBests(){
-    try{
-      var saved=JSON.parse(localStorage.getItem(storageKey)||'{}');
-      return saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{};
-    }catch(error){return {}}
-  }
   function best(game,level){
     var value=bests[game+'-'+level];
     return Number.isInteger(value)&&value>0?value:0;
@@ -92,7 +86,7 @@
     updateRecords();
   }
   function writeBests(){
-    try{localStorage.setItem(storageKey,JSON.stringify(bests))}catch(error){}
+    GainlyStorage.bests.save(bests);
   }
   function clearSelectedRecords(){
     var game=gameInput.value;
