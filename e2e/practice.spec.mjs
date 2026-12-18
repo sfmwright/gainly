@@ -66,6 +66,14 @@ test('metronome tempo follows through to a looping waltz', async ({ page }) => {
 });
 
 test.describe('skill games', () => {
+  const gameButton = (page, game) => page.locator('#skillGames [data-game="' + game + '"]');
+  async function startTimed(page) {
+    await page.click('#skillStart');
+    await expect(page.locator('#skillReady')).toBeVisible();
+    await expect(page.locator('#skillShowScores')).toBeDisabled();
+    await expect(page.locator('#skillReady')).toBeHidden({timeout: 7000});
+  }
+
   test.beforeEach(async ({page}) => {
     await openView(page, 'skillgames');
     // Make the first question deterministic in this isolated browser context.
@@ -78,8 +86,11 @@ test.describe('skill games', () => {
     for (const width of [1280, 360]) {
       await page.setViewportSize({width, height:800});
       for (const game of ['name','finder','ear']) {
-        await page.selectOption('#skillGame', game);
-        const title = await page.locator('#skillGame option:checked').textContent();
+        const choice = gameButton(page,game);
+        await choice.click();
+        await expect(choice).toHaveAttribute('aria-pressed','true');
+        await expect(page.locator('#skillGames [aria-pressed=false]')).toHaveCount(2);
+        const title = await choice.getAttribute('aria-label');
         await expect(heading).toHaveText(title);
         await expect(page.locator('#skillIcon')).toHaveAttribute('href', '#skill-icon-' + game);
         const bounds = await heading.boundingBox();
@@ -93,23 +104,28 @@ test.describe('skill games', () => {
   });
 
   test('a high score opens a native dialog and persists', async ({page}) => {
-    await page.click('#skillStart');
+    await startTimed(page);
     await page.click('[data-note-answer="4"]');
-    await expect(page.locator('#skillScore')).toHaveText('60');
+    await expect(page.locator('#skillScore')).toHaveText('30');
     await page.click('#skillStop');
     await expect(page.locator('#skillCelebration')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.locator('#skillCelebration')).toBeHidden();
     await page.reload();
     await openView(page, 'skillgames');
-    await expect(page.locator('#skillRecords')).toContainText('60');
+    await expect(page.locator('#skillRecords')).toBeHidden();
+    await page.locator('#skillShowScores').press('Enter');
+    await expect(page.getByRole('dialog', {name:'High Scores Name That Note'})).toBeVisible();
+    await expect(page.locator('#skillRecords')).toContainText('30');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#skillShowScores')).toBeFocused();
   });
 
   test('fretboard positions and octave inlays stay aligned on a narrow screen', async ({page}) => {
     await page.setViewportSize({width:390, height:844});
     const board = page.locator('#skillBoard');
     const fret = index => board.locator('[data-fret-position="' + index + '"]');
-    await page.click('#skillStart');
+    await startTimed(page);
     await expect(fret(0)).toHaveClass(/skill-target/);
     await expect(fret(0)).toHaveAccessibleName(/High E string, open/);
     await expect(board.locator('button')).toHaveCount(150);
@@ -121,8 +137,9 @@ test.describe('skill games', () => {
     expect(first.width).toBeGreaterThan(last.width);
     expect(last.width).toBeGreaterThanOrEqual(28);
     await page.click('#skillStop');
-    await page.selectOption('#skillGame', 'finder');
-    await page.click('#skillStart');
+    await gameButton(page,'finder').click();
+    await startTimed(page);
+    await expect(board).toBeInViewport({ratio:0.95});
     await fret(23).press('ArrowRight');
     await expect(fret(24)).toBeFocused();
     await expect(fret(24)).toBeInViewport({ratio:0.95});
@@ -133,17 +150,85 @@ test.describe('skill games', () => {
   });
 
   test('finder counts distinct frets only', async ({page}) => {
-    await page.selectOption('#skillGame', 'finder');
-    await page.click('#skillStart');
+    await gameButton(page,'finder').click();
+    await startTimed(page);
     await page.click('[data-fret-position="8"]');
     await page.click('[data-fret-position="8"]');
-    await expect(page.locator('#skillScore')).toHaveText('0');
+    await expect(page.locator('#skillScore')).toHaveText('10');
+    await expect(page.locator('#skillFinderProgress i:not(:empty)')).toHaveCount(1);
+    await expect(page.locator('#skillFinderNote')).toHaveText('C');
     await page.click('[data-fret-position="20"]');
-    await expect(page.locator('#skillScore')).toHaveText('1');
+    await expect(page.locator('#skillScore')).toHaveText(/^[4-6]\d$/);
+    await expect(page.locator('#skillFinderProgress i:empty')).toHaveCount(2);
+  });
+
+  test('ready clicks align with the numbers and stop when cancelled', async ({page}) => {
+    await page.evaluate(() => {
+      window.readyClicks = [];
+      const start = OscillatorNode.prototype.start;
+      OscillatorNode.prototype.start = function(...args) {
+        const ready = document.querySelector('#skillReady');
+        if (!ready.hidden) window.readyClicks.push([ready.textContent,this.frequency.value]);
+        return start.apply(this,args);
+      };
+    });
+    await startTimed(page);
+    expect(await page.evaluate(() => window.readyClicks)).toEqual([
+      ['Get ready · 3',1000], ['Get ready · 2',680], ['Get ready · 1',680]
+    ]);
+    await page.click('#skillStop');
+    await gameButton(page,'finder').click();
+    await page.clock.install();
+    await page.click('#skillStart');
+    await page.click('#skillStop');
+    await page.clock.fastForward(4000);
+    expect(await page.evaluate(() => window.readyClicks.length)).toBe(4);
+    await expect(page.locator('#skillReady')).toBeHidden();
+    await expect(page.locator('#skillStart')).toBeEnabled();
+  });
+
+  test('manual preview highlights half-second notes and starting skips preview', async ({page}) => {
+    await gameButton(page,'ear').click();
+    await page.evaluate(() => {
+      window.durations = [];
+      const start = OscillatorNode.prototype.start;
+      const stop = OscillatorNode.prototype.stop;
+      OscillatorNode.prototype.start = function(time) {
+        this.startedAt = time;
+        return start.call(this,time);
+      };
+      OscillatorNode.prototype.stop = function(time) {
+        if (time !== undefined) window.durations.push(Math.round(1000*(time-this.startedAt)));
+        return stop.call(this,time);
+      };
+    });
+    await page.click('#skillEarPreview');
+    await expect(page.locator('#skillEarAnswers .previewing').first()).toBeVisible();
+    expect(await page.evaluate(() => window.durations)).toEqual(Array(6).fill(500));
+    await page.click('#skillStart');
+    await expect(page.locator('#skillEarAnswers .previewing')).toHaveCount(0);
+    await expect(page.locator('#skillEarAnswers button:enabled')).toHaveCount(3);
+    expect(await page.evaluate(() => window.durations.slice(6))).toEqual([540,540]);
+  });
+
+  test('square tiles centre incomplete rows on narrow screens', async ({page}) => {
+    await page.setViewportSize({width:375,height:812});
+    for (const game of ['name','ear']) {
+      await gameButton(page,game).click();
+      await page.selectOption('#skillLevel','novice');
+      const panel = page.locator('.skill-answers:visible');
+      const boxes = await panel.locator('button').evaluateAll(buttons => buttons.map(b => b.getBoundingClientRect().toJSON()));
+      for (const box of boxes) {
+        expect(Math.abs(box.width-box.height)).toBeLessThan(1);
+        expect(box.width).toBe(boxes[0].width);
+      }
+      expect(new Set(boxes.map(box => box.y)).size).toBe(game==='name'?3:2);
+      expect(Math.abs(boxes[0].left+boxes[3].right-boxes[4].left-boxes[game==='name'?7:5].right)).toBeLessThan(1);
+    }
   });
 
   test('ear trainer ends god mode after one incorrect answer', async ({page}) => {
-    await page.selectOption('#skillGame', 'ear');
+    await gameButton(page,'ear').click();
     await page.selectOption('#skillLevel', 'god');
     await page.click('#skillStart');
     await page.click('[data-ear-interval="7"]');
