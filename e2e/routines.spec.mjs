@@ -143,3 +143,47 @@ test('dragging a folder moves its exercises and persists the new path', async ({
   await folder('Daily / Technique').dragTo(page.locator('.exercise-root-label'));
   expect(await path()).toBe('Technique');
 });
+
+test('always warns without adding a repeat count-in and supports pause and stop', async ({page}) => {
+  await build(page);
+  const choice = page.locator('[data-field="lastWarning"]');
+  await expect(choice).toHaveValue('countIn');
+  await choice.selectOption('always');
+  await action(page, 'save-routine');
+  await page.reload();
+  await openView(page,'practice');
+  await action(page,'edit-routine');
+  await expect(choice).toHaveValue('always');
+  await action(page,'cancel-edit');
+  await action(page,'play-routine');
+  const warning = page.locator('#lastIterationWarning');
+  await expect(warning).toBeVisible();
+  await page.click('#warningPause');
+  await expect(warning).toBeHidden();
+  await page.click('#routinePause');
+  await expect(warning).toBeVisible();
+  await page.click('#warningStop');
+  await expect(warning).toBeHidden();
+  await expect(page.locator('#routineStatus')).toContainText('Playback stopped');
+  await action(page,'play-routine');
+  await expect(warning).toBeVisible();
+  await expect(warning).toBeHidden();
+  await expect(page.locator('#routineIterationProgress')).toHaveText('Iteration 2 of 2');
+  await expect(page.locator('#routineStatus')).toContainText('Routine complete');
+});
+
+test('off keeps repeat count-ins without the final warning', async ({page}) => {
+  await build(page);
+  await page.selectOption('[data-field="lastWarning"]','off');
+  await page.fill('[data-field="tempo"]','120');
+  await page.fill('[data-field="countIn"]','2');
+  await page.check('[data-field="countInBetweenReps"]');
+  await action(page,'save-routine');
+  await action(page,'play-routine');
+  const popup = page.locator('#routineCountIn');
+  await expect(popup).toBeVisible();
+  await expect(popup).toBeHidden();
+  await expect(popup).toBeVisible({timeout:1600});
+  await expect(page.locator('#lastIterationWarning')).toBeHidden();
+  await expect(page.locator('#routineStatus')).toContainText('Routine complete');
+});
