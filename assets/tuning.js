@@ -40,23 +40,33 @@
       header.append(cell);
     });
     fretboard.append(header);
+    var neck=document.createElement('div');
+    neck.className='rosewood-neck';
+    fretboard.append(neck);
     for(var i=5;i>=0;i--){
       var button=document.createElement('button');
       button.type='button';
-      button.className='tuning-fret-row tuning-string';
+      button.className='tuning-fret-row tuning-string neck-string';
       button.dataset.tuningString=i;
       var name=noteName(config().notes[i]);
       button.setAttribute('aria-label','Play '+stringName(i)+', '+name);
       var open=document.createElement('span');
-      open.className='tuning-open-note';
+      open.className='tuning-open-note neck-nut';
       open.textContent=name;
       button.append(open);
       for(var fret=1;fret<=12;fret++){
         var cell=document.createElement('span');
-        if([3,5,7,9,12].includes(fret))cell.className='tuning-inlay';
+        cell.className='neck-fret';
+        // Inlays sit between strings, with a pair at the octave.
+        if((i===3 && [3,5,7,9].includes(fret)) || (fret===12 && (i===4 || i===2))){
+          var dot=document.createElement('i');
+          dot.className='neck-inlay';
+          dot.setAttribute('aria-hidden','true');
+          cell.append(dot);
+        }
         button.append(cell);
       }
-      fretboard.append(button);
+      neck.append(button);
     }
   }
   function updateTuning(){

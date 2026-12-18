@@ -1,0 +1,132 @@
+.rosewood-neck{
+  border-radius:7px;overflow:hidden;
+  background:
+    linear-gradient(#160a0699,transparent 8%,transparent 90%,#100706a6),
+    url("rosewood.svg") center/640px 100%,
+    linear-gradient(175deg,#70402b,#48271c 32%,#623420 58%,#351c16);
+}
+.neck-fret,.neck-nut{position:relative}
+/* Frets, nut and shell inlays sit below the strings. */
+:is(.neck-fret,.neck-nut)::before{
+  content:"";position:absolute;inset:0 0 0 auto;width:4px;pointer-events:none;
+  background:linear-gradient(90deg,#554e46,#fffae8 41%,#aba296 70%,#504c47);
+  box-shadow:1px 0 2px #130801bb;
+}
+.neck-nut::before{
+  width:7px;background:linear-gradient(90deg,#897456,#fff7df 25%,#e9d8b5 75%,#978464);
+}
+.neck-inlay{
+  position:absolute;left:calc(50% - 2px);bottom:0;transform:translate(-50%,50%);
+  width:min(13px,55%);aspect-ratio:1;border-radius:50%;pointer-events:none;
+  background:linear-gradient(135deg,#acb5a9,#f3eadb 35%,#c7cabc 58%,#ece0cf);
+  box-shadow:0 0 0 1px #211511,0 1px 1px #ffedc566;
+}
+.neck-string:nth-child(1){--gauge:1px}
+.neck-string:nth-child(2){--gauge:1.5px}
+.neck-string:nth-child(3){--gauge:2px}
+.neck-string:nth-child(4){--gauge:3px}
+.neck-string:nth-child(5){--gauge:4px}
+.neck-string:nth-child(6){--gauge:5px}
+.neck-fret::after{
+  content:"";pointer-events:none;position:absolute;top:50%;left:0;right:0;
+  height:var(--gauge);transform:translateY(-50%);
+  background:linear-gradient(#acaaa2,#fffdf3 35%,#aca99e 70%,#666158);
+  box-shadow:0 1px 2px #120803;
+}
+.neck-string:nth-child(n+4) .neck-fret::after{
+  background:repeating-linear-gradient(105deg,#33200d66 0 1px,transparent 1px 2px),
+    linear-gradient(#b99a6b,#fff2c9 35%,#c5a476 65%,#78654c);
+}
+
+/* Tables using the shared neck. Keep the note layer above the strings. */
+:is(#scaleFret,#pentFret,#modefret,#chordBoard,#triadBoard,#cagedBoard,#exercisePreviewFret,#routineFret) table{border-collapse:separate;border-spacing:0}
+:is(#scaleFret,#pentFret,#modefret,#chordBoard,#triadBoard,#cagedBoard,#exercisePreviewFret,#routineFret) table :is(th,td){border:0;padding:0;width:auto;text-align:center}
+:is(#scaleFret,#pentFret,#modefret,#chordBoard,#triadBoard,#cagedBoard,#exercisePreviewFret,#routineFret) table th:first-child{width:6%}
+:is(#scaleFret,#pentFret,#modefret,#chordBoard,#triadBoard,#cagedBoard,#exercisePreviewFret,#routineFret) thead .open-fret{width:4%}
+:is(#scaleFret,#pentFret,#modefret,#chordBoard,#triadBoard,#cagedBoard,#exercisePreviewFret,#routineFret) thead th{height:26px;font:700 11px var(--mono);color:var(--text-muted)}
+:is(#scaleFret,#pentFret,#modefret,#chordBoard,#triadBoard,#cagedBoard,#exercisePreviewFret,#routineFret) tbody :is(th,td){height:40px}
+:is(#scaleFret,#pentFret,#modefret,#chordBoard,#triadBoard,#cagedBoard,#exercisePreviewFret,#routineFret) tbody th{background:linear-gradient(90deg,#221614,#39241b)}
+:is(#scaleFret,#pentFret,#modefret,#chordBoard,#triadBoard,#cagedBoard,#exercisePreviewFret,#routineFret) .chord-string{color:#f1debf;font-weight:700}
+:is(#scaleFret,#pentFret,#modefret,#chordBoard,#triadBoard,#cagedBoard,#exercisePreviewFret,#routineFret) .neck-inlay{width:10px}
+:is(#scaleFret,#pentFret,#modefret) .neck-nut{background:#25171199}
+:is(#scaleFret,#pentFret,#modefret,#chordBoard,#triadBoard,#cagedBoard,#exercisePreviewFret,#routineFret) td .note{top:50%;left:calc(50% - 2px)}
+:is(#scaleFret,#pentFret,#modefret,#chordBoard,#triadBoard,#cagedBoard,#exercisePreviewFret,#routineFret) .neck-nut .note{left:calc(50% - 3.5px)}
+
+#chords article{container-type:inline-size}
+.chord-settings{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:18px}
+.chord-settings .controls{margin:0}
+.chord-extensions{background:var(--surface-muted);border-radius:8px;padding:10px 12px}
+#chordExtensionsTitle{font:10px var(--mono);text-transform:uppercase;color:var(--text-muted);margin-bottom:6px}
+#chordAdds{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+#chordAdds label{
+  display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 2px;
+  background:var(--surface)!important;cursor:pointer;font:12px var(--mono);
+}
+#chordAdds input{margin:0;accent-color:var(--primary)}
+#chordAdds label:has(:checked){box-shadow:inset 0 0 0 2px var(--primary)}
+@container (max-width:639px){
+  .chord-settings{grid-template-columns:1fr;gap:12px}
+}
+@container (max-width:455px){
+  #chordAdds{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+#chords .chord-help{font-size:12px;color:var(--text-muted);margin:10px 0 14px}
+:is(#chordBoard,#triadBoard,#cagedBoard,#exercisePreviewFret,#routineFret){container-type:inline-size;overflow-x:auto;padding:4px}
+:is(#chordBoard,#triadBoard,#cagedBoard,#exercisePreviewFret,#routineFret) table{width:100%;min-width:640px;table-layout:fixed}
+#chordBoard td[data-fret]{cursor:default}
+#chordBoard td:has(.chord-dot){cursor:pointer}
+#chordBoard .chord-string.muted{color:#ff928b}
+#chordBoard .neck-string td.chord-muted-cell{background:transparent!important;opacity:1}
+#chordBoard .chord-muted-cell .chord-dot{opacity:.65}
+#chordBoard td:hover .chord-dot{opacity:1;outline:2px solid white}
+:is(#chordBoard,#triadBoard,#cagedBoard) td .chord-dot{
+  position:absolute;top:50%;left:calc(50% - 2px);translate:-50% -50%;
+  min-width:clamp(15px,2.3cqw,22px);height:clamp(15px,2.3cqw,22px);
+  padding:0;font:700 clamp(9px,1.15cqw,11px) var(--mono);
+}
+:is(#chordBoard,#triadBoard,#cagedBoard) .neck-nut .chord-dot{left:calc(50% - 3.5px)}
+#chordBoard .chord-dot.voiced{outline:2px solid #fff;outline-offset:1px}
+#chordBoard .chord-dot.playing{background:#62c7b7!important;color:#111!important}
+:is(#chordBoard,#triadBoard,#cagedBoard,#exercisePreviewFret,#routineFret):focus-visible{outline:2px solid var(--focus)}
+.chord-summary{
+  display:grid;grid-template-columns:max-content minmax(0,1fr);gap:12px;margin-top:14px;
+}
+.chord-actions,#chordInfo{
+  display:grid;padding:16px;border-radius:8px;background:var(--surface-muted);
+}
+.chord-actions{align-content:center;gap:10px}
+#chordInfo{grid-template-columns:1fr 1fr 1.2fr;gap:14px}
+@container (max-width:640px){
+  .chord-summary{grid-template-columns:1fr}
+  .chord-actions{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px}
+  .chord-actions button{padding:9px;font-size:12px}
+}
+@container (max-width:440px){
+  #chordInfo{grid-template-columns:1fr 1fr;padding:12px}
+  #chordInfo > :last-child{grid-column:1/-1}
+}
+#chordInfo h3{margin:0 0 5px}
+#chordInfo p{margin:0;font:12px/1.5 var(--mono)}
+@container (max-width:639px){
+  :is(#chordBoard,#triadBoard,#cagedBoard,#exercisePreviewFret,#routineFret) table{min-width:948px}
+  :is(#chordBoard,#triadBoard,#cagedBoard) td .chord-dot{min-width:22px;height:22px;font-size:11px}
+}
+
+.caged-controls,.caged-guide,.caged-key{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.caged-controls{justify-content:space-between}
+.caged-controls .caged-control-group:last-child{margin-left:auto}
+#caged #cagedRoots{display:grid;grid-template-columns:repeat(6,1fr)}
+#caged .caged-sequence{margin:6px 0}
+#caged .caged-sequence button{padding:8px 10px}
+.caged-guide{margin:10px 0;align-items:stretch}
+.caged-guide>div{flex:1 1 270px;background:var(--surface-muted);border:1px solid var(--border);border-radius:9px;padding:10px 14px}
+.caged-guide p{margin:4px 0 0;color:var(--text-muted);font:13px/1.5 var(--sans)}
+.caged-key{margin-top:8px;gap:8px}
+.caged-key span{display:flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid var(--border);background:var(--surface-muted);border-radius:999px;font:700 11px var(--sans)}
+.caged-key i{min-width:20px;height:20px;font:700 10px var(--mono)}
+.caged-ring{background:#27a6e830;border:2px solid #27a6e8;border-radius:4px}
+@container (max-width:639px){#cagedBoard table{min-width:700px}}
+
+#cagedBoard .shape-edge{position:absolute;inset:0;z-index:1;pointer-events:none;background:#27a6e81a;border:solid #27a6e8}
+
+@container (min-width:600px) and (max-width:639px){#routineFret table{min-width:0}}

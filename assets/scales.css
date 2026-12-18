@@ -1,24 +1,24 @@
-#scales .scale-explorer{margin-top:16px;min-width:0}
-#scales .scale-explorer h2{margin-top:0}
-#scales .scale-options,#scales .scale-playback{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
-#scales .scale-options{margin:10px 0}
-#scales .scale-playback{margin-top:14px}
-#scales :is(.scale-options,.scale-playback) label{display:inline-flex;align-items:center;gap:6px;color:var(--text)}
-#scales .scale-legend{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:10px 0;list-style:none}
-#scales .scale-legend li:not([hidden]){display:flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--border);border-radius:999px;background:var(--surface-muted);color:var(--text);font-size:12px}
+:is(#scales,#modes) .scale-explorer{margin-top:16px;min-width:0}
+:is(#scales,#modes) .scale-explorer h2{margin-top:0}
+:is(#scales,#modes) .scale-options,:is(#scales,#modes) .scale-playback{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+:is(#scales,#modes) .scale-options{margin:10px 0}
+:is(#scales,#modes) .scale-playback{margin-top:14px}
+:is(#scales,#modes) :is(.scale-options,.scale-playback) label{display:inline-flex;align-items:center;gap:6px;color:var(--text)}
+:is(#scales,#modes) .scale-legend{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:10px 0;list-style:none}
+:is(#scales,#modes) .scale-legend li:not([hidden]){display:flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--border);border-radius:999px;background:var(--surface-muted);color:var(--text);font-size:12px}
 .scale-board{overflow-x:auto;padding:4px 4px 22px;max-width:100%}
 .scale-board:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .scale-board table{table-layout:fixed;width:100%;min-width:948px}
 .scale-board th,.scale-board td{height:34px;text-align:center}
 .fret.scale-board table th:first-child{width:48px;text-align:left;border-right:4px solid var(--border-strong)}
 .fret.scale-board table :is(th,td).open-fret{border-right:5px solid #aaa994}
-#scales .scale-key,.scale-board .note{min-width:22px;height:22px;padding:0 2px;font:700 11px var(--mono);box-sizing:border-box}
-.scale-board .note.playing,#scales .scale-key.playing{background:#62C7B7!important;color:#111!important;box-shadow:0 0 0 4px #62C7B755,0 0 18px #62C7B7}
+:is(#scales,#modes) .scale-key,.scale-board .note{min-width:22px;height:22px;padding:0 2px;font:700 11px var(--mono);box-sizing:border-box}
+.scale-board .note.playing,:is(#scales,#modes) .scale-key.playing{background:#62C7B7!important;color:#111!important;box-shadow:0 0 0 4px #62C7B755,0 0 18px #62C7B7}
 .scale-board tr:not(:first-child) > :is(th,td){position:relative}
 .scale-board td .note{position:absolute;top:100%;left:50%;transform:translate(-50%,-50%);z-index:2}
 .scale-board .note.playing{z-index:3}
-#scales .scale-context{color:var(--text-muted);margin-bottom:0}
-#scales .scale-context a{color:var(--text);text-decoration:underline;text-underline-offset:2px}
+:is(#scales,#modes) .scale-context{color:var(--text-muted);margin-bottom:0}
+:is(#scales,#modes) .scale-context a{color:var(--text);text-decoration:underline;text-underline-offset:2px}
 
 #modes .mode-choice{display:block;width:100%;margin:4px 0;padding:9px 10px;text-align:left;background:var(--surface-muted);border:1px solid var(--border-strong);border-radius:6px;color:var(--text);cursor:pointer}
 #modes .mode-choice small{display:block;color:var(--text-muted)}
@@ -31,3 +31,31 @@
 .scale-timing input[type=number]{width:5em;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px}
 .scale-timing input[type=checkbox]{accent-color:var(--lime)}
 .scale-timing small{color:var(--muted)}
+
+#modes #relativeModeNav{display:grid;gap:4px;font:10px var(--mono);text-align:center;color:var(--text-muted)}
+#modes #relativeModeNav button{padding:8px}
+#modeinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-items:center;gap:12px 22px;margin:16px 0;padding:14px 16px;background:var(--surface-muted);border-radius:8px}
+#modeinfo h3{margin:0 0 5px}
+#modeinfo p{margin:3px 0;font-size:13px;line-height:1.45}
+#modeinfo table{width:100%;table-layout:fixed;border-collapse:collapse;font:12px var(--mono)}
+#modeinfo :is(th,td){padding:7px 0;text-align:center;border-bottom:1px solid var(--border-strong)}
+#modeinfo th[scope=row]{width:32%;text-align:left;font:600 12px var(--sans)}
+#modeinfo th[scope=col]{color:var(--primary);font-weight:700}
+#modeinfo tbody tr:last-child > *{border-bottom:0}
+#modeinfo tr > :nth-child(even){background:var(--surface)}
+@media(max-width:480px){
+  #modeinfo{padding:12px}
+  #modeinfo table,#modeinfo th[scope=row]{font-size:11px}
+}
+
+/* Fit all 24 frets on compact desktops without shrinking phone labels. */
+#modefret{container-type:inline-size}
+#modefret table{min-width:640px}
+@container (min-width:640px) and (max-width:920px){
+  #modefret .note{
+    width:auto;min-width:clamp(15px,2.35cqw,22px);height:clamp(15px,2.35cqw,22px);
+    font-size:clamp(9px,1.2cqw,11px);padding:0;
+  }
+  #modefret thead th{font-size:clamp(9px,1.2cqw,11px)}
+}
+@container (max-width:639px){#modefret table{min-width:948px}}

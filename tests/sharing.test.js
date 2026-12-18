@@ -45,6 +45,7 @@ beforeEach(() => {
   win.localStorage.setItem(keys.folders, JSON.stringify(['Existing']));
   win.localStorage.setItem(keys.routines, JSON.stringify([{id: 'local', ...routine}]));
   win.eval(browserScript('assets/storage.js'));
+  win.eval(browserScript('assets/fretboard.js'));
   win.eval(script);
   before = library();
 });

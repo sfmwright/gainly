@@ -2,7 +2,7 @@ import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { usePracticePage } from './practice-page.js';
 import { browserScript } from './browser-script.js';
 
-const page = usePracticePage();
+const page = usePracticePage('fretboard');
 const { $, all, set } = page;
 const source = browserScript('practice.js');
 const action = name => $('[data-action="' + name + '"]').click();
