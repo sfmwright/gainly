@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { browserScript } from './browser-script.js';
 import { usePracticePage } from './practice-page.js';
 
 const page = usePracticePage('skill-games');
@@ -20,7 +21,7 @@ function start(game, level = 'beginner') {
   $('#skillGames [data-game="' + game + '"]').click();
   set('#skillLevel', level);
   $('#skillStart').click();
-  if (game !== 'ear') vi.advanceTimersByTime(3000);
+  if (game !== 'ear' && game !== 'repair') vi.advanceTimersByTime(3000);
 }
 
 describe('Name That Note', () => {
@@ -255,5 +256,73 @@ describe('timed audio feedback', () => {
     start('name');
     answer(4);
     expect(score()).toBe(30);
+  });
+});
+
+describe('Chord Repair Shop', () => {
+  let repair;
+  beforeEach(() => {
+    repair = page.window.eval([
+      browserScript('assets/music-theory.js'),
+      browserScript('assets/chord-repair.js'),
+      'window.ChordRepair = ChordRepair'
+    ].join('\n'));
+  });
+
+  it.each(['beginner','novice','intermediate','advanced','god'])('offers reachable %s targets and accepts alternative shapes', level => {
+    for (const random of [0, 0.49, 0.999]) {
+      page.window.Math.random = () => random;
+      const round = repair.puzzle(level);
+      expect(repair.solved(round, round.original)).toBe(false);
+      const moves = round.target.shapes.map(shape => {
+        expect(repair.solved(round, shape)).toBe(true);
+        expect(Math.max(...shape) - Math.min(...shape)).toBeLessThan(4);
+        const notes = shape.map((fret, i) => {
+          expect(fret).toBeGreaterThanOrEqual(round.first);
+          expect(fret).toBeLessThan(round.first + 5);
+          return ([4,11,7,2,9,4][round.top + i] + fret) % 12;
+        });
+        expect([...notes].sort()).toEqual([...round.target.tones].sort());
+        return shape.filter((fret, i) => fret !== round.original[i]).length;
+      });
+      expect(Math.min(...moves)).toBe(level === 'god' ? 2 : 1);
+      expect(round.minimum).toBe(Math.min(...moves));
+      expect(repair.puzzle(level, round.target.name).target.name).not.toBe(round.target.name);
+    }
+  });
+
+  const move = fret => all('#repairBoard button')[fret - 1].click();
+  const check = () => $('#repairCheck').click();
+
+  it('keeps beginner labels and waits for manual advancement after a retry', () => {
+    $('#repairAutoPlay').checked = false;
+    start('repair');
+    expect($('#repairBoard').textContent).toContain('F♯');
+    move(1);
+    check();
+    expect(score()).toBe(0);
+    expect($('#skillStrike').hidden).toBe(false);
+    vi.advanceTimersByTime(800);
+    move(3);
+    check();
+    expect(score()).toBe(10);
+    vi.advanceTimersByTime(5000);
+    expect($('#repairTarget').textContent).toBe('C major');
+    check();
+    expect($('#repairTarget').textContent).not.toBe('C major');
+  });
+
+  it('hides novice pitches, rewards a perfect repair and cancels pending advancement on skip', () => {
+    start('repair','novice');
+    move(3);
+    check();
+    expect(all('#repairBoard [aria-pressed=true]').map(b => b.textContent)).toEqual(['●','●','●']);
+    expect(bests()['repair-novice']).toBe(15);
+    expect($('#repairSuccess').hidden).toBe(false);
+    check();
+    expect($('#repairSuccess').hidden).toBe(true);
+    const target = $('#repairTarget').textContent;
+    vi.advanceTimersByTime(1500);
+    expect($('#repairTarget').textContent).toBe(target);
   });
 });

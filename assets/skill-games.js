@@ -38,7 +38,8 @@
   var modes={
     name:{title:'Name That Note'},
     finder:{title:'Fretboard Finder'},
-    ear:{title:'Ear Trainer'}
+    ear:{title:'Ear Trainer'},
+    repair:{title:'Chord Repair Shop'}
   };
   var levelKeys=Object.keys(levels);
   var readyBanner=find('#skillReady'),savedEarSettings=null;
@@ -64,6 +65,27 @@
     find('#skillGames').append(button);
     return button;
   });
+  var gameStrip=find('#skillGames'),previousGame=find('#skillPrevious'),nextGame=find('#skillNext');
+  function revealGame(){
+    var current=gameStrip.querySelector('[aria-pressed=true]');
+    if(!current||!gameStrip.clientWidth)return;
+    gameStrip.scrollLeft=current.offsetLeft-(gameStrip.clientWidth-current.offsetWidth)/2;
+  }
+  function stepGame(delta,focus){
+    if(run)return;
+    var current=gameButtons.findIndex(button=>button.dataset.game===selectedGame);
+    var button=gameButtons[(current+delta+gameButtons.length)%gameButtons.length];
+    button.click();
+    if(focus)button.focus({preventScroll:true});
+  }
+  previousGame.onclick=function(){stepGame(-1,false)};
+  nextGame.onclick=function(){stepGame(1,false)};
+  gameStrip.addEventListener('keydown',function(event){
+    if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
+    event.preventDefault();
+    stepGame(event.key==='ArrowLeft'?-1:1,true);
+  });
+  if(window.ResizeObserver)new ResizeObserver(revealGame).observe(gameStrip);
   var bests=GainlyStorage.bests.load(),run=null;
   var positions=[],buttons=[],fretCount=25,marked=[],selectedCell=0;
   var inlayFrets=new Set([3,5,7,9,12,15,17,19,21,24]);
@@ -154,6 +176,7 @@
         button.setAttribute('aria-pressed',String(button.dataset.game===game));
       });
     }
+    revealGame();
     levelInput.replaceChildren(...levelKeys.map(function(key){
       return new Option(levels[key].name,key);
     }));
@@ -187,18 +210,23 @@
   }
   function setControls(active){
     var finder=selectedGame==='finder',ear=selectedGame==='ear';
+    var repair=selectedGame==='repair';
+    previousGame.disabled=nextGame.disabled=active;
     gameButtons.forEach(function(button){button.disabled=active});
     levelInput.disabled=active;
     showScores.disabled=active;
-    updateStringControls(active,finder||ear);
+    updateStringControls(active,finder||ear||repair);
     stopButton.disabled=!active;
     clearRecordsButton.disabled=active||!levelKeys.some(function(level){return best(selectedGame,level)>0});
-    answerPanel.hidden=finder||ear;
-    board.hidden=ear;
+    answerPanel.hidden=finder||ear||repair;
+    board.hidden=ear||repair;
+    find('#repairSettings').hidden=!repair;
+    repairAuto.disabled=active;
+    repairPanel.hidden=!repair||!active;
     earPanel.hidden=!ear;
     find('#skillEarSettings').hidden=!ear;
     find('#skillFinderSettings').hidden=!finder;
-    find('#skillTimerPanel').hidden=ear;
+    find('#skillTimerPanel').hidden=ear||repair;
     setEarControls(active);
     answerButtons.forEach(function(button){button.disabled=!active});
     buttons.forEach(function(button,index){
@@ -234,7 +262,10 @@
     var strikes=level.strikes===1?'One strike ends the game.':level.strikes+' strikes end the game.';
     var timed=' A wrong answer or timeout costs one strike. '+strikes;
     var rules,scoring;
-    if(selectedGame==='name'){
+    if(selectedGame==='repair'){
+      rules=repairDescriptions[levelInput.value]+' Use at most four consecutive frets. Each incorrect check costs one strike. '+strikes;
+      scoring='Earn 10 points for a repair and 5 extra for the fewest moves. Changing one string counts as one move.';
+    }else if(selectedGame==='name'){
       rules='Name the marked note in '+level.seconds+' seconds. One guess per note.'+timed;
       scoring='Earn 10 points plus up to 5 for speed, then apply the string multiplier.';
     }else if(selectedGame==='finder'){
@@ -294,6 +325,11 @@
     updateStrikes(0);
     if(game==='ear')run.replaysLeft=levels[level].replays;
     setControls(true);
+    if(game==='repair'){
+      nextRepair();
+      find('.skill-controls').scrollIntoView({block:'start',behavior:'instant'});
+      return;
+    }
     if(game==='ear'){
       nextEarQuestion();
       return;
@@ -647,6 +683,11 @@
     var completed=run;
     clearInterval(completed.clock);
     clearTimeout(completed.roundPause);
+    if(completed.game==='repair'){
+      hideRepairSuccess();
+      stopRepairSounds();
+      prompt.textContent='';
+    }
     if(completed.game==='ear'){
       stopEarAudio();
       earAnswers.querySelectorAll('button').forEach(function(button){button.disabled=false});
@@ -669,6 +710,137 @@
       }
     }
   }
+  var repairPanel=find('#repairPanel'),repairBoard=find('#repairBoard');
+  var repairCheck=find('#repairCheck'),repairReset=find('#repairReset');
+  var repairAuto=find('#repairAutoPlay'),repairSounds=[];
+  var repairDescriptions={
+    beginner:'Repair a major or minor chord. The faulty string is marked in amber. Match the target notes.',
+    novice:'Repair a major or minor chord. Use the target notes and fret numbers to find the wrong string without note labels on the fretboard.',
+    intermediate:'Repair a seventh chord. Use the fret numbers to identify the missing chord tone.',
+    advanced:'Repair a chord with an added or altered tone. Work out the notes from its name.',
+    god:'Transform the original seventh chord into the target chord. Two moves are enough.'
+  };
+
+  function stopRepairSounds(){
+    repairSounds.forEach(function(tone){tone.stop()});
+    repairSounds=[];
+  }
+  function soundRepair(frets,delay){
+    frets.forEach(function(fret,i){
+      var midi=ChordRepair.tuning[run.puzzle.top+i]+fret;
+      var tone=playTone(440*Math.pow(2,(midi-69)/12),delay+(frets.length-i-1)*0.045,1.35,0.14);
+      if(tone)repairSounds.push(tone);
+    });
+  }
+  function playRepair(original,compare){
+    stopRepairSounds();
+    prepareGameAudio();
+    if(original||compare)soundRepair(run.puzzle.original,0);
+    if(!original)soundRepair(run.frets,compare?1.45:0);
+  }
+  var repairSuccess=find('#repairSuccess'),repairSuccessTimer;
+  function hideRepairSuccess(){
+    clearTimeout(repairSuccessTimer);
+    repairSuccess.hidden=true;
+  }
+  function nextRepair(){
+    hideRepairSuccess();
+    stopRepairSounds();
+    var level=run.level;
+    run.puzzle=ChordRepair.puzzle(level,run.puzzle?.target.name);
+    var puzzle=run.puzzle;
+    run.frets=puzzle.original.slice();
+    run.moves=0;
+    run.solved=false;
+    run.checked=false;
+    status.textContent='';
+    find('#repairTarget').textContent=puzzle.target.name;
+    var guide=level==='beginner'||level==='novice';
+    find('#repairGuideLabel').textContent=guide?'Target notes':puzzle.source?'Original chord':'Goal';
+    find('#repairGuide').textContent=guide?puzzle.target.tones.map(n=>puzzle.target.labels[n]).join(' · '):puzzle.source||'Move one note';
+    prompt.textContent='Choose a fret on a sounding string to move its note.';
+    repairPanel.hidden=false;
+    drawRepair();
+    if(repairAuto.checked)playRepair(true,false);
+  }
+  function drawRepair(focusRow){
+    var puzzle=run.puzzle;
+    var labelled=run.level==='beginner'||(run.solved&&run.level!=='novice');
+    var frets=Array.from({length:5},(_,i)=>puzzle.first+i);
+    var html='<table aria-label="Chord repair fretboard"><thead><tr><th>String</th>'+
+      frets.map(f=>'<th scope="col">'+f+'</th>').join('')+'</tr></thead><tbody>';
+    strings.forEach(function(name,row){
+      var i=row-puzzle.top,active=run.frets[i]!==undefined;
+      var hint=!run.solved&&run.level==='beginner'&&i===puzzle.fault;
+      html+='<tr class="'+(!active?'repair-muted':hint?'repair-hint':'')+'"><th scope="row">'+name+'</th>';
+      frets.forEach(function(fret){
+        var selected=run.frets[i]===fret;
+        var pc=ChordRepair.pitch(row,fret);
+        var pitch=puzzle.target.labels[pc]||ChordRepair.names[pc];
+        var text=selected?(labelled?pitch:'●'):'';
+        var label=name+' string, fret '+fret+(labelled?', '+pitch:'')+(hint?', string to repair':'');
+        html+='<td>';
+        if(active){
+          html+='<button type="button" data-row="'+row+'" data-fret="'+fret+'" aria-label="'+label+
+            '" aria-pressed="'+selected+'"'+(run.solved?' disabled':'')+'><span>'+text+'</span></button>';
+        }
+        html+='</td>';
+      });
+      html+='</tr>';
+    });
+    repairBoard.innerHTML=html+'</tbody></table>';
+    find('#repairMoves').textContent=run.moves+' / '+puzzle.minimum+' ideal';
+    repairCheck.textContent=run.solved?'Next chord →':'Check chord';
+    repairCheck.disabled=!run.solved&&(!run.moves||run.checked);
+    repairReset.disabled=run.solved||!run.moves;
+    if(focusRow!==undefined)repairBoard.querySelector('[data-row="'+focusRow+'"][aria-pressed=true]').focus({preventScroll:true});
+  }
+  repairBoard.addEventListener('click',function(event){
+    var button=event.target.closest('button[data-fret]');
+    if(!button||!run||run.solved||run.roundPause!==null)return;
+    var row=+button.dataset.row,i=row-run.puzzle.top,fret=+button.dataset.fret;
+    if(run.frets[i]===fret)return;
+    run.frets[i]=fret;
+    run.moves++;
+    run.checked=false;
+    status.textContent='';
+    drawRepair(row);
+  });
+  find('#repairBefore').onclick=function(){playRepair(true,false)};
+  find('#repairAfter').onclick=function(){playRepair(false,false)};
+  repairReset.onclick=function(){
+    run.frets=run.puzzle.original.slice();
+    run.checked=true;
+    status.textContent='Original shape restored. Your move count is unchanged.';
+    drawRepair();
+  };
+  repairCheck.onclick=function(){
+    if(!run||run.roundPause!==null)return;
+    if(run.solved){nextRepair();return}
+    if(!ChordRepair.solved(run.puzzle,run.frets)){
+      run.checked=true;
+      stopRepairSounds();
+      timedStrike('Try another shape. Include every chord tone within four consecutive frets.',false);
+      drawRepair();
+      return;
+    }
+    run.solved=true;
+    clearStrike();
+    repairSuccess.hidden=false;
+    repairSuccessTimer=setTimeout(repairAuto.checked?nextRepair:hideRepairSuccess,1100);
+    var perfect=run.moves===run.puzzle.minimum,points=perfect?15:10;
+    addScore(points);
+    drawRepair();
+    prompt.textContent=perfect?'Perfect repair! +15 points.':'Chord repaired! +10 points.';
+    if(repairAuto.checked){
+      stopRepairSounds();
+      status.textContent='Next chord coming up…';
+    }else{
+      status.textContent='Listen to the original chord, then your repair.';
+      playRepair(false,true);
+    }
+  };
+
   earPreview.addEventListener('click',previewEarIntervals);
   earReplay.addEventListener('click',function(){
     if(!run||run.game!=='ear'||run.answered||!run.replaysLeft)return;

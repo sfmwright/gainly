@@ -85,11 +85,11 @@ test.describe('skill games', () => {
     const heading = page.locator('#skillgames h1');
     for (const width of [1280, 360]) {
       await page.setViewportSize({width, height:800});
-      for (const game of ['name','finder','ear']) {
+      for (const game of ['name','finder','ear','repair']) {
         const choice = gameButton(page,game);
         await choice.click();
         await expect(choice).toHaveAttribute('aria-pressed','true');
-        await expect(page.locator('#skillGames [aria-pressed=false]')).toHaveCount(2);
+        await expect(page.locator('#skillGames [aria-pressed=false]')).toHaveCount(3);
         const title = await choice.getAttribute('aria-label');
         await expect(heading).toHaveText(title);
         await expect(page.locator('#skillIcon')).toHaveAttribute('href', '#skill-icon-' + game);
@@ -101,6 +101,34 @@ test.describe('skill games', () => {
         }
       }
     }
+  });
+
+  test('carousel wraps on mobile and automatic repair advances without replay', async ({page}) => {
+    await page.setViewportSize({width:360, height:800});
+    await gameButton(page,'name').press('ArrowLeft');
+    await expect(gameButton(page,'repair')).toBeFocused();
+    await expect(gameButton(page,'repair')).toBeInViewport();
+    await page.click('#skillNext');
+    await expect(gameButton(page,'name')).toHaveAttribute('aria-pressed','true');
+    await page.click('#skillPrevious');
+    await page.evaluate(() => {
+      const create = AudioContext.prototype.createOscillator;
+      window.tones = 0;
+      AudioContext.prototype.createOscillator = function() {
+        window.tones++;
+        return create.call(this);
+      };
+    });
+    await page.click('#skillStart');
+    await expect(page.locator('#skillPrevious')).toBeDisabled();
+    await page.locator('#repairBoard button').nth(2).click();
+    await page.click('#repairCheck');
+    await expect(page.locator('#repairSuccess')).toBeVisible();
+    expect(await page.evaluate(() => window.tones)).toBe(3);
+    await expect(page.locator('#repairTarget')).not.toHaveText('C major');
+    await expect(page.locator('#repairSuccess')).toBeHidden();
+    expect(await page.evaluate(() => window.tones)).toBe(6);
+    await expect(page.locator('#skillScore')).toHaveText('15');
   });
 
   test('a high score opens a native dialog and persists', async ({page}) => {
