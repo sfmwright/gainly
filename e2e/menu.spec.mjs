@@ -3,6 +3,8 @@ import {test, expect, openView} from './gainly.mjs';
 for (const width of [1280, 390]) {
   test('knowledge menu and tuner navigation at ' + width + 'px', async ({page}) => {
     await page.setViewportSize({width, height: 800});
+    await expect(page.locator('#side')).toBeVisible({visible: width === 1280});
+    await expect(page.locator('#menu')).toBeVisible({visible: width === 390});
     await openView(page, 'anatomy');
     const side = page.locator('#side');
     if (await page.locator('#menu').isVisible()) await page.click('#menu');
@@ -49,3 +51,43 @@ for (const width of [1280, 390]) {
     await expect(page.locator('#metronome > .eyebrow')).toHaveText('GAIN SKILL - METRONOME');
   });
 }
+
+test.describe('touch navigation', () => {
+  test.use({isMobile: true, hasTouch: true, viewport: {width: 390, height: 844}});
+
+  test('rotation closes navigation and preserves the full-width Fretboard Finder', async ({page}) => {
+    const menu = page.locator('#menu');
+    const side = page.locator('#side');
+    await openView(page, 'skillgames');
+    await page.tap('#skillNext');
+    await menu.tap();
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    await page.setViewportSize({width: 844, height: 390});
+    await expect(side).toBeHidden();
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#skillGames [data-game=finder]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.shell > main')).toHaveCSS('width', '844px');
+    await menu.tap();
+    await page.touchscreen.tap(600, 180);
+    await expect(side).toBeHidden();
+    await menu.tap();
+    await page.keyboard.press('Escape');
+    await expect(side).toBeHidden();
+    await expect(menu).toBeFocused();
+  });
+
+  test('Practice routines stays reachable as the visible screen height shrinks', async ({page}) => {
+    const side = page.locator('#side');
+    const practice = side.getByRole('button', {name: 'Practice routines'});
+    await page.tap('#menu');
+    for (const height of [720, 560]) {
+      await page.setViewportSize({width: 390, height});
+      await expect(side).toHaveCSS('height', height + 'px');
+      await side.evaluate(el => { el.scrollTop = el.scrollHeight; });
+      await expect(practice).toBeInViewport({ratio: 1});
+    }
+    await practice.tap();
+    await expect(side).toBeHidden();
+    await expect(page.locator('#practice')).toBeVisible();
+  });
+});
