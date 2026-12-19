@@ -68,6 +68,7 @@ test('metronome tempo follows through to a looping waltz', async ({ page }) => {
 test.describe('skill games', () => {
   const gameButton = (page, game) => page.locator('#skillGames [data-game="' + game + '"]');
   async function startTimed(page) {
+    await page.selectOption('#skillMode','challenge');
     await page.click('#skillStart');
     await expect(page.locator('#skillReady')).toBeVisible();
     await expect(page.locator('#skillShowScores')).toBeDisabled();
@@ -131,6 +132,41 @@ test.describe('skill games', () => {
     await expect(page.locator('#skillScore')).toHaveText('15');
   });
 
+  test('mode and practice controls survive reloads without changing Challenge settings', async ({page}) => {
+    const mode = page.locator('#skillMode');
+    const strings = page.locator('#skillStrings input');
+    await expect(mode).toHaveValue('practice');
+    await strings.first().uncheck();
+    await page.uncheck('#skillUnlimited');
+    await gameButton(page,'repair').click();
+    await page.uncheck('#repairAutoPlay');
+    await gameButton(page,'ear').click();
+    await page.selectOption('#skillEarRoot','5');
+    await page.selectOption('#skillEarPlayback','target');
+    await page.selectOption('#skillLevel','advanced');
+    await mode.selectOption('challenge');
+    await page.reload();
+    await openView(page,'skillgames');
+    await expect(mode).toHaveValue('challenge');
+    await expect(page.locator('#skillLevel')).toHaveValue('advanced');
+    await expect(page.locator('#skillStrings input:checked')).toHaveCount(6);
+    await expect(strings.first()).toBeDisabled();
+    await gameButton(page,'repair').click();
+    await expect(page.locator('#repairAutoPlay')).toBeChecked();
+    await expect(page.locator('#repairAutoPlay')).toBeDisabled();
+    await gameButton(page,'ear').click();
+    await expect(page.locator('#skillEarRoot')).toHaveValue('random');
+    await expect(page.locator('#skillEarPlayback')).toBeDisabled();
+    await mode.selectOption('practice');
+    await expect(page.locator('#skillEarRoot')).toHaveValue('5');
+    await expect(page.locator('#skillEarPlayback')).toHaveValue('target');
+    await expect(page.locator('#skillUnlimited')).not.toBeChecked();
+    await gameButton(page,'repair').click();
+    await expect(page.locator('#repairAutoPlay')).not.toBeChecked();
+    await gameButton(page,'name').click();
+    await expect(strings.first()).not.toBeChecked();
+  });
+
   test('a high score opens a native dialog and persists', async ({page}) => {
     await startTimed(page);
     await page.click('[data-note-answer="4"]');
@@ -143,7 +179,7 @@ test.describe('skill games', () => {
     await openView(page, 'skillgames');
     await expect(page.locator('#skillRecords')).toBeHidden();
     await page.locator('#skillShowScores').press('Enter');
-    await expect(page.getByRole('dialog', {name:'High Scores Name That Note'})).toBeVisible();
+    await expect(page.getByRole('dialog', {name:'Challenge High Scores Name That Note'})).toBeVisible();
     await expect(page.locator('#skillRecords')).toContainText('30');
     await page.keyboard.press('Escape');
     await expect(page.locator('#skillShowScores')).toBeFocused();
@@ -257,6 +293,7 @@ test.describe('skill games', () => {
 
   test('ear trainer ends god mode after one incorrect answer', async ({page}) => {
     await gameButton(page,'ear').click();
+    await page.selectOption('#skillMode','challenge');
     await page.selectOption('#skillLevel', 'god');
     await page.click('#skillStart');
     await page.click('[data-ear-interval="7"]');

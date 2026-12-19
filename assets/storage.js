@@ -45,6 +45,7 @@ function createGainlyStorage(getBackend) {
     exercises: list('fretwise.customExercises.v1'),
     folders: list('fretwise.exerciseFolders.v1'),
     patterns: list('gainly.strummingPatterns.v1'),
+    skillSettings: record('gainly.skillGames.settings.v1'),
     bests: record('gainly.skillGames.best.v1'),
     scaleSettings: player => record('gainly.scaleSettings.v1.' + player)
   };
