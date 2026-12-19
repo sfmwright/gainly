@@ -42,7 +42,7 @@
     repair:{title:'Chord Repair Shop'}
   };
   var levelKeys=Object.keys(levels);
-  var readyBanner=find('#skillReady'),savedEarSettings=null;
+  var readyBanner=find('#skillReady');
   function stringMultiplierFor(count){return (count+4)/5}
   var strike=find('#skillStrike'),strikeTimer,buzzer=[],strikeDuration=720;
   var gameButtons=Object.keys(modes).map(function(game){
@@ -95,7 +95,36 @@
   }).join('');
   var stringInputs=Array.from(stringPicker.querySelectorAll('input'));
   earRoot.replaceChildren(new Option('Random','random'),...notes.map(function(note,index){return new Option(note,index)}));
-  earRoot.value='0';
+  var modeInput=find('#skillMode'),unlimited=find('#skillUnlimited'),hint=find('#skillHint');
+  var finderNote=find('#skillTargetNote'),settings=GainlyStorage.skillSettings.load();
+  finderNote.replaceChildren(new Option('Random','random'),...notes.map((note,index)=>new Option(note,index)));
+  modeInput.value=settings.mode==='challenge'?'challenge':'practice';
+  unlimited.checked=settings.unlimited!==false;
+  function practice(){return modeInput.value==='practice'}
+  function untimed(){return practice()&&unlimited.checked}
+  function restore(input,value,fallback){
+    input.value=value;
+    if(input.selectedIndex<0)input.value=fallback;
+  }
+  function configureMode(){
+    var custom=practice();
+    stringInputs.forEach(function(input){
+      input.checked=!custom||!Array.isArray(settings.strings)||settings.strings.includes(+input.value);
+    });
+    restore(finderNote,custom?settings.note:'random','random');
+    repairAuto.checked=!custom||settings.auto!==false;
+    if(custom){
+      restore(earRoot,settings.root,'0');
+      restore(earOctave,settings.octave,'4');
+      restore(earPlayback,settings.playback,'both');
+    }
+  }
+  function rememberSettings(){
+    if(!practice())return;
+    Object.assign(settings,{strings:[...activeStrings()],note:finderNote.value,auto:repairAuto.checked,
+      root:earRoot.value,octave:earOctave.value,playback:earPlayback.value,unlimited:unlimited.checked});
+    GainlyStorage.skillSettings.save(settings);
+  }
   renderBoard();
   answerPanel.innerHTML=notes.map(function(note,pitch){
     return '<button type="button" class="btn" data-note-answer="'+pitch+'">'+note+'</button>';
@@ -131,7 +160,7 @@
     return Number.isInteger(value)&&value>0?value:0;
   }
   function saveBest(){
-    if(run.score<=best(run.game,run.level))return;
+    if(run.practice||run.score<=best(run.game,run.level))return;
     bests[run.game+'-'+run.level]=run.score;
     writeBests();
     updateRecords();
@@ -141,7 +170,7 @@
   }
   function clearSelectedRecords(){
     var game=selectedGame;
-    if(run||!window.confirm('Clear all high scores for '+modes[game].title+'?'))return;
+    if(practice()||run||!window.confirm('Clear all high scores for '+modes[game].title+'?'))return;
     levelKeys.forEach(function(level){delete bests[game+'-'+level]});
     writeBests();
     updateRecords();
@@ -180,6 +209,7 @@
     levelInput.replaceChildren(...levelKeys.map(function(key){
       return new Option(levels[key].name,key);
     }));
+    if(!previous)previous=settings.level;
     if(levelKeys.includes(previous))levelInput.value=previous;
     updateReadyView();
   }
@@ -204,7 +234,7 @@
   function updateStringControls(active,finder){
     var count=activeStrings().size;
     stringPicker.hidden=finder;
-    stringPicker.disabled=active;
+    stringPicker.disabled=active||!practice();
     startButton.disabled=active||(!finder&&count===0);
     stringMultiplier.textContent=count?'Score multiplier: ×'+stringMultiplierFor(count).toFixed(1):'Select at least one string to start.';
   }
@@ -213,7 +243,15 @@
     var repair=selectedGame==='repair';
     previousGame.disabled=nextGame.disabled=active;
     gameButtons.forEach(function(button){button.disabled=active});
-    levelInput.disabled=active;
+    levelInput.disabled=modeInput.disabled=unlimited.disabled=active;
+    find('#skillRetryOption').hidden=!practice();
+    find('#skillTargetOption').hidden=!practice();
+    finderNote.disabled=active;
+    hint.hidden=!active||!practice();
+    hint.disabled=false;
+    clearRecordsButton.hidden=practice();
+    find('#skillScoreLabel').textContent=practice()?'Practice score':'Challenge score';
+    find('.skill-strikes').hidden=untimed();
     showScores.disabled=active;
     updateStringControls(active,finder||ear||repair);
     stopButton.disabled=!active;
@@ -221,12 +259,12 @@
     answerPanel.hidden=finder||ear||repair;
     board.hidden=ear||repair;
     find('#repairSettings').hidden=!repair;
-    repairAuto.disabled=active;
+    repairAuto.disabled=active||!practice();
     repairPanel.hidden=!repair||!active;
     earPanel.hidden=!ear;
     find('#skillEarSettings').hidden=!ear;
     find('#skillFinderSettings').hidden=!finder;
-    find('#skillTimerPanel').hidden=ear||repair;
+    find('#skillTimerPanel').hidden=ear||repair||untimed();
     setEarControls(active);
     answerButtons.forEach(function(button){button.disabled=!active});
     buttons.forEach(function(button,index){
@@ -260,28 +298,29 @@
   }
   function updateRules(level){
     var strikes=level.strikes===1?'One strike ends the game.':level.strikes+' strikes end the game.';
+    if(untimed())strikes='Try again on the same question until you get it right.';
     var timed=' A wrong answer or timeout costs one strike. '+strikes;
     var rules,scoring;
     if(selectedGame==='repair'){
-      rules=repairDescriptions[levelInput.value]+' Use at most four consecutive frets. Each incorrect check costs one strike. '+strikes;
+      rules=repairDescriptions[levelInput.value]+' Use at most four consecutive frets. '+(untimed()?'':'Each incorrect check costs one strike. ')+strikes;
       scoring='Earn 10 points for a repair and 5 extra for the fewest moves. Changing one string counts as one move.';
     }else if(selectedGame==='name'){
-      rules='Name the marked note in '+level.seconds+' seconds. One guess per note.'+timed;
-      scoring='Earn 10 points plus up to 5 for speed, then apply the string multiplier.';
+      rules=untimed()?'Name the marked note. '+strikes:'Name the marked note in '+level.seconds+' seconds. One guess per note.'+timed;
+      scoring=untimed()?'Earn 10 points per note, then apply the string multiplier.':'Earn 10 points plus up to 5 for speed, then apply the string multiplier.';
     }else if(selectedGame==='finder'){
       var target=level.goal==='all'?'every position':level.goal+' different positions';
       var time=level.finderSeconds?level.finderSeconds+' seconds':'2 seconds per position';
-      rules='Find '+target+' for the requested note in '+time+'. Repeated taps are ignored.'+timed;
-      scoring='Earn '+finderPoints+' points per match. Finish the round for '+completionPoints+' extra points plus 1 per whole second left.';
+      rules='Find '+target+' for the requested note'+(untimed()?'':' in '+time)+'. Repeated taps are ignored.'+(untimed()?' '+strikes:timed);
+      scoring='Earn '+finderPoints+' points per match. Finish the round for '+completionPoints+' extra points'+(untimed()?'.':' plus 1 per whole second left.');
       find('#skillFinderGoal').textContent=level.goal==='all'?'All positions per round':level.goal+' positions per round';
     }else{
       rules='Identify the interval from '+earIntervals[levelInput.value].length+' choices. No time limit. '+
-        (level.replays?'':'Random root and octave. ')+strikes;
+        (practice()||level.replays?'':'Random root and octave. ')+strikes;
       scoring='Earn '+earPoints[0]+' points for a correct answer. '+
-        (level.replays===0?'No replays.':level.replays===1?'One replay reduces this to 7.':'One replay reduces this to 7, two to 5.');
+        (untimed()?'Unlimited replays.':level.replays===0?'No replays.':level.replays===1?'One replay reduces this to 7.':'One replay reduces this to 7, two to 5.');
     }
     find('#skillRules').textContent=rules;
-    find('#skillScoring').textContent=scoring;
+    find('#skillScoring').textContent=scoring+(practice()?' Practice scores are for this session only.':' Challenge scores count towards your high score.');
   }
   function failureLimit(){return levels[levelInput.value].strikes}
   function updateStrikes(count){
@@ -314,7 +353,7 @@
     var game=selectedGame,level=levelInput.value;
     var enabled=activeStrings();
     if(game==='name'&&!enabled.size)return;
-    run={game:game,level:level,score:0,startingBest:best(game,level),target:-1,found:new Set(),failures:0,roundPause:null};
+    run={game:game,practice:practice(),unlimited:untimed(),level:level,score:0,startingBest:best(game,level),target:-1,found:new Set(),failures:0,roundPause:null};
     if(game==='name'){
       run.multiplier=stringMultiplierFor(enabled.size);
       run.eligiblePositions=positions.filter(function(position){return enabled.has(position.row)});
@@ -342,7 +381,7 @@
       showFinderGoal();
     }
     timer.textContent='—';
-    var remaining=3;
+    var remaining=run.unlimited?0:3;
     function countIn(){
       readyBanner.hidden=remaining===0;
       if(remaining){
@@ -356,7 +395,7 @@
       nextRound();
       if(game==='finder')moveFocus(0);
       else answerButtons[0].focus({preventScroll:true});
-      run.clock=setInterval(tick,100);
+      if(!run.unlimited)run.clock=setInterval(tick,100);
     }
     countIn();
     find('.skill-controls').scrollIntoView({block:'start',behavior:'instant'});
@@ -366,7 +405,7 @@
     run.found.clear();
     var finder=run.game==='finder',level=levels[run.level];
     if(finder){
-      run.target=chooseDifferent(notes.length,run.target);
+      run.target=finderNote.value==='random'?chooseDifferent(notes.length,run.target):+finderNote.value;
       run.goal=level.goal==='all'?positions.filter(function(p){return p.pitch===run.target}).length:level.goal;
       showFinderGoal();
     }else{
@@ -378,6 +417,7 @@
       prompt.textContent='Name the note on the '+target.label+'.';
       reveal(run.target);
     }
+    if(run.unlimited)return;
     var seconds=finder?(level.finderSeconds||run.goal*2):level.seconds;
     run.deadline=performance.now()+seconds*1000;
     run.lastSecond=null;
@@ -453,25 +493,21 @@
     });
   }
   function setEarControls(active){
-    var locked=selectedGame==='ear'&&levelInput.value==='god';
-    if(locked&&!savedEarSettings){
-      savedEarSettings=[earRoot.value,earOctave.value,earPlayback.value];
-      earRoot.value=earOctave.value='random';
-    }else if(!locked&&savedEarSettings){
-      earRoot.value=savedEarSettings[0];
-      earOctave.value=savedEarSettings[1];
-      earPlayback.value=savedEarSettings[2];
-      savedEarSettings=null;
+    var locked=!practice();
+    if(locked){
+      earRoot.value=['beginner','novice'].includes(levelInput.value)?'0':'random';
+      earOctave.value=levelInput.value==='god'?'random':'4';
+      earPlayback.value='both';
     }
     var random=earRoot.value==='random';
     if(random)earPlayback.value='both';
     earPlayback.querySelector('[value="target"]').disabled=random;
     earRoot.disabled=earOctave.disabled=active||locked;
-    earPlayback.disabled=active||random;
+    earPlayback.disabled=active||locked||random;
     earPreview.disabled=active;
     var earRun=active&&run.game==='ear';
     earReplay.disabled=!earRun||run.answered||!run.replaysLeft;
-    earReplay.textContent=earRun?'Replay tones ('+run.replaysLeft+' left)':'Replay tones';
+    earReplay.textContent=earRun&&!run.unlimited?'Replay tones ('+run.replaysLeft+' left)':'Replay tones';
   }
   function renderEarAnswers(){
     earAnswers.replaceChildren(...earIntervals[levelInput.value].slice().sort(function(a,b){return a-b}).map(function(semitones){
@@ -557,7 +593,7 @@
     run.target=choices[Math.floor(Math.random()*choices.length)];
     run.earRoot=earRootMidi();
     run.answered=false;
-    run.replaysLeft=levels[run.level].replays;
+    run.replaysLeft=run.unlimited?Infinity:levels[run.level].replays;
     earAnswers.querySelectorAll('button').forEach(function(button){
       button.disabled=false;
       button.classList.remove('correct','wrong');
@@ -570,12 +606,17 @@
   }
   function answerEar(button){
     if(run.answered)return;
-    run.answered=true;
     var correct=+button.dataset.earInterval===run.target;
     stopEarAudio();
+    if(!correct&&run.unlimited){
+      button.classList.add('wrong');
+      status.textContent='Try a '+(+button.dataset.earInterval<run.target?'wider':'narrower')+' interval. Replay the tones to compare.';
+      return;
+    }
+    run.answered=true;
     playAnswerCue(correct);
     earAnswers.querySelector('[data-ear-interval="'+run.target+'"]').classList.add('correct');
-    var earned=earPoints[levels[run.level].replays-run.replaysLeft];
+    var earned=run.unlimited?earPoints[0]:earPoints[levels[run.level].replays-run.replaysLeft];
     if(correct)addScore(earned);
     else{
       button.classList.add('wrong');
@@ -615,6 +656,10 @@
     },delay);
   }
   function timedStrike(message,advance){
+    if(run.unlimited){
+      status.textContent=message;
+      return;
+    }
     showStrike();
     updateStrikes(++run.failures);
     status.textContent=message;
@@ -625,10 +670,16 @@
     if(!ready('name'))return;
     var target=positions[run.target];
     if(pitch!==target.pitch){
+      if(run.unlimited){
+        var gap=Math.abs(pitch-target.pitch);
+        var distance=Math.min(gap,12-gap);
+        status.textContent=notes[pitch]+' is '+distance+' half step'+(distance===1?'':'s')+' away. Try again.';
+        return;
+      }
       timedStrike('Incorrect. The note was '+notes[target.pitch]+'.',true);
       return;
     }
-    var fraction=Math.max(0,run.deadline-performance.now())/(levels[run.level].seconds*1000);
+    var fraction=run.unlimited?0:Math.max(0,run.deadline-performance.now())/(levels[run.level].seconds*1000);
     var earned=Math.round((10+Math.round(5*fraction))*run.multiplier);
     playAnswerCue(true);
     addScore(earned);
@@ -648,7 +699,7 @@
     mark(index,'skill-found','✓','found');
     showFinderGoal();
     var complete=run.found.size===run.goal;
-    var bonus=complete?completionPoints+Math.max(0,Math.floor((run.deadline-performance.now())/1000)):0;
+    var bonus=complete?completionPoints+(run.unlimited?0:Math.max(0,Math.floor((run.deadline-performance.now())/1000))):0;
     addScore(finderPoints+bonus);
     status.textContent='Match! +'+finderPoints+' points.'+(complete?' Round complete. +'+bonus+' bonus points.':'');
     if(complete)advanceAfter(450);
@@ -660,7 +711,7 @@
   }
   function ready(game){
     if(!run||run.game!==game||run.roundPause!==null)return false;
-    tick();
+    if(!run.unlimited)tick();
     return Boolean(run&&run.roundPause===null);
   }
   function tick(){
@@ -697,7 +748,7 @@
     status.textContent=message+' Score: '+completed.score+'.';
     if(!leaving){
       startButton.focus({preventScroll:true});
-      if(completed.score>completed.startingBest){
+      if(!completed.practice&&completed.score>completed.startingBest){
         celebration.dataset.level=completed.level;
         celebration.querySelector('[aria-hidden]').textContent=levels[completed.level].celebration;
         celebration.querySelector('strong').textContent='New '+levels[completed.level].name+' best: '+completed.score;
@@ -752,6 +803,7 @@
     run.frets=puzzle.original.slice();
     run.moves=0;
     run.solved=false;
+    hint.disabled=false;
     run.checked=false;
     status.textContent='';
     find('#repairTarget').textContent=puzzle.target.name;
@@ -825,6 +877,7 @@
       return;
     }
     run.solved=true;
+    hint.disabled=true;
     clearStrike();
     repairSuccess.hidden=false;
     repairSuccessTimer=setTimeout(repairAuto.checked?nextRepair:hideRepairSuccess,1100);
@@ -867,7 +920,11 @@
       updateSettings();
     }
   };
-  levelInput.addEventListener('change',updateReadyView);
+  levelInput.addEventListener('change',function(){
+    settings.level=levelInput.value;
+    GainlyStorage.skillSettings.save(settings);
+    updateReadyView();
+  });
   stringPicker.addEventListener('change',function(){updateStringControls(Boolean(run),false)});
   showScores.addEventListener('click',function(){if(!run)highScores.showModal()});
   clearRecordsButton.addEventListener('click',clearSelectedRecords);
@@ -902,5 +959,37 @@
     stopEarAudio();
     finish('Game ended.',true);
   };
+  hint.onclick=function(){
+    if(!run||!run.practice||run.roundPause!==null||run.solved)return;
+    if(run.game==='name'){
+      var position=positions[run.target],steps=position.index%fretCount%12;
+      status.textContent=steps?'Start at '+notes[tuning[position.row]]+' and count up '+steps+' half steps.':'This is the same note as the open string.';
+    }else if(run.game==='finder'){
+      var match=positions.find(p=>p.pitch===run.target&&!run.found.has(p.index));
+      var fret=match.index%fretCount;
+      status.textContent='Try the '+strings[match.row]+' string between frets '+Math.max(0,fret-2)+' and '+Math.min(24,fret+2)+'.';
+      reveal(match.index);
+    }else if(run.game==='ear'){
+      status.textContent=run.target?'The second note is '+run.target+' half step'+(run.target===1?'':'s')+' above the root.':'Both notes have the same pitch.';
+    }else{
+      var puzzle=run.puzzle;
+      var moves=shape=>shape.filter((fret,i)=>fret!==run.frets[i]).length;
+      var closest=puzzle.target.shapes.reduce((a,b)=>moves(a)<=moves(b)?a:b);
+      var row=closest.findIndex((fret,i)=>fret!==run.frets[i]);
+      status.textContent=row<0?'The shape looks right. Check your chord.':
+        'Try moving the '+strings[puzzle.top+row]+' string to a '+(closest[row]>run.frets[row]?'higher':'lower')+' fret.';
+    }
+  };
+  modeInput.addEventListener('change',function(){
+    settings.mode=modeInput.value;
+    GainlyStorage.skillSettings.save(settings);
+    configureMode();
+    updateReadyView();
+  });
+  [unlimited,stringPicker,finderNote,earRoot,earOctave,earPlayback,repairAuto].forEach(function(control){
+    control.addEventListener('change',rememberSettings);
+  });
+  unlimited.addEventListener('change',updateReadyView);
+  configureMode();
   updateSettings();
 })();

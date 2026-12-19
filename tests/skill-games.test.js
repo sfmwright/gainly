@@ -17,7 +17,8 @@ beforeEach(() => {
   page.window.Element.prototype.getAnimations = () => [];
 });
 
-function start(game, level = 'beginner') {
+function start(game, level = 'beginner', mode = 'challenge') {
+  if ($('#skillMode').value !== mode) set('#skillMode', mode);
   $('#skillGames [data-game="' + game + '"]').click();
   set('#skillLevel', level);
   $('#skillStart').click();
@@ -52,7 +53,8 @@ describe('Name That Note', () => {
     strings.forEach(input => input.click());
     expect($('#skillStart').disabled).toBe(true);
     strings[1].click();
-    start('name');
+    $('#skillUnlimited').click();
+    start('name', 'beginner', 'practice');
     expect($('#skillPrompt').textContent).toContain('B string');
     answer(11);
     expect(score()).toBe(15);
@@ -201,10 +203,13 @@ describe('Ear Trainer', () => {
     set('#skillEarRoot','2');
     set('#skillEarPlayback','target');
     set('#skillLevel','god');
+    set('#skillMode','challenge');
     expect($('#skillEarRoot').value).toBe('random');
     expect($('#skillEarOctave').value).toBe('random');
     expect($('#skillEarPlayback').value).toBe('both');
     set('#skillLevel','advanced');
+    set('#skillMode','practice');
+    $('#skillUnlimited').click();
     expect($('#skillEarRoot').value).toBe('2');
     expect($('#skillEarPlayback').value).toBe('target');
     $('#skillStart').click();
@@ -295,8 +300,11 @@ describe('Chord Repair Shop', () => {
   const check = () => $('#repairCheck').click();
 
   it('keeps beginner labels and waits for manual advancement after a retry', () => {
-    $('#repairAutoPlay').checked = false;
-    start('repair');
+    $('#repairAutoPlay').click();
+    $('#skillUnlimited').click();
+    start('repair','beginner','practice');
+    $('#skillHint').click();
+    expect($('#skillStatus').textContent).toContain('High E');
     expect($('#repairBoard').textContent).toContain('F♯');
     move(1);
     check();
@@ -310,6 +318,7 @@ describe('Chord Repair Shop', () => {
     expect($('#repairTarget').textContent).toBe('C major');
     check();
     expect($('#repairTarget').textContent).not.toBe('C major');
+    expect(bests()).toBeNull();
   });
 
   it('hides novice pitches, rewards a perfect repair and cancels pending advancement on skip', () => {
@@ -324,5 +333,74 @@ describe('Chord Repair Shop', () => {
     const target = $('#repairTarget').textContent;
     vi.advanceTimersByTime(1500);
     expect($('#repairTarget').textContent).toBe(target);
+  });
+});
+
+describe('Practice and Challenge', () => {
+  it('keeps the same note after a miss and leaves an existing record untouched', () => {
+    expect($('#skillMode').value).toBe('practice');
+    start('name');
+    answer(4);
+    $('#skillStop').click();
+    start('name', 'beginner', 'practice');
+    expect($('#skillMode').disabled).toBe(true);
+    expect($('#skillTimerPanel').hidden).toBe(true);
+    answer(0);
+    vi.advanceTimersByTime(60000);
+    expect($('#skillStatus').textContent).toContain('Try again');
+    $('#skillHint').click();
+    expect($('#skillStatus').textContent).toContain('open string');
+    answer(4);
+    answer(5);
+    expect(score()).toBe(40);
+    $('#skillStop').click();
+    expect($('#skillCelebration').open).toBe(false);
+    expect(bests()).toEqual({'name-beginner':30});
+    expect($('#skillClearRecords').hidden).toBe(true);
+  });
+
+  it('keeps a fixed practice target across rounds and resets it in Challenge', () => {
+    set('#skillTargetNote', '4');
+    start('finder','beginner','practice');
+    fret(1);
+    fret(0);
+    $('#skillHint').click();
+    expect($('#skillStatus').textContent).toContain('High E');
+    fret(12);
+    vi.advanceTimersByTime(500);
+    expect(score()).toBe(45);
+    expect($('#skillFinderNote').textContent).toBe('E');
+    $('#skillStop').click();
+    expect(bests()).toBeNull();
+    start('finder');
+    expect($('#skillFinderNote').textContent).toBe('C');
+    expect($('#skillHint').hidden).toBe(true);
+  });
+
+  it('supports unlimited ear retries and replay even on God mode', () => {
+    start('ear','god','practice');
+    interval(7);
+    expect($('#skillStatus').textContent).toContain('narrower');
+    vi.advanceTimersByTime(3000);
+    for (let i=0; i<4; i++) $('#skillEarReplay').click();
+    expect($('#skillEarReplay').disabled).toBe(false);
+    $('#skillHint').click();
+    expect($('#skillStatus').textContent).toContain('same pitch');
+    interval(0);
+    expect(score()).toBe(10);
+    $('#skillStop').click();
+    vi.advanceTimersByTime(2000);
+    expect($('#skillStart').disabled).toBe(false);
+    expect(bests()).toBeNull();
+  });
+
+  it('applies level limits without recording points in limited Practice', () => {
+    $('#skillUnlimited').click();
+    start('name','god','practice');
+    answer(4);
+    vi.advanceTimersByTime(6000);
+    expect($('#skillGameOver').open).toBe(true);
+    expect(score()).toBe(30);
+    expect(bests()).toBeNull();
   });
 });
