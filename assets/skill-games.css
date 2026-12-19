@@ -209,11 +209,25 @@
   }
 }
 
-#skillGames{margin:14px 0 20px;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#skillgames .skill-stage[data-game="repair"]{
+  --stage:#572414;--spot:#c75119;--lit:#ffe582;--edge:#94341d;
+}
+#skillStage[data-game="repair"] .skill-logo{font-size:5.6cqw}
+.game-carousel{display:flex;align-items:center;gap:10px;margin:8px 0 12px}
+#skillgames .game-carousel>.btn{width:38px;flex:none;height:52px;padding:0;font:700 28px/1 var(--sans)}
+#skillGames{
+  position:relative;flex:1;min-width:0;display:grid;grid-auto-flow:column;
+  grid-auto-columns:calc((100% - 20px)/3);gap:10px;overflow-x:auto;padding:7px 0 10px;
+  scroll-snap-type:x mandatory;scrollbar-width:none;
+}
+#skillGames::-webkit-scrollbar{display:none}
+#skillGames button{scroll-snap-align:center}
+#skillGames button[data-game=repair] .skill-logo{font-size:6.65cqw}
+@media(prefers-reduced-motion:no-preference){#skillGames{scroll-behavior:smooth}}
 #skillGames button.skill-stage{margin:0;padding:0;border:0;background:none;cursor:pointer;min-width:0}
 #skillGames button[aria-pressed=false]{filter:grayscale(1);opacity:.66}
 #skillGames button:enabled:hover{opacity:1}
-#skillGames button:focus-visible{outline:3px solid var(--focus);outline-offset:5px}
+#skillGames button:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
 #skillGames button:disabled{cursor:default}
 #skillGames button[aria-pressed=true]{opacity:1}
 #skillGames .skill-marquee{height:62px;border-radius:10px;gap:3cqw}
@@ -221,11 +235,12 @@
 #skillGames .skill-emblem{width:10cqw;height:10cqw}
 #skillGames .skill-marquee::before,#skillGames .skill-marquee::after{height:5px;background-size:12px 5px}
 @media(max-width:640px){
-  #skillGames{gap:5px}
+  #skillGames{grid-auto-columns:100%}
+  .game-carousel{gap:6px}
+  #skillGames button[data-game=repair] .skill-logo{font-size:7cqw}
+  #skillGames .skill-logo{font-size:8cqw}
   #skillGames .skill-marquee{height:64px}
-  #skillGames .skill-logo{font-size:clamp(10px,11.5cqw,16px);white-space:normal;line-height:1.1}
-  #skillGames .skill-logo b{display:block}
-  #skillGames .skill-emblem{display:none}
+
 }
 #skillStrike:not([hidden]){
   position:fixed;inset:50% auto auto 50%;translate:-50% -50%;z-index:100;pointer-events:none;
@@ -298,4 +313,57 @@
   #skillgames .skill-scoreboard div{min-width:0;padding:7px 8px}
   #skillgames .skill-strike-icons{gap:3px}
   #skillgames .skill-strike-icons svg{width:15px;height:15px}
+}
+
+#repairSettings{font-size:13px;color:var(--text-muted)}
+#repairSettings label{color:var(--text)}
+#repairSettings input{accent-color:var(--primary)}
+.repair-brief{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.repair-brief>div{flex:1 1 auto;display:grid;gap:4px;border-radius:8px;background:var(--surface-muted);padding:10px 14px}
+.repair-brief>div:first-child{color:#fff;background:#137442}
+.repair-brief small{font-size:12px}
+.repair-brief strong{font-size:18px}
+#skillgames #repairBoard table{min-width:0}
+#skillgames #repairBoard th:first-child{width:15%}
+#skillgames #repairBoard td{height:44px}
+#skillgames #repairBoard button{height:44px}
+#skillgames #repairBoard button span{width:31px;height:31px;font-size:13px}
+#skillgames #repairBoard button[aria-pressed=true] span{
+  background:#fff4da;color:#211711;box-shadow:0 0 0 2px #22120c,0 2px 5px #180901;
+}
+#skillgames #repairBoard .repair-muted{opacity:.42}
+#skillgames #repairBoard .repair-hint th{background:#ffbd47;color:#211711}
+#skillgames #repairBoard .repair-hint td{background:#ffbd4726}
+#skillgames #repairBoard .repair-hint button[aria-pressed=true] span{background:#ffbd47}
+.repair-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+#repairCheck{margin-left:auto}
+@media(max-width:640px){
+  .repair-actions{display:grid;grid-template-columns:1fr 1fr}
+  #repairCheck{margin:0}
+  .repair-actions button{padding-inline:4px}
+  .repair-brief{gap:5px}
+  .repair-brief>div{padding:8px}
+  .repair-brief strong{font-size:14px}
+}
+
+#repairSuccess{
+  position:fixed;top:50%;left:50%;translate:-50% -50%;z-index:101;
+  width:clamp(140px,30vw,200px);aspect-ratio:1;pointer-events:none;
+  border-radius:50%;background:#edfff4;border:5px solid #4ade80;
+  box-shadow:0 12px 48px #001e1866,0 0 0 10px #4ade8033;
+}
+#repairSuccess svg{
+  display:block;width:100%;fill:none;stroke:#079447;stroke-width:12;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+@media (prefers-reduced-motion:no-preference){
+  #repairSuccess:not([hidden]){animation:repairPop 1.1s ease-out forwards}
+  #repairSuccess path{stroke-dasharray:1;animation:repairTick .32s .08s ease-out both}
+}
+@keyframes repairTick{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes repairPop{
+  0%{transform:scale(.6);opacity:0}
+  18%{transform:scale(1.08);opacity:1}
+  30%,78%{transform:scale(1);opacity:1}
+  100%{transform:scale(.95);opacity:0}
 }
